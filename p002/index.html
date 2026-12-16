@@ -9,7 +9,7 @@
   body { font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9e4d8; color:#2b2b2b; }
   .sheet { container-type:inline-size; width:min(99vw, 99dvh * 0.7071, 900px); aspect-ratio:210/297; margin:2px auto; background:#fff;
            box-shadow:0 4px 24px rgba(0,0,0,.18); padding:2cqw; overflow:hidden; display:flex; flex-direction:column; }
-  .illus-wrap { width:100%; aspect-ratio:2.2/1; border-radius:3.5cqw; overflow:hidden; box-shadow:0 1.4cqw 3.5cqw rgba(90,70,40,.14); flex:none; }
+  .illus-wrap { width:100%; aspect-ratio:2.2/1; border-radius:3.5cqw; overflow:hidden; background:#dceefb; box-shadow:0 1.4cqw 3.5cqw rgba(90,70,40,.14); flex:none; }
   .illus { display:block; width:100%; height:100%; object-fit:cover; object-position:center 50%; }
   .title-en { display:inline-block; font-size:6.2cqw; font-weight:700; color:#222; line-height:1.15; cursor:pointer; border-radius:1.5cqw; padding:.5cqw 2cqw; transition:background .2s; } .title-wrap { text-align:center; margin-top:3.5cqw; } .title-en.playing { background:#ffd9e8; }
   .title-cn { text-align:center; font-size:5.2cqw; font-weight:700; color:#000; margin-top:.8cqw; }
@@ -28,6 +28,13 @@
   .qr { width:100%; aspect-ratio:1/1; border:.35cqw dashed #bbb; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#999; font-size:2.2cqw; }
   .pageno { color:#b08d57; font-weight:700; font-size:2.6cqw; margin-top:1cqw; }
   .copy { font-size:1.9cqw; color:#444; opacity:0; margin-top:1.2cqw; }
+  @media (max-aspect-ratio: 3/4) {
+    body { background:#fff; }
+    .sheet { width:100vw; height:100dvh; aspect-ratio:auto; margin:0; box-shadow:none; padding:3.5cqw 4.5cqw; }
+    .title-wrap { margin-top:5cqw; }
+    .body-en { margin-top:auto; padding-top:5cqw; }
+    .tag { margin-top:5cqw; }
+  }
   @media print { body{background:#fff;} .sheet{box-shadow:none;margin:0;width:100%;} .controls{display:none;} }
 </style>
 </head>
@@ -55,7 +62,9 @@ const DATA = [
   {en:"We play games together.", a:"audio/s4.mp3", as:"audio/s4-slow.mp3"},
   {en:"I love my family very much.", a:"audio/s5.mp3", as:"audio/s5-slow.mp3"}
 ];
-let slow=false, playingAll=false, cur=-1;
+let slow=false, playingAll=false, cur=-1, paused=false;
+const playBtn=document.getElementById('playAll');
+function setBtn(){ playBtn.textContent = paused ? '▶ 继续播放' : (!audio.paused && !audio.ended ? '⏸ 暂停' : '▶ 全部播放'); }
 const audio=new Audio();
 const box=document.getElementById('bodyEn');
 DATA.forEach((s,i)=>{
@@ -73,10 +82,13 @@ function play(i){
   audio.src = slow ? DATA[i].as : DATA[i].a;
   audio.play();
 }
+audio.onplay=()=>{ paused=false; setBtn(); };
+audio.onpause=()=>{ setBtn(); };
 audio.onended=()=>{
   if(cur>=0){ const el=document.getElementById('s'+cur); el.classList.remove('playing'); el.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
   if(playingAll && cur<DATA.length-1){ setTimeout(()=>play(cur+1), 900); }
   else { playingAll=false; cur=-1; }
+  setBtn();
 };
 const WORDS=[
   {t:"family /ˈfæməli/ 家人", a:"audio/w-family.mp3"},{t:"father /ˈfɑːðə/ 爸爸", a:"audio/w-father.mp3"},{t:"mother /ˈmʌðə/ 妈妈", a:"audio/w-mother.mp3"},
@@ -91,7 +103,11 @@ document.getElementById('titleEn').onclick=function(){ playingAll=false;
   document.querySelectorAll('.w.playing,.s.playing,.t.playing,.title-en.playing').forEach(e=>e.classList.remove('playing'));
   this.classList.add('playing'); document.getElementById('cnTitle').style.background='#ffd9e8';
   audio.src='audio/title.mp3'; audio.play(); };
-document.getElementById('playAll').onclick=()=>{ playingAll=true; play(0); };
+playBtn.onclick=()=>{
+  if(!audio.paused && !audio.ended){ audio.pause(); paused=true; setBtn(); return; }
+  if(paused && audio.src){ audio.play(); return; }
+  playingAll=true; play(0);
+};
 document.getElementById('slowBtn').onclick=function(){ slow=!slow; this.classList.toggle('on',slow); };
 </script>
 </body>
