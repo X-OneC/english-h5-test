@@ -29,24 +29,18 @@
   .qr { width:100%; aspect-ratio:1/1; border:.35cqw dashed #bbb; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#999; font-size:2.2cqw; }
   .pageno { color:#b08d57; font-weight:700; font-size:2.6cqw; margin-top:1cqw; }
   .copy { font-size:1.9cqw; color:#444; opacity:0; margin-top:1.2cqw; }
-  @media (max-aspect-ratio: 3/4) {
+  @media (max-aspect-ratio: 1/1) {
     body { background:#fff; }
-    .sheet { width:100vw; height:100dvh; aspect-ratio:auto; margin:0; box-shadow:none; padding:3.5cqw 4.5cqw; }
-    .title-wrap { margin-top:3.5cqw; }
-    .illus-wrap { aspect-ratio:2.4/1; }
-    .body-en { margin-top:auto; padding-top:4cqw; line-height:1.55; }
-    .words { gap:.6cqw 5cqw; }
-    .tag { margin-top:3.5cqw; }
-  }
-  @media (max-aspect-ratio: 1/2) {
-    .title-wrap { margin-top:4cqw; }
-    .title-en { font-size:7.6cqw; }
-    .illus-wrap { aspect-ratio:1.6/1; }
-    .body-en { font-size:5.4cqw; line-height:1.9; }
-    .words { gap:1.6cqw 5cqw; font-size:3.2cqw; line-height:1.7; }
-    .tag { margin-top:5cqw; font-size:3.1cqw; }
-    .trans { font-size:3.4cqw; line-height:1.7; }
-    .btn { font-size:3.5cqw; padding:2.4cqw 4.2cqw; }
+    .sheet { width:100vw; height:100dvh; aspect-ratio:auto; margin:0; box-shadow:none; padding:3dvh 4.5cqw; justify-content:space-between; }
+    .illus-wrap { height:min(48cqw, 25dvh); aspect-ratio:auto; }
+    .title-wrap { margin-top:0; }
+    .title-en { font-size:min(7.4cqw, 4.4dvh); }
+    .body-en { margin-top:0; padding-top:0; font-size:min(5.2cqw, 2.95dvh); line-height:1.7; }
+    .tag { margin-top:0; font-size:min(3cqw, 1.8dvh); padding:min(.9cqw,.6dvh) 2.2cqw; }
+    .words { margin-top:0; gap:min(1.4cqw,.8dvh) 5cqw; font-size:min(3.1cqw, 1.85dvh); line-height:1.55; }
+    .trans { margin-top:0; font-size:min(3.3cqw, 1.95dvh); line-height:1.6; }
+    .controls { margin:0; padding-top:0; }
+    .btn { font-size:min(3.4cqw, 2dvh); padding:min(2.2cqw,1.3dvh) 4cqw; }
   }
   @media print { body{background:#fff;} .sheet{box-shadow:none;margin:0;width:100%;} .controls{display:none;} }
 </style>
