@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My Family · 英语慢速跟读</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9e4d8; color:#2b2b2b; }
+  .sheet { container-type:inline-size; width:min(99vw, 99dvh * 0.7071, 900px); aspect-ratio:210/297; margin:2px auto; background:#fff;
+           box-shadow:0 4px 24px rgba(0,0,0,.18); padding:2cqw; overflow:hidden; }
+  .illus { width:100%; aspect-ratio:2.4/1; object-fit:cover; object-position:center 50%; border-radius:3.5cqw; box-shadow:0 1.4cqw 3.5cqw rgba(90,70,40,.14); }
+  .title-en { display:inline-block; font-size:6.2cqw; font-weight:700; color:#222; line-height:1.15; cursor:pointer; border-radius:1.5cqw; padding:.5cqw 2cqw; transition:background .2s; } .title-wrap { text-align:center; margin-top:3.5cqw; } .title-en.playing { background:#ffd9e8; }
+  .title-cn { text-align:center; font-size:5.2cqw; font-weight:700; color:#000; margin-top:.8cqw; }
+  .controls { display:flex; gap:1.8cqw; justify-content:center; margin:2cqw 0 0; }
+  .btn { border:none; cursor:pointer; font-size:2.9cqw; font-weight:700; padding:1.7cqw 3.4cqw; border-radius:999px; background:#f1ede2; color:#8a8272; }
+  .btn.on, .btn.play { background:#8e6cc8; color:#fff; }
+  .body-en { margin-top:3.5cqw; font-size:4.3cqw; line-height:1.65; text-indent:1.4em; color:#2b2b2b; }
+  .body-en .s { cursor:pointer; border-radius:.8cqw; padding:0 .4cqw; transition:background .2s; }
+  .body-en .s.playing { background:#ffd9e8; }
+  .body-en .s.done { color:#999; }
+  .tag { display:inline-block; background:#1f8a70; color:#fff; font-weight:700; font-size:2.7cqw; padding:.9cqw 2.2cqw; border-radius:1cqw; margin-top:4cqw; }
+  .words .w { cursor:pointer; border-radius:.8cqw; padding:.2cqw .6cqw; transition:background .2s; } .words .w.playing { background:#ffd9e8; } .words { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1cqw 5cqw; margin-top:1.6cqw; font-size:2.5cqw; line-height:1.45; color:#333; }
+  .trans-row { display:flex; gap:4cqw; margin-top:1.6cqw; }
+  .trans { width:100%; margin-top:1.8cqw; font-size:2.6cqw; line-height:1.45; color:#5a5a5a; } .trans .t { cursor:pointer; border-radius:.8cqw; padding:0 .4cqw; transition:background .2s; } .trans .t.playing { background:#ffd9e8; color:#2b2b2b; }
+  .qrbox { width:26%; text-align:center; }
+  .qr { width:100%; aspect-ratio:1/1; border:.35cqw dashed #bbb; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#999; font-size:2.2cqw; }
+  .pageno { color:#b08d57; font-weight:700; font-size:2.6cqw; margin-top:1cqw; }
+  .copy { font-size:1.9cqw; color:#444; opacity:0; margin-top:1.2cqw; }
+  @media print { body{background:#fff;} .sheet{box-shadow:none;margin:0;width:100%;} .controls{display:none;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <img class="illus" src="illustration.jpg" alt="My Family">
+  <div class="title-wrap"><span class="title-en" id="titleEn">My Family</span></div>
+  <p class="body-en" id="bodyEn"></p>
+  <div><span class="tag">重点单词</span></div>
+  <div class="words" id="words"></div>
+  <div><span class="tag">中文译文</span></div>
+  <div style="text-align:center;margin-top:3cqw"><span id="cnTitle" style="font-weight:700;font-size:3.6cqw;color:#2b2b2b;border-radius:1cqw;padding:.3cqw 1.2cqw;transition:background .2s">我的家人</span></div>
+    <div class="trans" id="trans"></div>
+  <div class="controls">
+    <button class="btn play" id="playAll">▶ 全部播放</button>
+    <button class="btn" id="slowBtn">慢速</button>
+  </div>
+  <div class="copy">原创整理，AI辅助生成 · 小小奶爸英语慢速跟读</div>
+</div>
+<script>
+const DATA = [
+  {en:"This is my family.", a:"audio/s1.mp3", as:"audio/s1-slow.mp3"},
+  {en:"My father is tall and kind.", a:"audio/s2.mp3", as:"audio/s2-slow.mp3"},
+  {en:"My mother is nice and happy.", a:"audio/s3.mp3", as:"audio/s3-slow.mp3"},
+  {en:"We play games together.", a:"audio/s4.mp3", as:"audio/s4-slow.mp3"},
+  {en:"I love my family very much.", a:"audio/s5.mp3", as:"audio/s5-slow.mp3"}
+];
+let slow=false, playingAll=false, cur=-1;
+const audio=new Audio();
+const box=document.getElementById('bodyEn');
+DATA.forEach((s,i)=>{
+  const sp=document.createElement('span'); sp.className='s'; sp.id='s'+i; sp.textContent=s.en;
+  sp.onclick=()=>{ playingAll=false; play(i); };
+  box.appendChild(sp); box.appendChild(document.createTextNode(' '));
+});
+const TRANS=["这是我的家人。","我的爸爸又高又和善。","我的妈妈亲切又快乐。","我们一起玩游戏。","我非常爱我的家人。"];
+const tbox=document.getElementById('trans');
+TRANS.forEach((t,i)=>{ const sp=document.createElement('span'); sp.className='t'; sp.id='t'+i; sp.textContent=t; sp.onclick=()=>{ playingAll=false; play(i); }; tbox.appendChild(sp); });
+function play(i){
+  if(cur>=0){ document.getElementById('s'+cur).classList.remove('playing'); document.getElementById('t'+cur).classList.remove('playing'); } document.getElementById('cnTitle').style.background=''; document.getElementById('titleEn').classList.remove('playing');
+  cur=i;
+  const el=document.getElementById('s'+i); el.classList.remove('done'); el.classList.add('playing'); document.getElementById('t'+i).classList.add('playing');
+  audio.src = slow ? DATA[i].as : DATA[i].a;
+  audio.play();
+}
+audio.onended=()=>{
+  if(cur>=0){ const el=document.getElementById('s'+cur); el.classList.remove('playing'); el.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
+  if(playingAll && cur<DATA.length-1){ setTimeout(()=>play(cur+1), 900); }
+  else { playingAll=false; cur=-1; }
+};
+const WORDS=[
+  {t:"family /ˈfæməli/ 家人", a:"audio/w-family.mp3"},{t:"father /ˈfɑːðə/ 爸爸", a:"audio/w-father.mp3"},{t:"mother /ˈmʌðə/ 妈妈", a:"audio/w-mother.mp3"},
+  {t:"tall /tɔːl/ 高的", a:"audio/w-tall.mp3"},{t:"kind /kaɪnd/ 和善的", a:"audio/w-kind.mp3"},{t:"nice /naɪs/ 亲切的", a:"audio/w-nice.mp3"},
+  {t:"happy /ˈhæpi/ 快乐的", a:"audio/w-happy.mp3"},{t:"together /təˈɡeðə/ 一起", a:"audio/w-together.mp3"},{t:"love /lʌv/ 爱", a:"audio/w-love.mp3"}
+];
+const wbox=document.getElementById('words');
+WORDS.forEach((w,i)=>{ const d=document.createElement('div'); d.className='w'; d.id='w'+i; d.textContent=w.t;
+  d.onclick=()=>{ playingAll=false; document.querySelectorAll('.w.playing,.s.playing,.t.playing,.title-en.playing').forEach(e=>e.classList.remove('playing')); document.getElementById('cnTitle').style.background=''; d.classList.add('playing'); audio.src=w.a; audio.play(); };
+  wbox.appendChild(d); });
+document.getElementById('titleEn').onclick=function(){ playingAll=false;
+  document.querySelectorAll('.w.playing,.s.playing,.t.playing,.title-en.playing').forEach(e=>e.classList.remove('playing'));
+  this.classList.add('playing'); document.getElementById('cnTitle').style.background='#ffd9e8';
+  audio.src='audio/title.mp3'; audio.play(); };
+document.getElementById('playAll').onclick=()=>{ playingAll=true; play(0); };
+document.getElementById('slowBtn').onclick=function(){ slow=!slow; this.classList.toggle('on',slow); };
+</script>
+</body>
+</html>
