@@ -8,18 +8,19 @@
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9e4d8; color:#2b2b2b; }
   .sheet { container-type:inline-size; width:min(99vw, 99dvh * 0.7071, 900px); aspect-ratio:210/297; margin:2px auto; background:#fff;
-           box-shadow:0 4px 24px rgba(0,0,0,.18); padding:2cqw; overflow:hidden; }
-  .illus { width:100%; aspect-ratio:2.4/1; object-fit:cover; object-position:center 50%; border-radius:3.5cqw; box-shadow:0 1.4cqw 3.5cqw rgba(90,70,40,.14); }
+           box-shadow:0 4px 24px rgba(0,0,0,.18); padding:2cqw; overflow:hidden; display:flex; flex-direction:column; }
+  .illus-wrap { width:100%; aspect-ratio:2.2/1; border-radius:3.5cqw; overflow:hidden; box-shadow:0 1.4cqw 3.5cqw rgba(90,70,40,.14); flex:none; }
+  .illus { display:block; width:100%; height:100%; object-fit:cover; object-position:center 50%; }
   .title-en { display:inline-block; font-size:6.2cqw; font-weight:700; color:#222; line-height:1.15; cursor:pointer; border-radius:1.5cqw; padding:.5cqw 2cqw; transition:background .2s; } .title-wrap { text-align:center; margin-top:3.5cqw; } .title-en.playing { background:#ffd9e8; }
   .title-cn { text-align:center; font-size:5.2cqw; font-weight:700; color:#000; margin-top:.8cqw; }
-  .controls { display:flex; gap:1.8cqw; justify-content:center; margin:2cqw 0 0; }
+  .controls { display:flex; gap:1.8cqw; justify-content:center; margin:auto 0 0; padding-top:2cqw; }
   .btn { border:none; cursor:pointer; font-size:2.9cqw; font-weight:700; padding:1.7cqw 3.4cqw; border-radius:999px; background:#f1ede2; color:#8a8272; }
   .btn.on, .btn.play { background:#8e6cc8; color:#fff; }
   .body-en { margin-top:3.5cqw; font-size:4.3cqw; line-height:1.65; text-indent:1.4em; color:#2b2b2b; }
   .body-en .s { cursor:pointer; border-radius:.8cqw; padding:0 .4cqw; transition:background .2s; }
   .body-en .s.playing { background:#ffd9e8; }
   .body-en .s.done { color:#999; }
-  .tag { display:inline-block; background:#1f8a70; color:#fff; font-weight:700; font-size:2.7cqw; padding:.9cqw 2.2cqw; border-radius:1cqw; margin-top:4cqw; }
+  .tag { display:inline-block; background:#1f8a70; color:#fff; font-weight:700; font-size:2.7cqw; padding:.9cqw 2.2cqw; border-radius:1cqw; margin-top:3cqw; }
   .words .w { cursor:pointer; border-radius:.8cqw; padding:.2cqw .6cqw; transition:background .2s; } .words .w.playing { background:#ffd9e8; } .words { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1cqw 5cqw; margin-top:1.6cqw; font-size:2.5cqw; line-height:1.45; color:#333; }
   .trans-row { display:flex; gap:4cqw; margin-top:1.6cqw; }
   .trans { width:100%; margin-top:1.8cqw; font-size:2.6cqw; line-height:1.45; color:#5a5a5a; } .trans .t { cursor:pointer; border-radius:.8cqw; padding:0 .4cqw; transition:background .2s; } .trans .t.playing { background:#ffd9e8; color:#2b2b2b; }
@@ -32,7 +33,7 @@
 </head>
 <body>
 <div class="sheet">
-  <img class="illus" src="illustration.jpg" alt="My Schoolbag">
+  <div class="illus-wrap"><img class="illus" src="illustration.jpg" alt="My Schoolbag"></div>
   <div class="title-wrap"><span class="title-en" id="titleEn">My Schoolbag</span></div>
   <p class="body-en" id="bodyEn"></p>
   <div><span class="tag">重点单词</span></div>
