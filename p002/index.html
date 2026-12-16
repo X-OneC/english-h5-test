@@ -16,6 +16,7 @@
   .controls { display:flex; gap:1.8cqw; justify-content:center; margin:auto 0 0; padding-top:2cqw; }
   .btn { border:none; cursor:pointer; font-size:2.9cqw; font-weight:700; padding:1.7cqw 3.4cqw; border-radius:999px; background:#f1ede2; color:#8a8272; }
   .btn.on, .btn.play { background:#8e6cc8; color:#fff; }
+  .btn.play { min-width:34cqw; text-align:center; }
   .body-en { margin-top:3.5cqw; font-size:4.3cqw; line-height:1.65; text-indent:1.4em; color:#2b2b2b; }
   .body-en .s { cursor:pointer; border-radius:.8cqw; padding:0 .4cqw; transition:background .2s; }
   .body-en .s.playing { background:#ffd9e8; }
@@ -36,6 +37,16 @@
     .body-en { margin-top:auto; padding-top:4cqw; line-height:1.55; }
     .words { gap:.6cqw 5cqw; }
     .tag { margin-top:3.5cqw; }
+  }
+  @media (max-aspect-ratio: 5/8) {
+    .title-wrap { margin-top:4cqw; }
+    .title-en { font-size:7.6cqw; }
+    .illus-wrap { aspect-ratio:1.6/1; }
+    .body-en { font-size:5.4cqw; line-height:1.9; }
+    .words { gap:1.6cqw 5cqw; font-size:3.2cqw; line-height:1.7; }
+    .tag { margin-top:5cqw; font-size:3.1cqw; }
+    .trans { font-size:3.4cqw; line-height:1.7; }
+    .btn { font-size:3.5cqw; padding:2.4cqw 4.2cqw; }
   }
   @media print { body{background:#fff;} .sheet{box-shadow:none;margin:0;width:100%;} .controls{display:none;} }
 </style>
@@ -66,7 +77,7 @@ const DATA = [
 ];
 let slow=false, playingAll=false, cur=-1, paused=false;
 const playBtn=document.getElementById('playAll');
-function setBtn(){ playBtn.textContent = paused ? '▶ 继续播放' : (!audio.paused && !audio.ended ? '⏸ 暂停' : '▶ 全部播放'); }
+function setBtn(){ playBtn.textContent = paused ? '▶ 继续播放' : (!audio.paused && !audio.ended ? '❚❚ 暂停' : '▶ 全部播放'); }
 const audio=new Audio();
 const box=document.getElementById('bodyEn');
 DATA.forEach((s,i)=>{
