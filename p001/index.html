@@ -75,12 +75,15 @@ const WORDS=[
   {t:"take /teɪk/ 带", k:"w-take"},{t:"every day 每天", k:"w-everyday"},{t:"new /njuː/ 新的", k:"w-new"}
 ];
 
-let slow=false, mode='idle', cur=-1, stopAt=-1, wordKey=null;
+let slow=false, mode='idle', cur=-1, stopAt=-1, playToken=0, curWordEl=null;
 const FULL={normal:"audio/full.mp3",slow:"audio/full-slow.mp3"};
-const TIMING={"normal": {"starts": [0.0, 3.46, 7.12, 9.98, 12.8], "ends": [2.56, 6.22, 9.08, 11.9, 15.24]}, "slow": {"starts": [0.0, 5.13, 9.5, 13.93, 17.53], "ends": [4.23, 8.6, 13.03, 16.63, 20.83]}, "words": {"w-big": [0.0, 0.62], "w-blue": [0.97, 1.68], "w-book": [2.03, 2.75], "w-everyday": [3.1, 4.56], "w-new": [4.91, 5.67], "w-pencil": [6.02, 6.88], "w-put": [7.23, 7.99], "w-schoolbag": [8.34, 9.29], "w-take": [9.64, 10.54]}};
+const TIMING={"normal": {"starts": [0.3, 3.76, 7.42, 10.28, 13.1], "ends": [2.86, 6.52, 9.38, 12.2, 15.54]}, "slow": {"starts": [0.3, 5.43, 9.8, 14.23, 17.83], "ends": [4.53, 8.9, 13.33, 16.93, 21.13]}, "words": {"w-big": [0.3, 0.92], "w-blue": [1.27, 1.98], "w-book": [2.33, 3.05], "w-everyday": [3.4, 4.86], "w-new": [5.21, 5.97], "w-pencil": [6.32, 7.18], "w-put": [7.53, 8.29], "w-schoolbag": [8.64, 9.59], "w-take": [9.94, 10.84]}};
+const LEAD=0.2; // seek this far before a segment start: lands in the silence gap so decoder priming never eats the first syllable
 const playBtn=document.getElementById('playAll');
 const fullAudio=new Audio(); fullAudio.preload='auto';
 const wordAudio=new Audio(); wordAudio.preload='auto';
+const titleAudio=new Audio(); titleAudio.preload='auto';
+const preloads=[];
 let ready=false;
 playBtn.textContent='加载中…';
 function setBtn(){
@@ -89,9 +92,8 @@ function setBtn(){
   playBtn.textContent='▶ 全部播放';
 }
 function preloadAll(){
-  fullAudio.src=FULL.normal; wordAudio.src='audio/words.mp3';
-  const t=new Audio(); t.preload='auto'; t.src='audio/title.mp3';
-  const s=new Audio(); s.preload='auto'; s.src=FULL.slow;
+  fullAudio.src=FULL.normal; wordAudio.src='audio/words.mp3'; titleAudio.src='audio/title.mp3';
+  const s=new Audio(); s.preload='auto'; s.src=FULL.slow; preloads.push(s);
 }
 window.addEventListener('load',()=>{ preloadAll(); setTimeout(()=>{ if(!ready){ ready=true; setBtn(); } },6000); });
 fullAudio.addEventListener('canplaythrough',()=>{ if(!ready){ ready=true; setBtn(); } });
@@ -102,36 +104,44 @@ function markCur(i){
 }
 function clearMarks(){ document.querySelectorAll('.w.playing,.s.playing,.t.playing,.title-en.playing').forEach(e=>e.classList.remove('playing')); document.getElementById('cnTitle').style.background=''; }
 function tryPlay(a){ const p=a.play(); if(p) p.catch(()=>{ a.addEventListener('canplay',()=>a.play(),{once:true}); }); }
+function seekPlay(a,t,token){
+  const go=()=>{ if(token!==playToken) return; a.currentTime=Math.max(0,t); tryPlay(a); };
+  if(a.readyState>=1) go(); else a.addEventListener('loadedmetadata',go,{once:true});
+}
+function stopSeg(){
+  if(cur>=0){ const el=document.getElementById('s'+cur); el.classList.remove('playing'); el.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
+  mode='idle'; stopAt=-1; cur=-1; setBtn();
+}
+function stopWord(){
+  wordAudio.pause(); stopAt=-1;
+  if(curWordEl){ curWordEl.classList.remove('playing'); curWordEl=null; }
+  if(mode==='word') mode='idle';
+}
 function playSeg(i){
-  mode='seg'; wordAudio.pause(); clearMarks();
+  const token=++playToken;
+  mode='seg'; wordAudio.pause(); titleAudio.pause(); clearMarks(); curWordEl=null;
   markCur(i);
   const T=slow?TIMING.slow:TIMING.normal;
   const want=slow?FULL.slow:FULL.normal;
   stopAt=T.ends[i];
-  if(!fullAudio.src.endsWith(want)){ fullAudio.src=want; }
-  const go=()=>{ fullAudio.currentTime=T.starts[i]; tryPlay(fullAudio); };
-  if(fullAudio.readyState>=1) go(); else fullAudio.addEventListener('loadedmetadata',go,{once:true});
+  if(!fullAudio.src.endsWith(want)) fullAudio.src=want;
+  seekPlay(fullAudio, T.starts[i]-LEAD, token);
 }
-fullAudio.addEventListener('timeupdate',()=>{
-  if(mode==='seg' && stopAt>0 && fullAudio.currentTime>=stopAt){
-    fullAudio.pause();
-    if(cur>=0){ const el=document.getElementById('s'+cur); el.classList.remove('playing'); el.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
-    mode='idle'; stopAt=-1; cur=-1; setBtn(); return;
-  }
+function tick(){
+  if(mode==='seg' && stopAt>0 && fullAudio.currentTime>=stopAt){ fullAudio.pause(); stopSeg(); return; }
+  if(mode==='word' && stopAt>0 && wordAudio.currentTime>=stopAt){ stopWord(); return; }
   if(mode==='all'){
     const ts=(slow?TIMING.slow:TIMING.normal).starts; let idx=0;
     for(let k=0;k<ts.length;k++){ if(fullAudio.currentTime>=ts[k]) idx=k; }
     if(idx!==cur) markCur(idx);
   }
-});
-fullAudio.addEventListener('ended',()=>{
-  if(cur>=0){ const el=document.getElementById('s'+cur); el.classList.remove('playing'); el.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
-  mode='idle'; cur=-1; stopAt=-1; setBtn();
-});
+}
+setInterval(tick,50);
+fullAudio.addEventListener('timeupdate',tick);
+fullAudio.addEventListener('ended',()=>{ if(mode==='all'||mode==='seg') stopSeg(); });
 fullAudio.addEventListener('play',setBtn); fullAudio.addEventListener('pause',setBtn);
-wordAudio.addEventListener('timeupdate',()=>{
-  if(stopAt>0 && wordAudio.currentTime>=stopAt){ wordAudio.pause(); stopAt=-1; }
-});
+wordAudio.addEventListener('ended',()=>{ if(mode==='word') stopWord(); });
+titleAudio.addEventListener('ended',()=>{ clearMarks(); if(mode==='title') mode='idle'; });
 const box=document.getElementById('bodyEn');
 DATA.forEach((s,i)=>{
   const sp=document.createElement('span'); sp.className='s'; sp.id='s'+i; sp.textContent=s.en;
@@ -142,29 +152,31 @@ const tbox=document.getElementById('trans');
 TRANS.forEach((t,i)=>{ const sp=document.createElement('span'); sp.className='t'; sp.id='t'+i; sp.textContent=t; sp.onclick=()=>playSeg(i); tbox.appendChild(sp); });
 const wbox=document.getElementById('words');
 WORDS.forEach((w,i)=>{ const d=document.createElement('div'); d.className='w'; d.id='w'+i; d.textContent=w.t;
-  d.onclick=()=>{ mode='word'; fullAudio.pause(); clearMarks(); d.classList.add('playing');
+  d.onclick=()=>{ const token=++playToken; mode='word'; fullAudio.pause(); titleAudio.pause(); clearMarks(); d.classList.add('playing'); curWordEl=d;
     const seg=TIMING.words[w.k]; stopAt=seg[1];
     if(!wordAudio.src.endsWith('audio/words.mp3')) wordAudio.src='audio/words.mp3';
-    const go=()=>{ wordAudio.currentTime=seg[0]; tryPlay(wordAudio); };
-    if(wordAudio.readyState>=1) go(); else wordAudio.addEventListener('loadedmetadata',go,{once:true});
+    seekPlay(wordAudio, seg[0]-LEAD, token);
   };
   wbox.appendChild(d); });
-document.getElementById('titleEn').onclick=function(){ mode='title'; fullAudio.pause(); clearMarks();
+document.getElementById('titleEn').onclick=function(){ const token=++playToken; mode='title'; fullAudio.pause(); wordAudio.pause(); clearMarks(); curWordEl=null;
   this.classList.add('playing'); document.getElementById('cnTitle').style.background='#ffd9e8';
-  stopAt=-1; wordAudio.src='audio/title.mp3'; wordAudio.currentTime=0; tryPlay(wordAudio); };
+  stopAt=-1;
+  if(!titleAudio.src.endsWith('audio/title.mp3')) titleAudio.src='audio/title.mp3';
+  seekPlay(titleAudio, 0, token); };
 playBtn.onclick=()=>{
   if(mode==='all'){
     if(!fullAudio.paused && !fullAudio.ended){ fullAudio.pause(); setBtn(); return; }
     tryPlay(fullAudio); return;
   }
-  wordAudio.pause();
+  const token=++playToken;
+  wordAudio.pause(); titleAudio.pause(); curWordEl=null;
   DATA.forEach((s,i)=>{ document.getElementById('s'+i).classList.remove('done','playing'); document.getElementById('t'+i).classList.remove('playing'); });
   clearMarks();
   mode='all'; cur=-1; stopAt=-1;
-  fullAudio.src = slow ? FULL.slow : FULL.normal;
+  const want=slow?FULL.slow:FULL.normal;
+  if(!fullAudio.src.endsWith(want)) fullAudio.src=want;
   playBtn.textContent='加载中…';
-  const go=()=>{ fullAudio.currentTime=0; tryPlay(fullAudio); };
-  if(fullAudio.readyState>=1) go(); else fullAudio.addEventListener('loadedmetadata',go,{once:true});
+  seekPlay(fullAudio, 0, token);
 };
 document.getElementById('slowBtn').onclick=function(){ slow=!slow; this.classList.toggle('on',slow); };
 </script>
