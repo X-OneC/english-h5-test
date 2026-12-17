@@ -77,7 +77,7 @@ const WORDS=[
 
 let slow=false, mode='idle', cur=-1, stopAt=-1, playToken=0, curWordEl=null;
 const FULL={normal:"audio/full.mp3",slow:"audio/full-slow.mp3"};
-const TIMING={"normal": {"starts": [0.3, 3.76, 7.42, 10.28, 13.1], "ends": [2.86, 6.52, 9.38, 12.2, 15.54]}, "slow": {"starts": [0.3, 5.43, 9.8, 14.23, 17.83], "ends": [4.53, 8.9, 13.33, 16.93, 21.13]}, "words": {"w-big": [0.3, 0.92], "w-blue": [1.27, 1.98], "w-book": [2.33, 3.05], "w-everyday": [3.4, 4.86], "w-new": [5.21, 5.97], "w-pencil": [6.32, 7.18], "w-put": [7.53, 8.29], "w-schoolbag": [8.64, 9.59], "w-take": [9.94, 10.84]}};
+const TIMING={"normal": {"starts": [0.3, 2.63, 4.89, 7.22, 9.94], "ends": [1.73, 3.99, 6.32, 9.04, 11.86]}, "slow": {"starts": [0.3, 3.46, 6.43, 9.4, 12.92], "ends": [2.56, 5.53, 8.5, 12.02, 15.83]}, "words": {"w-big": [0.3, 1.07], "w-blue": [1.42, 2.31], "w-book": [2.66, 3.39], "w-everyday": [3.74, 6.15], "w-new": [6.5, 7.4], "w-pencil": [7.75, 8.64], "w-put": [8.99, 9.78], "w-schoolbag": [10.13, 11.26], "w-take": [11.61, 12.47]}};
 const LEAD=0.2; // seek this far before a segment start: lands in the silence gap so decoder priming never eats the first syllable
 const playBtn=document.getElementById('playAll');
 const fullAudio=new Audio(); fullAudio.preload='auto';

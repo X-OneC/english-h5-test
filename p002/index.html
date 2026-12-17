@@ -77,7 +77,7 @@ const WORDS=[
 
 let slow=false, mode='idle', cur=-1, stopAt=-1, playToken=0, curWordEl=null;
 const FULL={normal:"audio/full.mp3",slow:"audio/full-slow.mp3"};
-const TIMING={"normal": {"starts": [0.3, 3.2, 6.98, 11.04, 13.9], "ends": [2.3, 6.08, 10.14, 13.0, 16.38]}, "slow": {"starts": [0.3, 4.61, 9.1, 14.17, 18.54], "ends": [3.71, 8.2, 13.27, 17.64, 22.24]}, "words": {"w-family": [0.3, 1.06], "w-father": [1.41, 2.31], "w-happy": [2.66, 3.28], "w-kind": [3.63, 4.49], "w-love": [4.84, 5.83], "w-mother": [6.18, 8.59], "w-nice": [8.94, 10.12], "w-tall": [10.47, 11.28], "w-together": [11.63, 12.53]}};
+const TIMING={"normal": {"starts": [0.3, 2.5, 5.19, 7.97, 10.3], "ends": [1.6, 4.29, 7.07, 9.4, 12.24]}, "slow": {"starts": [0.3, 3.18, 6.77, 10.53, 13.63], "ends": [2.28, 5.87, 9.63, 12.73, 16.38]}, "words": {"w-family": [0.3, 1.22], "w-father": [1.57, 2.53], "w-happy": [2.88, 3.75], "w-kind": [4.1, 5.06], "w-love": [5.41, 6.27], "w-mother": [6.62, 7.19], "w-nice": [7.54, 8.5], "w-tall": [8.85, 9.34], "w-together": [9.69, 10.63]}};
 const LEAD=0.2; // seek this far before a segment start: lands in the silence gap so decoder priming never eats the first syllable
 const playBtn=document.getElementById('playAll');
 const fullAudio=new Audio(); fullAudio.preload='auto';
