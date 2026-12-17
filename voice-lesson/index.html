@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<!-- voice-lesson-20261217 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>英语跟读 · 整课声线试听</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9e4d8; color:#2b2b2b; }
+  .topbar { background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.08); padding:10px 12px 8px; }
+  .topbar h1 { font-size:16px; text-align:center; }
+  .topbar .hint { font-size:12px; color:#777; text-align:center; margin-top:3px; }
+  .row { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+  .pill { border:1.5px solid #d8d2c4; background:#f7f4ec; color:#6b6455; font-size:13px; font-weight:700; padding:6px 12px; border-radius:999px; cursor:pointer; }
+  .pill.on { background:#8e6cc8; border-color:#8e6cc8; color:#fff; }
+  .pill .sub { font-weight:400; font-size:11px; opacity:.85; }
+  .sheet { container-type:inline-size; width:min(99vw, 99dvh * 0.7071, 900px); aspect-ratio:210/297; margin:2px auto; background:#fff;
+           box-shadow:0 4px 24px rgba(0,0,0,.18); padding:2cqw; overflow:hidden; display:flex; flex-direction:column; }
+  .illus-wrap { width:100%; aspect-ratio:2.2/1; border-radius:3.5cqw; overflow:hidden; background:#dceefb; box-shadow:0 1.4cqw 3.5cqw rgba(90,70,40,.14); flex:none; }
+  .illus { display:block; width:100%; height:100%; object-fit:cover; object-position:center 50%; }
+  .title-en { display:inline-block; font-size:6.2cqw; font-weight:700; color:#222; line-height:1.15; cursor:pointer; border-radius:1.5cqw; padding:.5cqw 2cqw; transition:background .2s; } .title-wrap { text-align:center; margin-top:3.5cqw; } .title-en.playing { background:#ffd9e8; }
+  .controls { display:flex; gap:1.8cqw; justify-content:center; margin:auto 0 0; padding-top:2cqw; }
+  .btn { border:none; cursor:pointer; font-size:2.9cqw; font-weight:700; padding:1.7cqw 3.4cqw; border-radius:999px; background:#f1ede2; color:#8a8272; }
+  .btn.on, .btn.play { background:#8e6cc8; color:#fff; }
+  .btn.play { min-width:34cqw; text-align:center; }
+  .body-en { margin-top:3.5cqw; font-size:4.3cqw; line-height:1.65; text-indent:1.4em; color:#2b2b2b; }
+  .body-en .s { cursor:pointer; border-radius:.8cqw; padding:0 .4cqw; transition:background .2s; }
+  .body-en .s.playing { background:#ffd9e8; }
+  .body-en .s.done { color:#999; }
+  .tag { display:inline-block; background:#1f8a70; color:#fff; font-weight:700; font-size:2.7cqw; padding:.9cqw 2.2cqw; border-radius:1cqw; margin-top:3cqw; }
+  .words .w { cursor:pointer; border-radius:.8cqw; padding:.2cqw .6cqw; transition:background .2s; } .words .w.playing { background:#ffd9e8; } .words { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1cqw 5cqw; margin-top:1.6cqw; font-size:2.5cqw; line-height:1.45; color:#333; }
+  .trans { width:100%; margin-top:1.8cqw; font-size:2.6cqw; line-height:1.45; color:#5a5a5a; } .trans .t { cursor:pointer; border-radius:.8cqw; padding:0 .4cqw; transition:background .2s; } .trans .t.playing { background:#ffd9e8; color:#2b2b2b; }
+  .copy { font-size:1.9cqw; color:#444; opacity:0; margin-top:1.2cqw; }
+  @media (max-aspect-ratio: 1/1) {
+    body { background:#fff; display:flex; flex-direction:column; height:100dvh; }
+    .topbar { flex:none; }
+    .sheet { width:100vw; height:auto; flex:1; min-height:0; aspect-ratio:auto; margin:0; box-shadow:none; padding:2dvh 4.5cqw; justify-content:space-between; }
+    .illus-wrap { height:min(48cqw, 20dvh); aspect-ratio:auto; }
+    .title-wrap { margin-top:0; }
+    .title-en { font-size:min(7.4cqw, 4.4dvh); }
+    .body-en { margin-top:0; padding-top:0; font-size:min(5.2cqw, 2.95dvh); line-height:1.7; }
+    .tag { margin-top:0; font-size:min(3cqw, 1.8dvh); padding:min(.9cqw,.6dvh) 2.2cqw; }
+    .words { margin-top:0; gap:min(1.4cqw,.8dvh) 5cqw; font-size:min(3.1cqw, 1.85dvh); line-height:1.55; }
+    .trans { margin-top:0; font-size:min(3.3cqw, 1.95dvh); line-height:1.6; }
+    .controls { margin:0; padding-top:0; }
+    .btn { font-size:min(3.4cqw, 2dvh); padding:min(2.2cqw,1.3dvh) 4cqw; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>英语跟读 · 整课声线试听</h1>
+  <p class="hint">切声线后点句子、单词、标题或「全部播放」试听整课效果，选好一款告诉我即可一键替换上线。</p>
+  <div class="row" id="lessonRow"></div>
+  <div class="row" id="voiceRow"></div>
+</div>
+<div class="sheet">
+  <div class="illus-wrap"><img class="illus" id="illus" src="../p001/illustration.jpg" alt=""></div>
+  <div class="title-wrap"><span class="title-en" id="titleEn"></span></div>
+  <p class="body-en" id="bodyEn"></p>
+  <div><span class="tag">重点单词</span></div>
+  <div class="words" id="words"></div>
+  <div><span class="tag">中文译文</span></div>
+  <div style="text-align:center;margin-top:3cqw"><span id="cnTitle" style="font-weight:700;font-size:3.6cqw;color:#2b2b2b;border-radius:1cqw;padding:.3cqw 1.2cqw;transition:background .2s"></span></div>
+  <div class="trans" id="trans"></div>
+  <div class="controls">
+    <button class="btn play" id="playAll">▶ 全部播放</button>
+    <button class="btn" id="slowBtn">慢速</button>
+  </div>
+  <div class="copy">原创整理，AI辅助生成 · 小小奶爸英语慢速跟读</div>
+</div>
+<script>
+const BUILD="voice-lesson-20261217";
+const LESSONS = {"p001": {"id": "p001", "title": "My Schoolbag", "cnTitle": "我的书包", "sentences": [{"en": "I have a new schoolbag.", "cn": "我有一个新书包。"}, {"en": "It is blue and big.", "cn": "它是蓝色的，很大。"}, {"en": "I put my books in it.", "cn": "我把书放进书包里。"}, {"en": "I put my pencils in it too.", "cn": "我也把铅笔放进去。"}, {"en": "I take it to school every day.", "cn": "我每天带它去上学。"}], "words": [{"t": "schoolbag /ˈskuːlbæɡ/ 书包", "k": "w-schoolbag"}, {"t": "blue /bluː/ 蓝色的", "k": "w-blue"}, {"t": "big /bɪɡ/ 大的", "k": "w-big"}, {"t": "put /pʊt/ 放", "k": "w-put"}, {"t": "book /bʊk/ 书", "k": "w-book"}, {"t": "pencil /ˈpensl/ 铅笔", "k": "w-pencil"}, {"t": "take /teɪk/ 带", "k": "w-take"}, {"t": "every day 每天", "k": "w-everyday"}, {"t": "new /njuː/ 新的", "k": "w-new"}], "timings": {"aria": {"normal": {"starts": [0.3, 3.76, 7.42, 10.28, 13.1], "ends": [2.86, 6.52, 9.38, 12.2, 15.54]}, "slow": {"starts": [0.3, 5.43, 9.8, 14.23, 17.83], "ends": [4.53, 8.9, 13.33, 16.93, 21.13]}, "words": {"w-big": [0.3, 0.92], "w-blue": [1.27, 1.98], "w-book": [2.33, 3.05], "w-everyday": [3.4, 4.86], "w-new": [5.21, 5.97], "w-pencil": [6.32, 7.18], "w-put": [7.53, 8.29], "w-schoolbag": [8.64, 9.59], "w-take": [9.94, 10.84]}}, "heart": {"normal": {"starts": [0.3, 2.63, 4.89, 7.22, 9.94], "ends": [1.73, 3.99, 6.32, 9.04, 11.86]}, "slow": {"starts": [0.3, 3.46, 6.43, 9.4, 12.92], "ends": [2.56, 5.53, 8.5, 12.02, 15.82]}, "words": {"w-big": [0.3, 1.07], "w-blue": [1.42, 2.31], "w-book": [2.66, 3.39], "w-everyday": [3.74, 4.78], "w-new": [5.13, 6.03], "w-pencil": [6.38, 7.28], "w-put": [7.63, 8.41], "w-schoolbag": [8.76, 9.9], "w-take": [10.25, 11.1]}}, "bella": {"normal": {"starts": [0.3, 2.56, 4.75, 6.95, 9.55], "ends": [1.67, 3.84, 6.05, 8.65, 11.39]}, "slow": {"starts": [0.3, 3.35, 6.26, 9.19, 12.8], "ends": [2.45, 5.36, 8.29, 11.9, 15.68]}, "words": {"w-big": [0.3, 0.85], "w-blue": [1.21, 1.8], "w-book": [2.15, 2.75], "w-everyday": [3.1, 3.91], "w-new": [4.26, 4.84], "w-pencil": [5.19, 5.91], "w-put": [6.26, 6.84], "w-schoolbag": [7.19, 8.1], "w-take": [8.45, 9.16]}}, "emma": {"normal": {"starts": [0.3, 2.84, 5.28, 7.76, 10.62], "ends": [1.94, 4.38, 6.86, 9.72, 12.63]}, "slow": {"starts": [0.3, 3.7, 7.05, 10.32, 14.14], "ends": [2.8, 6.15, 9.42, 13.24, 17.19]}, "words": {"w-big": [0.3, 0.92], "w-blue": [1.27, 1.87], "w-book": [2.22, 2.75], "w-everyday": [3.1, 3.99], "w-new": [4.34, 5.0], "w-pencil": [5.35, 6.12], "w-put": [6.47, 7.07], "w-schoolbag": [7.42, 8.33], "w-take": [8.68, 9.32]}}, "nicole": {"normal": {"starts": [0.3, 2.8, 5.39, 8.06, 11.07], "ends": [1.9, 4.49, 7.16, 10.17, 13.63]}, "slow": {"starts": [0.3, 3.57, 6.86, 9.98, 13.9], "ends": [2.67, 5.96, 9.08, 13.0, 17.6]}, "words": {"w-big": [0.3, 1.13], "w-blue": [1.48, 2.31], "w-book": [2.66, 3.32], "w-everyday": [3.67, 4.96], "w-new": [5.3, 6.2], "w-pencil": [6.55, 7.72], "w-put": [8.07, 8.8], "w-schoolbag": [9.15, 10.54], "w-take": [10.89, 11.7]}}}}, "p002": {"id": "p002", "title": "My Family", "cnTitle": "我的家人", "sentences": [{"en": "This is my family.", "cn": "这是我的家人。"}, {"en": "My father is tall and kind.", "cn": "我的爸爸又高又和善。"}, {"en": "My mother is nice and happy.", "cn": "我的妈妈亲切又快乐。"}, {"en": "We play games together.", "cn": "我们一起玩游戏。"}, {"en": "I love my family very much.", "cn": "我非常爱我的家人。"}], "words": [{"t": "family /ˈfæməli/ 家人", "k": "w-family"}, {"t": "father /ˈfɑːðə/ 爸爸", "k": "w-father"}, {"t": "mother /ˈmʌðə/ 妈妈", "k": "w-mother"}, {"t": "tall /tɔːl/ 高的", "k": "w-tall"}, {"t": "kind /kaɪnd/ 和善的", "k": "w-kind"}, {"t": "nice /naɪs/ 亲切的", "k": "w-nice"}, {"t": "happy /ˈhæpi/ 快乐的", "k": "w-happy"}, {"t": "together /təˈɡeðə/ 一起", "k": "w-together"}, {"t": "love /lʌv/ 爱", "k": "w-love"}], "timings": {"aria": {"normal": {"starts": [0.3, 3.2, 6.98, 11.04, 13.9], "ends": [2.3, 6.08, 10.14, 13.0, 16.38]}, "slow": {"starts": [0.3, 4.61, 9.1, 14.17, 18.54], "ends": [3.71, 8.2, 13.27, 17.64, 22.24]}, "words": {"w-family": [0.3, 1.06], "w-father": [1.41, 2.31], "w-happy": [2.66, 3.28], "w-kind": [3.63, 4.49], "w-love": [4.84, 5.83], "w-mother": [6.18, 8.59], "w-nice": [8.94, 10.12], "w-tall": [10.47, 11.28], "w-together": [11.63, 12.53]}}, "heart": {"normal": {"starts": [0.3, 2.5, 5.19, 7.97, 10.3], "ends": [1.6, 4.29, 7.07, 9.4, 12.24]}, "slow": {"starts": [0.3, 3.18, 6.77, 10.53, 13.63], "ends": [2.28, 5.87, 9.63, 12.73, 16.38]}, "words": {"w-family": [0.3, 1.22], "w-father": [1.57, 2.53], "w-happy": [2.88, 3.75], "w-kind": [4.1, 5.06], "w-love": [5.41, 6.26], "w-mother": [6.61, 7.19], "w-nice": [7.54, 8.5], "w-tall": [8.85, 9.34], "w-together": [9.69, 10.63]}}, "bella": {"normal": {"starts": [0.3, 2.35, 4.98, 7.74, 10.04], "ends": [1.45, 4.08, 6.84, 9.14, 11.86]}, "slow": {"starts": [0.3, 2.99, 6.56, 10.34, 13.42], "ends": [2.09, 5.66, 9.44, 12.52, 15.95]}, "words": {"w-family": [0.3, 1.02], "w-father": [1.38, 2.14], "w-happy": [2.49, 3.2], "w-kind": [3.55, 4.36], "w-love": [4.71, 5.3], "w-mother": [5.65, 6.17], "w-nice": [6.52, 7.18], "w-tall": [7.53, 7.93], "w-together": [8.28, 9.09]}}, "emma": {"normal": {"starts": [0.3, 2.69, 5.62, 8.53, 10.98], "ends": [1.79, 4.72, 7.63, 10.08, 12.99]}, "slow": {"starts": [0.3, 3.5, 7.54, 11.51, 14.89], "ends": [2.6, 6.64, 10.61, 13.99, 17.94]}, "words": {"w-family": [0.3, 1.0], "w-father": [1.35, 2.1], "w-happy": [2.45, 3.2], "w-kind": [3.55, 4.34], "w-love": [4.69, 5.33], "w-mother": [5.68, 6.36], "w-nice": [6.71, 7.39], "w-tall": [7.74, 8.35], "w-together": [8.7, 9.47]}}, "nicole": {"normal": {"starts": [0.3, 2.86, 6.28, 10.34, 12.8], "ends": [1.96, 5.38, 9.44, 11.9, 15.59]}, "slow": {"starts": [0.3, 3.57, 8.18, 13.26, 16.46], "ends": [2.67, 7.28, 12.36, 15.57, 20.09]}, "words": {"w-family": [0.3, 1.54], "w-father": [1.89, 2.93], "w-happy": [3.28, 4.24], "w-kind": [4.59, 5.74], "w-love": [6.09, 6.93], "w-mother": [7.28, 7.94], "w-nice": [8.29, 9.27], "w-tall": [9.62, 10.24], "w-together": [10.59, 11.85]}}}}};
+const VOICES = [
+  {tag:"heart", name:"Heart", sub:"现行·暂定"},
+  {tag:"bella", name:"Bella", sub:"年轻女声"},
+  {tag:"emma", name:"Emma", sub:"英式女声"},
+  {tag:"nicole", name:"Nicole", sub:"轻柔女声"},
+  {tag:"aria", name:"Aria", sub:"原版"}
+];
+const params = new URLSearchParams(location.search);
+let lessonId = LESSONS[params.get('lesson')] ? params.get('lesson') : 'p001';
+let voiceTag = VOICES.some(v=>v.tag===params.get('voice')) ? params.get('voice') : 'heart';
+let slow=false, mode='idle', cur=-1, stopAt=-1, playToken=0, curWordEl=null, ready=false;
+const LEAD=0.2;
+const playBtn=document.getElementById('playAll');
+const fullAudio=new Audio(); fullAudio.preload='auto';
+const wordAudio=new Audio(); wordAudio.preload='auto';
+const titleAudio=new Audio(); titleAudio.preload='auto';
+const preloads=[];
+function LESSON(){ return LESSONS[lessonId]; }
+function TIMING(){ return LESSON().timings[voiceTag]; }
+function base(){ return 'audio/'+voiceTag+'/'+lessonId+'/'; }
+function FULL(){ return {normal: base()+'full.mp3', slow: base()+'full-slow.mp3'}; }
+function setBtn(){
+  if(mode==='all'){ playBtn.textContent = fullAudio.paused ? '▶ 继续播放' : '❚❚ 暂停'; return; }
+  if(!ready){ playBtn.textContent='加载中…'; return; }
+  playBtn.textContent='▶ 全部播放';
+}
+function stopAll(){
+  playToken++; mode='idle'; stopAt=-1; cur=-1; curWordEl=null;
+  fullAudio.pause(); wordAudio.pause(); titleAudio.pause();
+  clearMarks();
+  document.querySelectorAll('.s.done').forEach(e=>e.classList.remove('done'));
+}
+function applyAudio(){
+  stopAll(); ready=false; setBtn();
+  const F=FULL();
+  fullAudio.src=F.normal; wordAudio.src=base()+'words.mp3'; titleAudio.src=base()+'title.mp3';
+  preloads.length=0;
+  const s=new Audio(); s.preload='auto'; s.src=F.slow; preloads.push(s);
+  setTimeout(()=>{ if(!ready){ ready=true; setBtn(); } },6000);
+}
+fullAudio.addEventListener('canplaythrough',()=>{ if(!ready){ ready=true; setBtn(); } });
+function markCur(i){
+  if(cur>=0 && cur!==i){ const p=document.getElementById('s'+cur); if(p){p.classList.remove('playing'); p.classList.add('done');} const t=document.getElementById('t'+cur); if(t)t.classList.remove('playing'); }
+  cur=i;
+  const el=document.getElementById('s'+i); el.classList.remove('done'); el.classList.add('playing'); document.getElementById('t'+i).classList.add('playing');
+}
+function clearMarks(){ document.querySelectorAll('.w.playing,.s.playing,.t.playing,.title-en.playing').forEach(e=>e.classList.remove('playing')); document.getElementById('cnTitle').style.background=''; }
+function tryPlay(a){ const p=a.play(); if(p) p.catch(()=>{ a.addEventListener('canplay',()=>a.play(),{once:true}); }); }
+function seekPlay(a,t,token){
+  const go=()=>{ if(token!==playToken) return; a.currentTime=Math.max(0,t); tryPlay(a); };
+  if(a.readyState>=1) go(); else a.addEventListener('loadedmetadata',go,{once:true});
+}
+function stopSeg(){
+  if(cur>=0){ const el=document.getElementById('s'+cur); if(el){el.classList.remove('playing'); el.classList.add('done');} const t=document.getElementById('t'+cur); if(t)t.classList.remove('playing'); }
+  mode='idle'; stopAt=-1; cur=-1; setBtn();
+}
+function stopWord(){
+  wordAudio.pause(); stopAt=-1;
+  if(curWordEl){ curWordEl.classList.remove('playing'); curWordEl=null; }
+  if(mode==='word') mode='idle';
+}
+function playSeg(i){
+  const token=++playToken;
+  mode='seg'; wordAudio.pause(); titleAudio.pause(); clearMarks(); curWordEl=null;
+  markCur(i);
+  const T=slow?TIMING().slow:TIMING().normal;
+  const want=slow?FULL().slow:FULL().normal;
+  stopAt=T.ends[i];
+  if(!fullAudio.src.endsWith(want)) fullAudio.src=want;
+  seekPlay(fullAudio, T.starts[i]-LEAD, token);
+}
+function tick(){
+  if(mode==='seg' && stopAt>0 && fullAudio.currentTime>=stopAt){ fullAudio.pause(); stopSeg(); return; }
+  if(mode==='word' && stopAt>0 && wordAudio.currentTime>=stopAt){ stopWord(); return; }
+  if(mode==='all'){
+    const ts=(slow?TIMING().slow:TIMING().normal).starts; let idx=0;
+    for(let k=0;k<ts.length;k++){ if(fullAudio.currentTime>=ts[k]) idx=k; }
+    if(idx!==cur) markCur(idx);
+  }
+}
+setInterval(tick,50);
+fullAudio.addEventListener('timeupdate',tick);
+fullAudio.addEventListener('ended',()=>{ if(mode==='all'||mode==='seg') stopSeg(); });
+fullAudio.addEventListener('play',setBtn); fullAudio.addEventListener('pause',setBtn);
+wordAudio.addEventListener('ended',()=>{ if(mode==='word') stopWord(); });
+titleAudio.addEventListener('ended',()=>{ clearMarks(); if(mode==='title') mode='idle'; });
+function renderLesson(){
+  const L=LESSON();
+  document.getElementById('illus').src='../'+lessonId+'/illustration.jpg';
+  document.getElementById('titleEn').textContent=L.title;
+  document.getElementById('cnTitle').textContent=L.cnTitle;
+  const box=document.getElementById('bodyEn'); box.innerHTML='';
+  L.sentences.forEach((s,i)=>{
+    const sp=document.createElement('span'); sp.className='s'; sp.id='s'+i; sp.textContent=s.en;
+    sp.onclick=()=>playSeg(i);
+    box.appendChild(sp); box.appendChild(document.createTextNode(' '));
+  });
+  const tbox=document.getElementById('trans'); tbox.innerHTML='';
+  L.sentences.forEach((s,i)=>{ const sp=document.createElement('span'); sp.className='t'; sp.id='t'+i; sp.textContent=s.cn; sp.onclick=()=>playSeg(i); tbox.appendChild(sp); });
+  const wbox=document.getElementById('words'); wbox.innerHTML='';
+  L.words.forEach((w,i)=>{ const d=document.createElement('div'); d.className='w'; d.id='w'+i; d.textContent=w.t;
+    d.onclick=()=>{ const token=++playToken; mode='word'; fullAudio.pause(); titleAudio.pause(); clearMarks(); d.classList.add('playing'); curWordEl=d;
+      const seg=TIMING().words[w.k]; stopAt=seg[1];
+      if(!wordAudio.src.endsWith('words.mp3')) wordAudio.src=base()+'words.mp3';
+      seekPlay(wordAudio, seg[0]-LEAD, token);
+    };
+    wbox.appendChild(d); });
+  document.querySelectorAll('#lessonRow .pill').forEach(p=>p.classList.toggle('on', p.dataset.l===lessonId));
+}
+function renderVoices(){
+  document.querySelectorAll('#voiceRow .pill').forEach(p=>p.classList.toggle('on', p.dataset.v===voiceTag));
+}
+const lrow=document.getElementById('lessonRow');
+[['p001','第1课 My Schoolbag'],['p002','第2课 My Family']].forEach(([id,label])=>{
+  const b=document.createElement('button'); b.className='pill'; b.dataset.l=id; b.textContent=label;
+  b.onclick=()=>{ if(lessonId===id) return; lessonId=id; renderLesson(); applyAudio(); };
+  lrow.appendChild(b);
+});
+const vrow=document.getElementById('voiceRow');
+VOICES.forEach(v=>{
+  const b=document.createElement('button'); b.className='pill'; b.dataset.v=v.tag;
+  b.innerHTML=v.name+' <span class="sub">'+v.sub+'</span>';
+  b.onclick=()=>{ if(voiceTag===v.tag) return; voiceTag=v.tag; renderVoices(); applyAudio(); };
+  vrow.appendChild(b);
+});
+document.getElementById('titleEn').onclick=function(){ const token=++playToken; mode='title'; fullAudio.pause(); wordAudio.pause(); clearMarks(); curWordEl=null;
+  this.classList.add('playing'); document.getElementById('cnTitle').style.background='#ffd9e8';
+  stopAt=-1;
+  if(!titleAudio.src.endsWith('title.mp3')) titleAudio.src=base()+'title.mp3';
+  seekPlay(titleAudio, 0, token); };
+playBtn.onclick=()=>{
+  if(mode==='all'){
+    if(!fullAudio.paused && !fullAudio.ended){ fullAudio.pause(); setBtn(); return; }
+    tryPlay(fullAudio); return;
+  }
+  const token=++playToken;
+  wordAudio.pause(); titleAudio.pause(); curWordEl=null;
+  LESSON().sentences.forEach((s,i)=>{ document.getElementById('s'+i).classList.remove('done','playing'); document.getElementById('t'+i).classList.remove('playing'); });
+  clearMarks();
+  mode='all'; cur=-1; stopAt=-1;
+  const want=slow?FULL().slow:FULL().normal;
+  if(!fullAudio.src.endsWith(want)) fullAudio.src=want;
+  playBtn.textContent='加载中…';
+  seekPlay(fullAudio, 0, token);
+};
+document.getElementById('slowBtn').onclick=function(){ slow=!slow; this.classList.toggle('on',slow); };
+renderLesson(); renderVoices(); applyAudio();
+// test hooks
+window.__vl={fullAudio,wordAudio,titleAudio,get state(){return {lessonId,voiceTag,slow,mode,cur,stopAt,ready,
+  full:{src:fullAudio.src,ct:fullAudio.currentTime,paused:fullAudio.paused,rs:fullAudio.readyState},
+  word:{src:wordAudio.src,ct:wordAudio.currentTime,paused:wordAudio.paused},
+  title:{src:titleAudio.src,ct:titleAudio.currentTime,paused:titleAudio.paused}};}};
+</script>
+</body>
+</html>
