@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英语跟读 声线对比</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;padding:20px;background:#f6f9fc;color:#222}
+h1{font-size:19px} .card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.s{display:block;padding:10px 12px;border-radius:10px;margin:6px 0;background:#eef5ff;font-size:18px;cursor:pointer}
+.w{display:inline-block;padding:8px 12px;margin:4px;border-radius:999px;background:#e9f7f1;font-size:16px;cursor:pointer}
+.note{color:#666;font-size:14px;line-height:1.6}
+.tag{display:inline-block;background:#7a5fd0;color:#fff;border-radius:6px;padding:2px 8px;font-size:13px;margin-left:6px}
+</style></head><body>
+<h1>英语跟读 · 声线对比（第1课 My Schoolbag）</h1>
+<p class="note">点句子和单词逐个听。选定一款后我把全部课程音频换成这款重新生成。慢速版在每句下方小字。</p>
+<div id="box"></div>
+<script>
+const SENTS=["I have a new schoolbag.","It is blue and big.","I put my books in it.","I put my pencils in it too.","I take it to school every day."];
+const WORDS=["schoolbag","blue","big","put","book","pencil","take","every day","new"];
+const VOICES=[
+ {tag:"aria",name:"现行版 Aria（内置合成）",desc:"现在线上用的"},
+ {tag:"heart",name:"Kokoro Heart 旗舰女声",desc:"Kokoro 评级最高"},
+ {tag:"bella",name:"Kokoro Bella 年轻女声",desc:"更年轻活泼"},
+ {tag:"emma",name:"Kokoro Emma 英式女声",desc:"英式发音"},
+ {tag:"nicole",name:"Kokoro Nicole 轻柔女声",desc:"轻柔亲切"}
+];
+const ARIA_T={"starts":[0.3,3.76,7.42,10.28,13.1],"ends":[2.86,6.52,9.38,12.2,15.54]};
+const ARIA_W={"w-big":[0.3,0.92],"w-blue":[1.27,1.98],"w-book":[2.33,3.05],"w-everyday":[3.4,4.86],"w-new":[5.21,5.97],"w-pencil":[6.32,7.18],"w-put":[7.53,8.29],"w-schoolbag":[8.64,9.59],"w-take":[9.94,10.84]};
+const full=new Audio('p001/audio/full.mp3'); full.preload='auto';
+const wa=new Audio('p001/audio/words.mp3'); wa.preload='auto';
+let stopAt=-1, timer=null, curA=null;
+function stopCheck(){ if(stopAt>0 && curA && curA.currentTime>=stopAt){ curA.pause(); stopAt=-1; clearInterval(timer); } }
+function segPlay(el,st,en){ curA=el; const go=()=>{ el.currentTime=Math.max(0,st-0.2); stopAt=en; el.play(); clearInterval(timer); timer=setInterval(stopCheck,50); }; if(el.readyState>=1) go(); else el.addEventListener('loadedmetadata',go,{once:true}); }
+function playAria(i){ wa.pause(); segPlay(full,ARIA_T.starts[i],ARIA_T.ends[i]); }
+function playAriaWord(w){ full.pause(); const t=ARIA_W['w-'+w.replace(' ','')]; segPlay(wa,t[0],t[1]); }
+const a=new Audio();
+function playFile(src){ full.pause(); a.src=src; a.currentTime=0; a.play(); }
+const box=document.getElementById('box');
+VOICES.forEach(v=>{
+  const card=document.createElement('div'); card.className='card';
+  card.innerHTML='<h3>'+v.name+'<span class="tag">'+v.desc+'</span></h3>';
+  SENTS.forEach((s,i)=>{
+    const d=document.createElement('span'); d.className='s'; d.textContent=s;
+    d.onclick=()=>{ if(v.tag==='aria') playAria(i); else playFile('voice-compare/'+v.tag+'-s'+(i+1)+'.mp3'); };
+    card.appendChild(d);
+    if(v.tag!=='aria'){ const sl=document.createElement('span'); sl.className='w'; sl.textContent='慢速'; sl.onclick=()=>playFile('voice-compare/'+v.tag+'-s'+(i+1)+'-slow.mp3'); card.appendChild(sl); }
+  });
+  const wd=document.createElement('div');
+  WORDS.forEach(w=>{ const d=document.createElement('span'); d.className='w'; d.textContent=w; d.onclick=()=>{ if(v.tag==='aria') playAriaWord(w); else playFile('voice-compare/'+v.tag+'-w-'+w.replace(' ','')+'.mp3'); }; wd.appendChild(d); });
+  card.appendChild(wd);
+  box.appendChild(card);
+});
+</script></body></html>
