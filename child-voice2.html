@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>童音变体试听 · 第二批</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;padding:20px;background:#f6f9fc;color:#222}
+h1{font-size:19px} .card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+button{padding:10px 18px;border:0;border-radius:999px;background:#e07a5f;color:#fff;font-size:16px;margin:4px 8px 4px 0}
+button.alt{background:#eef5ff;color:#333}
+.note{color:#666;font-size:14px;line-height:1.6}
+</style></head><body>
+<h1>童音变体试听（第二批）</h1>
+<p class="note">试听句统一是第1课前两句；「参考文」是自我介绍。年龄感主要体现在语速：6 岁版明显更慢、更稚嫩，10 岁版接近小学生朗读速度。选定一款后我用它锁定声线重生成全课；不选就维持现行年轻老师版。</p>
+
+<div class="card"><h3>6 岁女童（稚嫩软糯，语速慢）</h3>
+<button onclick="p('child-voice2/girl6.mp3')">▶ 试听句</button>
+<button class="alt" onclick="p('child-voice2/girl6-ref.mp3')">▶ 参考文</button></div>
+
+<div class="card"><h3>10 岁女童（清脆明亮，像小学生朗读）</h3>
+<button onclick="p('child-voice2/girl10.mp3')">▶ 试听句</button>
+<button class="alt" onclick="p('child-voice2/girl10-ref.mp3')">▶ 参考文</button></div>
+
+<div class="card"><h3>6 岁男童（奶声奶气，语速慢）</h3>
+<button onclick="p('child-voice2/boy6.mp3')">▶ 试听句</button>
+<button class="alt" onclick="p('child-voice2/boy6-ref.mp3')">▶ 参考文</button></div>
+
+<div class="card"><h3>10 岁男童（阳光活泼）</h3>
+<button onclick="p('child-voice2/boy10.mp3')">▶ 试听句</button>
+<button class="alt" onclick="p('child-voice2/boy10-ref.mp3')">▶ 参考文</button></div>
+
+<div class="card"><h3>小姐姐带读（13–14 岁，温柔亲切）</h3>
+<button onclick="p('child-voice2/sister.mp3')">▶ 试听句</button>
+<button class="alt" onclick="p('child-voice2/sister-ref.mp3')">▶ 参考文</button></div>
+
+<div class="card"><h3>年轻老师（现行生产版，对照）</h3>
+<button onclick="p('child-voice/teacher.mp3')">▶ 试听句</button>
+<button class="alt" onclick="p('child-voice/teacher-ref.mp3')">▶ 参考文</button></div>
+
+<p class="note">说明：均为文字描述合成的声线，不对应任何真人小孩。同一描述两次生成音高仍有漂移（10 岁女童最明显），正式生产会先锁定声线再批量生成，保证全课同一个声音。</p>
+<script>
+const a=new Audio();
+function p(src){ a.src=src; a.currentTime=0; a.play(); }
+</script></body></html>
