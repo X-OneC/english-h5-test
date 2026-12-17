@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>童声试听 · Qwen3-TTS</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;padding:20px;background:#f6f9fc;color:#222}
+h1{font-size:19px} .card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+button{padding:10px 18px;border:0;border-radius:999px;background:#7a5fd0;color:#fff;font-size:16px;margin:4px 8px 4px 0}
+button.alt{background:#eef5ff;color:#333}
+.note{color:#666;font-size:14px;line-height:1.6}
+</style></head><body>
+<h1>童声试听（Qwen3-TTS 文字描述造声线）</h1>
+<p class="note">每款两个按钮：「试听句」读的是第1课前两句；「参考文」读一段自我介绍（将来锁定声线用的样本）。选定一款后，我用它锁定声线把全课换成这个声音。</p>
+
+<div class="card"><h3>女童（八岁小女孩，清脆活泼）</h3>
+<button onclick="p('child-voice/girl.mp3')">▶ 试听句</button>
+<button class="alt" onclick="p('child-voice/girl-ref.mp3')">▶ 参考文</button></div>
+
+<div class="card"><h3>男童（八岁小男孩，明亮有精神）</h3>
+<button onclick="p('child-voice/boy.mp3')">▶ 试听句</button>
+<button class="alt" onclick="p('child-voice/boy-ref.mp3')">▶ 参考文</button></div>
+
+<div class="card"><h3>年轻老师（对照组）</h3>
+<button onclick="p('child-voice/teacher.mp3')">▶ 试听句</button>
+<button class="alt" onclick="p('child-voice/teacher-ref.mp3')">▶ 参考文</button></div>
+
+<div class="card"><h3>Heart（现行暂定版，对照）</h3>
+<button onclick="p('voice-compare/heart-s1.mp3')">▶ 第1句</button>
+<button class="alt" onclick="p('voice-compare/heart-s2.mp3')">▶ 第2句</button></div>
+
+<p class="note">听的时候留意：像不像真小孩、发音准不准、语速适不适合跟读。说明：这是文字描述合成的声线，不对应任何真人小孩；实测发现同一描述两次生成音高有漂移，正式生产会先锁定声线再批量生成，保证全课同一个「小孩」。</p>
+<script>
+const a=new Audio();
+function p(src){ a.src=src; a.currentTime=0; a.play(); }
+</script></body></html>
