@@ -61,100 +61,110 @@
   </div>
   <div class="copy">原创整理，AI辅助生成 · 小小奶爸英语慢速跟读</div>
 </div>
-<script>
-const DATA = [
+<script>const DATA = [
   {en:"I have a new schoolbag.", a:"audio/s1.mp3", as:"audio/s1-slow.mp3"},
   {en:"It is blue and big.", a:"audio/s2.mp3", as:"audio/s2-slow.mp3"},
   {en:"I put my books in it.", a:"audio/s3.mp3", as:"audio/s3-slow.mp3"},
   {en:"I put my pencils in it too.", a:"audio/s4.mp3", as:"audio/s4-slow.mp3"},
   {en:"I take it to school every day.", a:"audio/s5.mp3", as:"audio/s5-slow.mp3"}
 ];
-let slow=false, playingAll=false, cur=-1, paused=false;
+const TRANS=["我有一个新书包。","它是蓝色的，很大。","我把书放进书包里。","我也把铅笔放进去。","我每天带它去上学。"];
+const WORDS=[
+  {t:"schoolbag /ˈskuːlbæɡ/ 书包", k:"w-schoolbag"},{t:"blue /bluː/ 蓝色的", k:"w-blue"},{t:"big /bɪɡ/ 大的", k:"w-big"},
+  {t:"put /pʊt/ 放", k:"w-put"},{t:"book /bʊk/ 书", k:"w-book"},{t:"pencil /ˈpensl/ 铅笔", k:"w-pencil"},
+  {t:"take /teɪk/ 带", k:"w-take"},{t:"every day 每天", k:"w-everyday"},{t:"new /njuː/ 新的", k:"w-new"}
+];
+
+let slow=false, mode='idle', cur=-1, stopAt=-1, wordKey=null;
 const FULL={normal:"audio/full.mp3",slow:"audio/full-slow.mp3"};
-const TIMING={normal:[0.0,3.46,7.12,9.98,12.8],slow:[0.0,5.13,9.5,13.93,17.53]};
+const TIMING={"normal": {"starts": [0.0, 3.46, 7.12, 9.98, 12.8], "ends": [2.56, 6.22, 9.08, 11.9, 15.24]}, "slow": {"starts": [0.0, 5.13, 9.5, 13.93, 17.53], "ends": [4.23, 8.6, 13.03, 16.63, 20.83]}, "words": {"w-big": [0.0, 0.62], "w-blue": [0.97, 1.68], "w-book": [2.03, 2.75], "w-everyday": [3.1, 4.56], "w-new": [4.91, 5.67], "w-pencil": [6.02, 6.88], "w-put": [7.23, 7.99], "w-schoolbag": [8.34, 9.29], "w-take": [9.64, 10.54]}};
 const playBtn=document.getElementById('playAll');
-const audio=new Audio(); audio.preload='auto';
 const fullAudio=new Audio(); fullAudio.preload='auto';
-let fullReady=false;
+const wordAudio=new Audio(); wordAudio.preload='auto';
+let ready=false;
 playBtn.textContent='加载中…';
 function setBtn(){
-  if(playingAll){ playBtn.textContent = fullAudio.paused ? '▶ 继续播放' : '❚❚ 暂停'; return; }
-  if(!fullReady){ playBtn.textContent='加载中…'; return; }
-  playBtn.textContent = paused ? '▶ 继续播放' : (!audio.paused && !audio.ended ? '❚❚ 暂停' : '▶ 全部播放');
+  if(mode==='all'){ playBtn.textContent = fullAudio.paused ? '▶ 继续播放' : '❚❚ 暂停'; return; }
+  if(!ready){ playBtn.textContent='加载中…'; return; }
+  playBtn.textContent='▶ 全部播放';
 }
 function preloadAll(){
-  fullAudio.src=FULL.normal;
-  const urls=[FULL.slow,'audio/title.mp3',...DATA.flatMap(s=>[s.a,s.as])];
-  let i=0; const next=()=>{ if(i>=urls.length) return; const a=new Audio(); a.preload='auto'; a.src=urls[i++]; a.oncanplaythrough=next; a.onerror=next; setTimeout(next,4000); };
-  next();
+  fullAudio.src=FULL.normal; wordAudio.src='audio/words.mp3';
+  const t=new Audio(); t.preload='auto'; t.src='audio/title.mp3';
+  const s=new Audio(); s.preload='auto'; s.src=FULL.slow;
 }
-window.addEventListener('load',()=>{ preloadAll(); setTimeout(()=>{ if(!fullReady){ fullReady=true; setBtn(); } },6000); });
-fullAudio.addEventListener('canplaythrough',()=>{ if(!fullReady){ fullReady=true; setBtn(); } });
-const box=document.getElementById('bodyEn');
-DATA.forEach((s,i)=>{
-  const sp=document.createElement('span'); sp.className='s'; sp.id='s'+i; sp.textContent=s.en;
-  sp.onclick=()=>{ playingAll=false; play(i); };
-  box.appendChild(sp); box.appendChild(document.createTextNode(' '));
-});
-const TRANS=["我有一个新书包。","它是蓝色的，很大。","我把书放进书包里。","我也把铅笔放进去。","我每天带它去上学。"];
-const tbox=document.getElementById('trans');
-TRANS.forEach((t,i)=>{ const sp=document.createElement('span'); sp.className='t'; sp.id='t'+i; sp.textContent=t; sp.onclick=()=>{ playingAll=false; play(i); }; tbox.appendChild(sp); });
+window.addEventListener('load',()=>{ preloadAll(); setTimeout(()=>{ if(!ready){ ready=true; setBtn(); } },6000); });
+fullAudio.addEventListener('canplaythrough',()=>{ if(!ready){ ready=true; setBtn(); } });
 function markCur(i){
   if(cur>=0 && cur!==i){ const p=document.getElementById('s'+cur); p.classList.remove('playing'); p.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
   cur=i;
   const el=document.getElementById('s'+i); el.classList.remove('done'); el.classList.add('playing'); document.getElementById('t'+i).classList.add('playing');
 }
-function play(i){
-  playingAll=false; fullAudio.pause();
-  document.getElementById('cnTitle').style.background=''; document.getElementById('titleEn').classList.remove('playing');
+function clearMarks(){ document.querySelectorAll('.w.playing,.s.playing,.t.playing,.title-en.playing').forEach(e=>e.classList.remove('playing')); document.getElementById('cnTitle').style.background=''; }
+function tryPlay(a){ const p=a.play(); if(p) p.catch(()=>{ a.addEventListener('canplay',()=>a.play(),{once:true}); }); }
+function playSeg(i){
+  mode='seg'; wordAudio.pause(); clearMarks();
   markCur(i);
-  audio.src = slow ? DATA[i].as : DATA[i].a;
-  const p=audio.play(); if(p) p.catch(()=>{ audio.addEventListener('canplay',()=>audio.play(),{once:true}); });
+  const T=slow?TIMING.slow:TIMING.normal;
+  const want=slow?FULL.slow:FULL.normal;
+  stopAt=T.ends[i];
+  if(!fullAudio.src.endsWith(want)){ fullAudio.src=want; }
+  const go=()=>{ fullAudio.currentTime=T.starts[i]; tryPlay(fullAudio); };
+  if(fullAudio.readyState>=1) go(); else fullAudio.addEventListener('loadedmetadata',go,{once:true});
 }
-audio.onplay=()=>{ paused=false; setBtn(); };
-audio.onpause=()=>{ setBtn(); };
-audio.onended=()=>{
-  if(cur>=0){ const el=document.getElementById('s'+cur); el.classList.remove('playing'); el.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
-  cur=-1; setBtn();
-};
 fullAudio.addEventListener('timeupdate',()=>{
-  if(!playingAll) return;
-  const ts=slow?TIMING.slow:TIMING.normal; let idx=0;
-  for(let k=0;k<ts.length;k++){ if(fullAudio.currentTime>=ts[k]) idx=k; }
-  if(idx!==cur) markCur(idx);
+  if(mode==='seg' && stopAt>0 && fullAudio.currentTime>=stopAt){
+    fullAudio.pause();
+    if(cur>=0){ const el=document.getElementById('s'+cur); el.classList.remove('playing'); el.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
+    mode='idle'; stopAt=-1; cur=-1; setBtn(); return;
+  }
+  if(mode==='all'){
+    const ts=(slow?TIMING.slow:TIMING.normal).starts; let idx=0;
+    for(let k=0;k<ts.length;k++){ if(fullAudio.currentTime>=ts[k]) idx=k; }
+    if(idx!==cur) markCur(idx);
+  }
 });
 fullAudio.addEventListener('ended',()=>{
   if(cur>=0){ const el=document.getElementById('s'+cur); el.classList.remove('playing'); el.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
-  playingAll=false; cur=-1; setBtn();
+  mode='idle'; cur=-1; stopAt=-1; setBtn();
 });
-fullAudio.addEventListener('play',()=>{ paused=false; setBtn(); });
-fullAudio.addEventListener('pause',()=>{ setBtn(); });
-const WORDS=[
-  {t:"schoolbag /ˈskuːlbæɡ/ 书包", a:"audio/w-schoolbag.mp3"},{t:"blue /bluː/ 蓝色的", a:"audio/w-blue.mp3"},{t:"big /bɪɡ/ 大的", a:"audio/w-big.mp3"},
-  {t:"put /pʊt/ 放", a:"audio/w-put.mp3"},{t:"book /bʊk/ 书", a:"audio/w-book.mp3"},{t:"pencil /ˈpensl/ 铅笔", a:"audio/w-pencil.mp3"},
-  {t:"take /teɪk/ 带", a:"audio/w-take.mp3"},{t:"every day 每天", a:"audio/w-everyday.mp3"},{t:"new /njuː/ 新的", a:"audio/w-new.mp3"}
-];
+fullAudio.addEventListener('play',setBtn); fullAudio.addEventListener('pause',setBtn);
+wordAudio.addEventListener('timeupdate',()=>{
+  if(stopAt>0 && wordAudio.currentTime>=stopAt){ wordAudio.pause(); stopAt=-1; }
+});
+const box=document.getElementById('bodyEn');
+DATA.forEach((s,i)=>{
+  const sp=document.createElement('span'); sp.className='s'; sp.id='s'+i; sp.textContent=s.en;
+  sp.onclick=()=>playSeg(i);
+  box.appendChild(sp); box.appendChild(document.createTextNode(' '));
+});
+const tbox=document.getElementById('trans');
+TRANS.forEach((t,i)=>{ const sp=document.createElement('span'); sp.className='t'; sp.id='t'+i; sp.textContent=t; sp.onclick=()=>playSeg(i); tbox.appendChild(sp); });
 const wbox=document.getElementById('words');
 WORDS.forEach((w,i)=>{ const d=document.createElement('div'); d.className='w'; d.id='w'+i; d.textContent=w.t;
-  d.onclick=()=>{ playingAll=false; fullAudio.pause(); document.querySelectorAll('.w.playing,.s.playing,.t.playing,.title-en.playing').forEach(e=>e.classList.remove('playing')); document.getElementById('cnTitle').style.background=''; d.classList.add('playing'); audio.src=w.a; audio.play(); };
+  d.onclick=()=>{ mode='word'; fullAudio.pause(); clearMarks(); d.classList.add('playing');
+    const seg=TIMING.words[w.k]; stopAt=seg[1];
+    if(!wordAudio.src.endsWith('audio/words.mp3')) wordAudio.src='audio/words.mp3';
+    const go=()=>{ wordAudio.currentTime=seg[0]; tryPlay(wordAudio); };
+    if(wordAudio.readyState>=1) go(); else wordAudio.addEventListener('loadedmetadata',go,{once:true});
+  };
   wbox.appendChild(d); });
-document.getElementById('titleEn').onclick=function(){ playingAll=false; fullAudio.pause();
-  document.querySelectorAll('.w.playing,.s.playing,.t.playing,.title-en.playing').forEach(e=>e.classList.remove('playing'));
+document.getElementById('titleEn').onclick=function(){ mode='title'; fullAudio.pause(); clearMarks();
   this.classList.add('playing'); document.getElementById('cnTitle').style.background='#ffd9e8';
-  audio.src='audio/title.mp3'; audio.play(); };
+  stopAt=-1; wordAudio.src='audio/title.mp3'; wordAudio.currentTime=0; tryPlay(wordAudio); };
 playBtn.onclick=()=>{
-  if(playingAll){
-    if(!fullAudio.paused && !fullAudio.ended){ fullAudio.pause(); paused=true; setBtn(); return; }
-    const p=fullAudio.play(); if(p) p.catch(()=>{}); return;
+  if(mode==='all'){
+    if(!fullAudio.paused && !fullAudio.ended){ fullAudio.pause(); setBtn(); return; }
+    tryPlay(fullAudio); return;
   }
-  if(!audio.paused && !audio.ended){ audio.pause(); paused=true; setBtn(); return; }
-  audio.pause();
+  wordAudio.pause();
   DATA.forEach((s,i)=>{ document.getElementById('s'+i).classList.remove('done','playing'); document.getElementById('t'+i).classList.remove('playing'); });
-  document.getElementById('cnTitle').style.background=''; document.getElementById('titleEn').classList.remove('playing');
-  playingAll=true; cur=-1;
+  clearMarks();
+  mode='all'; cur=-1; stopAt=-1;
   fullAudio.src = slow ? FULL.slow : FULL.normal;
   playBtn.textContent='加载中…';
-  const p=fullAudio.play(); if(p) p.catch(()=>{ fullAudio.addEventListener('canplay',()=>fullAudio.play(),{once:true}); });
+  const go=()=>{ fullAudio.currentTime=0; tryPlay(fullAudio); };
+  if(fullAudio.readyState>=1) go(); else fullAudio.addEventListener('loadedmetadata',go,{once:true});
 };
 document.getElementById('slowBtn').onclick=function(){ slow=!slow; this.classList.toggle('on',slow); };
 </script>
