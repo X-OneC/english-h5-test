@@ -36,7 +36,14 @@ button.alt{background:#eef5ff;color:#333}
 <button onclick="p('child-voice/teacher.mp3')">▶ 试听句</button>
 <button class="alt" onclick="p('child-voice/teacher-ref.mp3')">▶ 参考文</button></div>
 
-<p class="note">说明：均为文字描述合成的声线，不对应任何真人小孩。同一描述两次生成音高仍有漂移（10 岁女童最明显），正式生产会先锁定声线再批量生成，保证全课同一个声音。</p>
+<div class="card"><h3>统一语速版（只比音色，全部拉到约 4.5 秒一句）</h3>
+<button onclick="p('child-voice2/girl6-samespeed.mp3')">▶ 6岁女童</button>
+<button onclick="p('child-voice2/girl10-samespeed.mp3')">▶ 10岁女童</button>
+<button onclick="p('child-voice2/boy6-samespeed.mp3')">▶ 6岁男童</button>
+<button onclick="p('child-voice2/boy10-samespeed.mp3')">▶ 10岁男童</button>
+<button onclick="p('child-voice2/sister-samespeed.mp3')">▶ 小姐姐</button></div>
+
+<p class="note">说明：均为文字描述合成的声线，不对应任何真人小孩。同一描述两次生成音高仍有漂移（10 岁女童最明显），正式生产会先锁定声线再批量生成，保证全课同一个声音；语速生产时统一锁定，不会一句快一句慢。</p>
 <script>
 const a=new Audio();
 function p(src){ a.src=src; a.currentTime=0; a.play(); }
