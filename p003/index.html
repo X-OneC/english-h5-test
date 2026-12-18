@@ -172,7 +172,27 @@ playBtn.onclick=()=>{
   playBtn.textContent='加载中…';
   seekPlay(fullAudio, 0, token);
 };
-document.getElementById('slowBtn').onclick=function(){ slow=!slow; this.classList.toggle('on',slow); };
+document.getElementById('slowBtn').onclick=function(){
+  slow=!slow; this.classList.toggle('on',slow);
+  if((mode!=='all'&&mode!=='seg')||fullAudio.readyState<1) return;
+  const wasPlaying=!fullAudio.paused&&!fullAudio.ended;
+  const slowT=TIMING.wp||TIMING.slow;
+  const fromT=slow?TIMING.normal:slowT, toT=slow?slowT:TIMING.normal;
+  const t=fullAudio.currentTime;
+  let i=0; for(let k=0;k<fromT.starts.length;k++){ if(t>=fromT.starts[k]) i=k; }
+  const span=fromT.ends[i]-fromT.starts[i];
+  let frac=span>0?(t-fromT.starts[i])/span:0; frac=Math.min(Math.max(frac,0),1);
+  let nt;
+  if(slow&&TIMING.wp){ const ws=TIMING.wp.words[i]; const k=Math.min(ws.length-1,Math.floor(frac*ws.length)); nt=ws[k][0]; }
+  else if(!slow&&TIMING.wp){ const ws=TIMING.wp.words[i]; let k=0; for(let j=0;j<ws.length;j++){ if(t>=ws[j][0]) k=j; } nt=toT.starts[i]+(k+0.5)/ws.length*(toT.ends[i]-toT.starts[i]); }
+  else nt=toT.starts[i]+frac*(toT.ends[i]-toT.starts[i]);
+  if(mode==='seg') stopAt=toT.ends[i];
+  ++playToken;
+  fullAudio.src=slow?FULL.slow:FULL.normal;
+  const go=()=>{ fullAudio.currentTime=Math.max(0,nt-LEAD); if(wasPlaying) tryPlay(fullAudio); };
+  if(fullAudio.readyState>=1) go(); else fullAudio.addEventListener('loadedmetadata',go,{once:true});
+  markCur(i);
+};
 </script>
 </body>
 </html>

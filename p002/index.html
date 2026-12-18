@@ -48,12 +48,12 @@
 <body>
 <div class="sheet">
   <div class="illus-wrap"><img class="illus" src="illustration.jpg" alt="My Family"></div>
-  <div class="title-wrap"><span class="title-en" id="titleEn">My Family</span></div>
+  <div class="title-wrap"><span class="title-en" id="titleEn"></span></div>
   <p class="body-en" id="bodyEn"></p>
   <div><span class="tag">重点单词</span></div>
   <div class="words" id="words"></div>
   <div><span class="tag">中文译文</span></div>
-  <div style="text-align:center;margin-top:3cqw"><span id="cnTitle" style="font-weight:700;font-size:3.6cqw;color:#2b2b2b;border-radius:1cqw;padding:.3cqw 1.2cqw;transition:background .2s">我的家人</span></div>
+  <div style="text-align:center;margin-top:3cqw"><span id="cnTitle" style="font-weight:700;font-size:3.6cqw;color:#2b2b2b;border-radius:1cqw;padding:.3cqw 1.2cqw;transition:background .2s"></span></div>
     <div class="trans" id="trans"></div>
   <div class="controls">
     <button class="btn play" id="playAll">▶ 全部播放</button>
@@ -61,23 +61,17 @@
   </div>
   <div class="copy">原创整理，AI辅助生成 · 小小奶爸英语慢速跟读</div>
 </div>
-<script>const DATA = [
-  {en:"This is my family.", a:"audio/s1.mp3", as:"audio/s1-slow.mp3"},
-  {en:"My father is tall and kind.", a:"audio/s2.mp3", as:"audio/s2-slow.mp3"},
-  {en:"My mother is nice and happy.", a:"audio/s3.mp3", as:"audio/s3-slow.mp3"},
-  {en:"We play games together.", a:"audio/s4.mp3", as:"audio/s4-slow.mp3"},
-  {en:"I love my family very much.", a:"audio/s5.mp3", as:"audio/s5-slow.mp3"}
-];
-const TRANS=["这是我的家人。","我的爸爸又高又和善。","我的妈妈亲切又快乐。","我们一起玩游戏。","我非常爱我的家人。"];
-const WORDS=[
-  {t:"family /ˈfæməli/ 家人", k:"w-family"},{t:"father /ˈfɑːðə/ 爸爸", k:"w-father"},{t:"mother /ˈmʌðə/ 妈妈", k:"w-mother"},
-  {t:"tall /tɔːl/ 高的", k:"w-tall"},{t:"kind /kaɪnd/ 和善的", k:"w-kind"},{t:"nice /naɪs/ 亲切的", k:"w-nice"},
-  {t:"happy /ˈhæpi/ 快乐的", k:"w-happy"},{t:"together /təˈɡeðə/ 一起", k:"w-together"},{t:"love /lʌv/ 爱", k:"w-love"}
-];
+<script>
+const LESSON = {"id": "p002", "title": "My Family", "cnTitle": "我的家人", "illustration": "illustration.jpg", "sentences": [{"en": "This is my family.", "cn": "这是我的家人。", "audio": "audio/s1.mp3", "audioSlow": "audio/s1-slow.mp3"}, {"en": "My father is tall and kind.", "cn": "我的爸爸又高又和善。", "audio": "audio/s2.mp3", "audioSlow": "audio/s2-slow.mp3"}, {"en": "My mother is nice and happy.", "cn": "我的妈妈亲切又快乐。", "audio": "audio/s3.mp3", "audioSlow": "audio/s3-slow.mp3"}, {"en": "We play games together.", "cn": "我们一起玩游戏。", "audio": "audio/s4.mp3", "audioSlow": "audio/s4-slow.mp3"}, {"en": "I love my family very much.", "cn": "我非常爱我的家人。", "audio": "audio/s5.mp3", "audioSlow": "audio/s5-slow.mp3"}], "words": [{"t": "family /ˈfæməli/ 家人", "audio": "audio/w-family.mp3"}, {"t": "father /ˈfɑːðə/ 爸爸", "audio": "audio/w-father.mp3"}, {"t": "mother /ˈmʌðə/ 妈妈", "audio": "audio/w-mother.mp3"}, {"t": "tall /tɔːl/ 高的", "audio": "audio/w-tall.mp3"}, {"t": "kind /kaɪnd/ 和善的", "audio": "audio/w-kind.mp3"}, {"t": "nice /naɪs/ 亲切的", "audio": "audio/w-nice.mp3"}, {"t": "happy /ˈhæpi/ 快乐的", "audio": "audio/w-happy.mp3"}, {"t": "together /təˈɡeðə/ 一起", "audio": "audio/w-together.mp3"}, {"t": "love /lʌv/ 爱", "audio": "audio/w-love.mp3"}], "timing": {"normal": {"starts": [0.3, 2.88, 5.62, 8.76, 11.34], "ends": [1.98, 4.72, 7.86, 10.44, 13.66]}, "slow": {"starts": [0.3, 3.5, 6.92, 10.9, 14.1], "ends": [2.6, 6.02, 10.0, 13.2, 17.32]}, "words": {"w-family": [0.3, 1.5], "w-father": [1.85, 2.89], "w-happy": [3.24, 4.36], "w-kind": [4.71, 5.59], "w-love": [5.94, 6.9], "w-mother": [7.25, 8.13], "w-nice": [8.48, 9.44], "w-tall": [9.79, 10.67], "w-together": [11.02, 12.22]}}};
+const DATA = LESSON.sentences.map(s=>({en:s.en}));
+const TRANS = LESSON.sentences.map(s=>s.cn);
+const WORDS = LESSON.words.map(w=>({t:w.t, k:w.audio.split('/').pop().replace('.mp3','')}));
+document.getElementById('titleEn').textContent = LESSON.title;
+document.getElementById('cnTitle').textContent = LESSON.cnTitle;
 
 let slow=false, mode='idle', cur=-1, stopAt=-1, playToken=0, curWordEl=null;
 const FULL={normal:"audio/full.mp3",slow:"audio/full-slow.mp3"};
-const TIMING={"normal": {"starts": [0.3, 2.88, 5.62, 8.76, 11.34], "ends": [1.98, 4.72, 7.86, 10.44, 13.66]}, "slow": {"starts": [0.3, 3.5, 6.92, 10.9, 14.1], "ends": [2.6, 6.02, 10.0, 13.2, 17.32]}, "words": {"w-family": [0.3, 1.5], "w-father": [1.85, 2.89], "w-happy": [3.24, 4.36], "w-kind": [4.71, 5.59], "w-love": [5.94, 6.9], "w-mother": [7.25, 8.13], "w-nice": [8.48, 9.44], "w-tall": [9.79, 10.67], "w-together": [11.02, 12.22]}};
+const TIMING=LESSON.timing;
 const LEAD=0.2; // seek this far before a segment start: lands in the silence gap so decoder priming never eats the first syllable
 const playBtn=document.getElementById('playAll');
 const fullAudio=new Audio(); fullAudio.preload='auto';
@@ -178,7 +172,27 @@ playBtn.onclick=()=>{
   playBtn.textContent='加载中…';
   seekPlay(fullAudio, 0, token);
 };
-document.getElementById('slowBtn').onclick=function(){ slow=!slow; this.classList.toggle('on',slow); };
+document.getElementById('slowBtn').onclick=function(){
+  slow=!slow; this.classList.toggle('on',slow);
+  if((mode!=='all'&&mode!=='seg')||fullAudio.readyState<1) return;
+  const wasPlaying=!fullAudio.paused&&!fullAudio.ended;
+  const slowT=TIMING.wp||TIMING.slow;
+  const fromT=slow?TIMING.normal:slowT, toT=slow?slowT:TIMING.normal;
+  const t=fullAudio.currentTime;
+  let i=0; for(let k=0;k<fromT.starts.length;k++){ if(t>=fromT.starts[k]) i=k; }
+  const span=fromT.ends[i]-fromT.starts[i];
+  let frac=span>0?(t-fromT.starts[i])/span:0; frac=Math.min(Math.max(frac,0),1);
+  let nt;
+  if(slow&&TIMING.wp){ const ws=TIMING.wp.words[i]; const k=Math.min(ws.length-1,Math.floor(frac*ws.length)); nt=ws[k][0]; }
+  else if(!slow&&TIMING.wp){ const ws=TIMING.wp.words[i]; let k=0; for(let j=0;j<ws.length;j++){ if(t>=ws[j][0]) k=j; } nt=toT.starts[i]+(k+0.5)/ws.length*(toT.ends[i]-toT.starts[i]); }
+  else nt=toT.starts[i]+frac*(toT.ends[i]-toT.starts[i]);
+  if(mode==='seg') stopAt=toT.ends[i];
+  ++playToken;
+  fullAudio.src=slow?FULL.slow:FULL.normal;
+  const go=()=>{ fullAudio.currentTime=Math.max(0,nt-LEAD); if(wasPlaying) tryPlay(fullAudio); };
+  if(fullAudio.readyState>=1) go(); else fullAudio.addEventListener('loadedmetadata',go,{once:true});
+  markCur(i);
+};
 </script>
 </body>
 </html>
