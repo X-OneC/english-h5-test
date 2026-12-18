@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>说一说 Demo v0 · 本地识别测试</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f7f9; color: #222; }
+  header { background: #fff; padding: 16px; border-bottom: 1px solid #e5e7eb; }
+  header h1 { font-size: 20px; margin: 0 0 8px; }
+  .badge { display: inline-block; background: #e8f5e9; color: #1b7a43; border: 1px solid #a5d6a7; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600; }
+  #status { margin: 10px 0 0; font-size: 14px; color: #555; }
+  main { padding: 12px; max-width: 640px; margin: 0 auto; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .cn { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .hint { font-size: 13px; color: #888; margin: 0 0 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font-size: 15px; padding: 9px 14px; border-radius: 8px; border: 1px solid #c9ced6; background: #fff; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .rec-btn { background: #1976d2; border-color: #1976d2; color: #fff; font-weight: 600; }
+  .rec-btn.recording { background: #d32f2f; border-color: #d32f2f; }
+  .result { margin-top: 10px; font-size: 15px; display: none; }
+  .result .transcript { color: #333; background: #f6f7f9; border-radius: 8px; padding: 8px 10px; }
+  .verdict { margin-top: 8px; font-weight: 700; }
+  .verdict.pass { color: #1b7a43; }
+  .verdict.fail { color: #d32f2f; }
+  .answer { margin-top: 6px; color: #333; }
+  .answer .en { font-weight: 600; }
+  footer { max-width: 640px; margin: 0 auto; padding: 4px 12px 28px; }
+  #exportBtn { width: 100%; padding: 12px; font-weight: 600; }
+  .note { font-size: 13px; color: #777; line-height: 1.6; }
+  #selftest-result { white-space: pre-wrap; word-break: break-all; font-size: 12px; color: #999; padding: 0 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>说一说 · 中译英纠错 Demo v0</h1>
+  <span class="badge">本地识别测试版，录音不上传</span>
+  <p id="status">识别引擎加载中…</p>
+</header>
+<main id="cards"></main>
+<footer>
+  <button id="exportBtn" disabled>导出本次录音（0）</button>
+  <p class="note">录音只保存在这台设备上，不会自动上传。点「导出本次录音」可以把录音文件下载到本机；如果愿意帮我们改进识别效果，可以把导出的录音发回给我们做样本。</p>
+  <p class="note">识别引擎：sherpa-onnx + Whisper tiny.en，全部在本机浏览器内运行（首次打开需下载约 100MB 模型，之后会缓存）。</p>
+</footer>
+<div id="selftest-result"></div>
+<audio id="player" preload="auto" src="../p001/audio/full.mp3"></audio>
+
+<script>
+  // sherpa-onnx wasm 运行时钩子，必须在主 wasm 脚本之前定义
+  window.Module = {
+    locateFile: function (path, dir) { return dir + path; },
+    setStatus: function (s) {
+      var el = document.getElementById('status');
+      if (!el || !s) return;
+      var m = s.match(/Downloading data\.\.\. \((\d+)\/(\d+)\)/);
+      if (m) {
+        var pct = (100 * Number(m[1]) / Number(m[2])).toFixed(1);
+        el.textContent = '识别模型下载中… ' + pct + '%（' +
+          (Number(m[1]) / 1048576).toFixed(0) + ' / ' + (Number(m[2]) / 1048576).toFixed(0) +
+          ' MB，只需下载一次）';
+      }
+    },
+    onRuntimeInitialized: function () {
+      if (window.__onSherpaReady) window.__onSherpaReady();
+    }
+  };
+</script>
+<script src="sherpa-onnx-online-stream.js"></script>
+<script src="sherpa-onnx-asr.js"></script>
+<script src="app.js"></script>
+<script src="sherpa-onnx-wasm-main-vad-asr.js"></script>
+</body>
+</html>
