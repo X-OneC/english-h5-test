@@ -19,8 +19,10 @@
   .btn.play { min-width:34cqw; text-align:center; }
   .body-en { margin-top:3.5cqw; font-size:4.3cqw; line-height:1.65; text-indent:1.4em; color:#2b2b2b; }
   .body-en .s { cursor:pointer; border-radius:.8cqw; padding:0 .4cqw; transition:background .2s; }
-  .body-en .s.playing { background:#ffd9e8; }
+  .body-en .s.playing { background:#ffeef5; }
   .body-en .s.done { color:#999; }
+  .body-en .w2 { border-radius:.8cqw; padding:0 .3cqw; transition:background .15s; }
+  .body-en .w2.playing { background:#ffb3d1; }
   .tag { display:inline-block; background:#1f8a70; color:#fff; font-weight:700; font-size:2.7cqw; padding:.9cqw 2.2cqw; border-radius:1cqw; margin-top:3cqw; }
   .words .w { cursor:pointer; border-radius:.8cqw; padding:.2cqw .6cqw; transition:background .2s; } .words .w.playing { background:#ffd9e8; } .words { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1cqw 5cqw; margin-top:1.6cqw; font-size:2.5cqw; line-height:1.45; color:#333; }
   .trans-row { display:flex; gap:4cqw; margin-top:1.6cqw; }
@@ -57,21 +59,25 @@
     <div class="trans" id="trans"></div>
   <div class="controls">
     <button class="btn play" id="playAll">▶ 全部播放</button>
-    <button class="btn" id="slowBtn">慢速</button>
+    <button class="btn" id="slowBtn">慢速·逐词</button>
   </div>
   <div class="copy">原创整理，AI辅助生成 · 小小奶爸英语慢速跟读</div>
 </div>
 <script>
-const LESSON = {"id": "p001", "title": "My Schoolbag", "cnTitle": "我的书包", "illustration": "illustration.jpg", "sentences": [{"en": "I have a new schoolbag.", "cn": "我有一个新书包。", "audio": "audio/s1.mp3", "audioSlow": "audio/s1-slow.mp3"}, {"en": "It is blue and big.", "cn": "它是蓝色的，很大。", "audio": "audio/s2.mp3", "audioSlow": "audio/s2-slow.mp3"}, {"en": "I put my books in it.", "cn": "我把书放进书包里。", "audio": "audio/s3.mp3", "audioSlow": "audio/s3-slow.mp3"}, {"en": "I put my pencils in it too.", "cn": "我也把铅笔放进去。", "audio": "audio/s4.mp3", "audioSlow": "audio/s4-slow.mp3"}, {"en": "I take it to school every day.", "cn": "我每天带它去上学。", "audio": "audio/s5.mp3", "audioSlow": "audio/s5-slow.mp3"}], "words": [{"t": "schoolbag /ˈskuːlbæɡ/ 书包", "audio": "audio/w-schoolbag.mp3"}, {"t": "blue /bluː/ 蓝色的", "audio": "audio/w-blue.mp3"}, {"t": "big /bɪɡ/ 大的", "audio": "audio/w-big.mp3"}, {"t": "put /pʊt/ 放", "audio": "audio/w-put.mp3"}, {"t": "book /bʊk/ 书", "audio": "audio/w-book.mp3"}, {"t": "pencil /ˈpensl/ 铅笔", "audio": "audio/w-pencil.mp3"}, {"t": "take /teɪk/ 带", "audio": "audio/w-take.mp3"}, {"t": "every day 每天", "audio": "audio/w-everyday.mp3"}, {"t": "new /njuː/ 新的", "audio": "audio/w-new.mp3"}], "timing": {"normal": {"starts": [0.3, 2.88, 5.54, 7.96, 10.78], "ends": [1.98, 4.64, 7.06, 9.88, 12.62]}, "slow": {"starts": [0.3, 3.51, 6.83, 9.8, 13.35], "ends": [2.61, 5.93, 8.9, 12.45, 15.87]}, "words": {"w-big": [0.3, 1.18], "w-blue": [1.53, 2.65], "w-book": [3.0, 3.64], "w-everyday": [3.99, 5.19], "w-new": [5.54, 6.5], "w-pencil": [6.85, 7.81], "w-put": [8.16, 9.04], "w-schoolbag": [9.39, 10.27], "w-take": [10.62, 11.58]}}};
+const LESSON = {"id": "p001", "title": "My Schoolbag", "cnTitle": "我的书包", "illustration": "illustration.jpg", "sentences": [{"en": "I have a new schoolbag.", "cn": "我有一个新书包。", "audio": "audio/s1.mp3", "audioSlow": "audio/s1-slow.mp3"}, {"en": "It is blue and big.", "cn": "它是蓝色的，很大。", "audio": "audio/s2.mp3", "audioSlow": "audio/s2-slow.mp3"}, {"en": "I put my books in it.", "cn": "我把书放进书包里。", "audio": "audio/s3.mp3", "audioSlow": "audio/s3-slow.mp3"}, {"en": "I put my pencils in it too.", "cn": "我也把铅笔放进去。", "audio": "audio/s4.mp3", "audioSlow": "audio/s4-slow.mp3"}, {"en": "I take it to school every day.", "cn": "我每天带它去上学。", "audio": "audio/s5.mp3", "audioSlow": "audio/s5-slow.mp3"}], "words": [{"t": "schoolbag /ˈskuːlbæɡ/ 书包", "audio": "audio/w-schoolbag.mp3"}, {"t": "blue /bluː/ 蓝色的", "audio": "audio/w-blue.mp3"}, {"t": "big /bɪɡ/ 大的", "audio": "audio/w-big.mp3"}, {"t": "put /pʊt/ 放", "audio": "audio/w-put.mp3"}, {"t": "book /bʊk/ 书", "audio": "audio/w-book.mp3"}, {"t": "pencil /ˈpensl/ 铅笔", "audio": "audio/w-pencil.mp3"}, {"t": "take /teɪk/ 带", "audio": "audio/w-take.mp3"}, {"t": "every day 每天", "audio": "audio/w-everyday.mp3"}, {"t": "new /njuː/ 新的", "audio": "audio/w-new.mp3"}], "timing": {"normal": {"starts": [0.3, 2.88, 5.54, 7.96, 10.78], "ends": [1.98, 4.64, 7.06, 9.88, 12.62]}, "wp": {"starts": [0.3, 6.608, 12.563, 19.523, 27.714], "ends": [5.708, 11.663, 18.623, 26.814, 35.062], "words": [[[0.3, 0.577], [1.377, 1.816], [2.616, 2.88], [3.68, 4.17], [4.97, 5.708]], [[6.608, 6.923], [7.723, 8.21], [9.01, 9.442], [10.242, 10.543], [11.343, 11.663]], [[12.563, 12.84], [13.64, 13.832], [14.632, 15.111], [15.911, 16.395], [17.195, 17.509], [18.309, 18.623]], [[19.523, 19.801], [20.601, 20.792], [21.592, 22.071], [22.871, 23.467], [24.267, 24.581], [25.381, 25.695], [26.495, 26.814]], [[27.714, 27.991], [28.791, 29.153], [29.953, 30.267], [31.067, 31.374], [32.174, 32.701], [33.501, 33.926], [34.726, 35.062]]]}, "words": {"w-schoolbag": [0.3, 1.18], "w-blue": [1.53, 2.65], "w-big": [3.0, 3.88], "w-put": [4.23, 5.11], "w-book": [5.46, 6.1], "w-pencil": [6.45, 7.41], "w-take": [7.76, 8.72], "w-everyday": [9.07, 10.27], "w-new": [10.62, 11.58]}}};
 const DATA = LESSON.sentences.map(s=>({en:s.en}));
 const TRANS = LESSON.sentences.map(s=>s.cn);
 const WORDS = LESSON.words.map(w=>({t:w.t, k:w.audio.split('/').pop().replace('.mp3','')}));
 document.getElementById('titleEn').textContent = LESSON.title;
 document.getElementById('cnTitle').textContent = LESSON.cnTitle;
 
+// Player state. mode: idle | all | seg | word | title.
+// seekGuard: sentence index locked as highlight target while a seek is in flight
+// (jump / speed toggle), so tick() cannot flash the old position's sentence.
 let slow=false, mode='idle', cur=-1, stopAt=-1, playToken=0, curWordEl=null, seekGuard=-1, seekGuardAt=0;
-const FULL={normal:"audio/full.mp3",slow:"audio/full-slow.mp3"};
+const FULL={normal:"audio/full.mp3",slow:"audio/full-wp.mp3"};
 const TIMING=LESSON.timing;
+const WP_PAUSE=0.8; // word-pause seconds in the slow sprite (build parameter, see 产品需求文档)
 const LEAD=0.2; // seek this far before a segment start: lands in the silence gap so decoder priming never eats the first syllable
 const playBtn=document.getElementById('playAll');
 const fullAudio=new Audio(); fullAudio.preload='auto';
@@ -87,7 +93,7 @@ function setBtn(){
 }
 function preloadAll(){
   fullAudio.src=FULL.normal; wordAudio.src='audio/words.mp3'; titleAudio.src='audio/title.mp3';
-  const s=new Audio(); s.preload='auto'; s.src=FULL.slow; preloads.push(s);
+  const s=new Audio(); s.preload='auto'; s.src=FULL.slow; preloads.push(s); // prefetch slow sprite so first toggle is instant
 }
 window.addEventListener('load',()=>{ preloadAll(); setTimeout(()=>{ if(!ready){ ready=true; setBtn(); } },6000); });
 fullAudio.addEventListener('canplaythrough',()=>{ if(!ready){ ready=true; setBtn(); } });
@@ -96,7 +102,21 @@ function markCur(i){
   cur=i;
   const el=document.getElementById('s'+i); el.classList.remove('done'); el.classList.add('playing'); document.getElementById('t'+i).classList.add('playing');
 }
-function clearMarks(){ document.querySelectorAll('.w.playing,.s.playing,.t.playing,.title-en.playing').forEach(e=>e.classList.remove('playing')); document.getElementById('cnTitle').style.background=''; }
+function clearMarks(){ document.querySelectorAll('.w.playing,.w2.playing,.s.playing,.t.playing,.title-en.playing').forEach(e=>e.classList.remove('playing')); document.getElementById('cnTitle').style.background=''; }
+function markWord(){
+  // Single-target word highlight: compute the one word that should be lit, clear all others.
+  let target=null;
+  if(slow&&cur>=0){
+    const ws=TIMING.wp.words[cur];
+    if(ws){
+      const list=document.querySelectorAll('#s'+cur+' .w2');
+      const t=fullAudio.currentTime;
+      for(let k=0;k<ws.length&&k<list.length;k++){ if(t>=ws[k][0]&&t<ws[k][1]+WP_PAUSE){ target=list[k]; break; } }
+    }
+  }
+  document.querySelectorAll('.w2.playing').forEach(el=>{ if(el!==target) el.classList.remove('playing'); });
+  if(target) target.classList.add('playing');
+}
 function tryPlay(a){ const p=a.play(); if(p) p.catch(()=>{ a.addEventListener('canplay',()=>a.play(),{once:true}); }); }
 function seekPlay(a,t,token){
   const go=()=>{ if(token!==playToken) return; a.currentTime=Math.max(0,t); tryPlay(a); };
@@ -104,6 +124,7 @@ function seekPlay(a,t,token){
 }
 function stopSeg(){
   if(cur>=0){ const el=document.getElementById('s'+cur); el.classList.remove('playing'); el.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
+  document.querySelectorAll('.w2.playing').forEach(e=>e.classList.remove('playing'));
   mode='idle'; stopAt=-1; cur=-1; seekGuard=-1; setBtn();
 }
 function stopWord(){
@@ -113,7 +134,9 @@ function stopWord(){
 }
 function playSeg(i){
   const token=++playToken;
-  const T=slow?TIMING.slow:TIMING.normal;
+  const T=slow?TIMING.wp:TIMING.normal;
+  // Playing all: clicking a sentence jumps to it and keeps playing the whole passage.
+  // Paused/idle: clicking a sentence reads only that sentence.
   if(mode==='all' && !fullAudio.paused && !fullAudio.ended){
     markCur(i); stopAt=-1; seekGuard=i; seekGuardAt=Date.now();
     seekPlay(fullAudio, T.starts[i]-LEAD, token);
@@ -130,7 +153,7 @@ function tick(){
   if(mode==='seg' && stopAt>0 && fullAudio.currentTime>=stopAt){ fullAudio.pause(); stopSeg(); return; }
   if(mode==='word' && stopAt>0 && wordAudio.currentTime>=stopAt){ stopWord(); return; }
   if(mode==='all'){
-    const ts=(slow?TIMING.slow:TIMING.normal).starts; let idx=0;
+    const ts=(slow?TIMING.wp:TIMING.normal).starts; let idx=0;
     for(let k=0;k<ts.length;k++){ if(fullAudio.currentTime>=ts[k]) idx=k; }
     if(seekGuard>=0){
       if(fullAudio.currentTime>=ts[seekGuard] || Date.now()-seekGuardAt>1500) seekGuard=-1;
@@ -138,6 +161,7 @@ function tick(){
     }
     if(idx!==cur) markCur(idx);
   }
+  if(slow&&(mode==='seg'||mode==='all')) markWord();
 }
 setInterval(tick,50);
 fullAudio.addEventListener('timeupdate',tick);
@@ -147,7 +171,11 @@ wordAudio.addEventListener('ended',()=>{ if(mode==='word') stopWord(); });
 titleAudio.addEventListener('ended',()=>{ clearMarks(); if(mode==='title') mode='idle'; });
 const box=document.getElementById('bodyEn');
 DATA.forEach((s,i)=>{
-  const sp=document.createElement('span'); sp.className='s'; sp.id='s'+i; sp.textContent=s.en;
+  const sp=document.createElement('span'); sp.className='s'; sp.id='s'+i;
+  s.en.split(/(\s+)/).forEach(part=>{
+    if(/^\s+$/.test(part)||part===''){ sp.appendChild(document.createTextNode(part)); return; }
+    const w=document.createElement('span'); w.className='w2'; w.textContent=part; sp.appendChild(w);
+  });
   sp.onclick=()=>playSeg(i);
   box.appendChild(sp); box.appendChild(document.createTextNode(' '));
 });
@@ -175,7 +203,7 @@ playBtn.onclick=()=>{
   wordAudio.pause(); titleAudio.pause(); curWordEl=null;
   DATA.forEach((s,i)=>{ document.getElementById('s'+i).classList.remove('done','playing'); document.getElementById('t'+i).classList.remove('playing'); });
   clearMarks();
-  mode='all'; cur=-1; stopAt=-1;
+  mode='all'; cur=-1; stopAt=-1; seekGuard=-1;
   const want=slow?FULL.slow:FULL.normal;
   if(!fullAudio.src.endsWith(want)) fullAudio.src=want;
   playBtn.textContent='加载中…';
@@ -183,18 +211,18 @@ playBtn.onclick=()=>{
 };
 document.getElementById('slowBtn').onclick=function(){
   slow=!slow; this.classList.toggle('on',slow);
+  if(!slow) markWord();
   if((mode!=='all'&&mode!=='seg')||fullAudio.readyState<1) return;
+  // Swap sprite mid-play, mapping position by word so playback continues seamlessly.
   const wasPlaying=!fullAudio.paused&&!fullAudio.ended;
-  const slowT=TIMING.wp||TIMING.slow;
-  const fromT=slow?TIMING.normal:slowT, toT=slow?slowT:TIMING.normal;
+  const fromT=slow?TIMING.normal:TIMING.wp, toT=slow?TIMING.wp:TIMING.normal;
   const t=fullAudio.currentTime;
   let i=0; for(let k=0;k<fromT.starts.length;k++){ if(t>=fromT.starts[k]) i=k; }
   const span=fromT.ends[i]-fromT.starts[i];
   let frac=span>0?(t-fromT.starts[i])/span:0; frac=Math.min(Math.max(frac,0),1);
   let nt;
-  if(slow&&TIMING.wp){ const ws=TIMING.wp.words[i]; const k=Math.min(ws.length-1,Math.floor(frac*ws.length)); nt=ws[k][0]; }
-  else if(!slow&&TIMING.wp){ const ws=TIMING.wp.words[i]; let k=0; for(let j=0;j<ws.length;j++){ if(t>=ws[j][0]) k=j; } nt=toT.starts[i]+(k+0.5)/ws.length*(toT.ends[i]-toT.starts[i]); }
-  else nt=toT.starts[i]+frac*(toT.ends[i]-toT.starts[i]);
+  if(slow){ const ws=TIMING.wp.words[i]; const k=Math.min(ws.length-1,Math.floor(frac*ws.length)); nt=ws[k][0]; }
+  else { const ws=TIMING.wp.words[i]; let k=0; for(let j=0;j<ws.length;j++){ if(t>=ws[j][0]) k=j; } nt=toT.starts[i]+(k+0.5)/ws.length*(toT.ends[i]-toT.starts[i]); }
   if(mode==='seg') stopAt=toT.ends[i];
   seekGuard=i; seekGuardAt=Date.now();
   ++playToken;
