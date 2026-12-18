@@ -69,7 +69,7 @@ const WORDS = LESSON.words.map(w=>({t:w.t, k:w.audio.split('/').pop().replace('.
 document.getElementById('titleEn').textContent = LESSON.title;
 document.getElementById('cnTitle').textContent = LESSON.cnTitle;
 
-let slow=false, mode='idle', cur=-1, stopAt=-1, playToken=0, curWordEl=null;
+let slow=false, mode='idle', cur=-1, stopAt=-1, playToken=0, curWordEl=null, seekGuard=-1, seekGuardAt=0;
 const FULL={normal:"audio/full.mp3",slow:"audio/full-slow.mp3"};
 const TIMING=LESSON.timing;
 const LEAD=0.2; // seek this far before a segment start: lands in the silence gap so decoder priming never eats the first syllable
@@ -104,7 +104,7 @@ function seekPlay(a,t,token){
 }
 function stopSeg(){
   if(cur>=0){ const el=document.getElementById('s'+cur); el.classList.remove('playing'); el.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
-  mode='idle'; stopAt=-1; cur=-1; setBtn();
+  mode='idle'; stopAt=-1; cur=-1; seekGuard=-1; setBtn();
 }
 function stopWord(){
   wordAudio.pause(); stopAt=-1;
@@ -115,7 +115,7 @@ function playSeg(i){
   const token=++playToken;
   const T=slow?TIMING.slow:TIMING.normal;
   if(mode==='all' && !fullAudio.paused && !fullAudio.ended){
-    markCur(i); stopAt=-1;
+    markCur(i); stopAt=-1; seekGuard=i; seekGuardAt=Date.now();
     seekPlay(fullAudio, T.starts[i]-LEAD, token);
     return;
   }
@@ -132,6 +132,10 @@ function tick(){
   if(mode==='all'){
     const ts=(slow?TIMING.slow:TIMING.normal).starts; let idx=0;
     for(let k=0;k<ts.length;k++){ if(fullAudio.currentTime>=ts[k]) idx=k; }
+    if(seekGuard>=0){
+      if(fullAudio.currentTime>=ts[seekGuard] || Date.now()-seekGuardAt>1500) seekGuard=-1;
+      else idx=seekGuard;
+    }
     if(idx!==cur) markCur(idx);
   }
 }
@@ -192,6 +196,7 @@ document.getElementById('slowBtn').onclick=function(){
   else if(!slow&&TIMING.wp){ const ws=TIMING.wp.words[i]; let k=0; for(let j=0;j<ws.length;j++){ if(t>=ws[j][0]) k=j; } nt=toT.starts[i]+(k+0.5)/ws.length*(toT.ends[i]-toT.starts[i]); }
   else nt=toT.starts[i]+frac*(toT.ends[i]-toT.starts[i]);
   if(mode==='seg') stopAt=toT.ends[i];
+  seekGuard=i; seekGuardAt=Date.now();
   ++playToken;
   fullAudio.src=slow?FULL.slow:FULL.normal;
   const go=()=>{ fullAudio.currentTime=Math.max(0,nt-LEAD); if(wasPlaying) tryPlay(fullAudio); };
