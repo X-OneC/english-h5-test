@@ -11,6 +11,7 @@
   header h1 { font-size: 20px; margin: 0 0 8px; }
   .badge { display: inline-block; background: #e8f5e9; color: #1b7a43; border: 1px solid #a5d6a7; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600; }
   #status { margin: 10px 0 0; font-size: 14px; color: #555; }
+  .env-tip { display: none; margin: 10px 0 0; font-size: 14px; color: #8d6e00; background: #fff3cd; border: 1px solid #ffe082; border-radius: 8px; padding: 8px 10px; }
   main { padding: 12px; max-width: 640px; margin: 0 auto; }
   .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
   .cn { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
@@ -58,6 +59,7 @@
   <h1>说一说 · 中译英纠错 Demo v3</h1>
   <span class="badge">本地识别测试版，录音不上传</span>
   <p id="status">识别引擎加载中…</p>
+  <p id="envTip" class="env-tip">当前打开方式可能录不了音，请点右上角菜单，选择「用浏览器打开」再试。</p>
   <p class="engine-row">识别引擎（测试对比用）：
     <select id="engineSel">
       <option value="tiny" selected>tiny.en（默认）</option>
@@ -76,7 +78,7 @@
 <footer>
   <button id="exportBtn" disabled>导出本次录音（0）</button>
   <p class="note">录音只保存在这台设备上，不会自动上传。点「导出本次录音」可以把录音文件下载到本机；如果愿意帮我们改进识别效果，可以把导出的录音发回给我们做样本。</p>
-  <p class="note">识别引擎：sherpa-onnx + Whisper（tiny.en / base.en 可切换），全部在本机浏览器内运行（tiny 首次打开需下载约 100MB 模型，base 需另下载约 155MB，之后都会缓存）。判定为词级：读对的词标绿，没读对的词标红；点红词是把整句再读一遍（词放回句子里更容易读对），词尾音近有专门的宽容规则；难词重读不过会出现分解带读（把词拆开拼读），跟着拼一遍就能过。</p>
+  <p class="note">识别引擎：sherpa-onnx + Whisper（tiny.en / base.en 可切换），全部在本机浏览器内运行（tiny 首次打开需下载约 100MB 模型，base 需另下载约 155MB，之后都会缓存）。判定为词级：读对的词标绿，没读对的词标红；点红词可以「只读这个词」，也可以「放回句子里读」整句补（词放回句子里有时更容易读对）；已经读对的词不会因为重读被改错——成绩只进不退。词尾音近有专门的宽容规则；难词重读不过会出现分解带读（把词拆开拼读），跟着拼一遍就能过。没录上（没声音/录音太短）会提示重新录，不算读错。</p>
 </footer>
 <div id="selftest-result"></div>
 <audio id="player" preload="auto" src="../p001/audio/full.mp3"></audio>
@@ -106,6 +108,7 @@
 <script src="sherpa-onnx-online-stream.js"></script>
 <script src="sherpa-onnx-asr.js"></script>
 <script src="judge.js"></script>
+<script src="pcm.js"></script>
 <script src="app.js"></script>
 <script src="sherpa-onnx-wasm-main-vad-asr.js"></script>
 </body>

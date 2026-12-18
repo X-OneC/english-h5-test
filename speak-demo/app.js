@@ -23,6 +23,16 @@ const exportBtn = document.getElementById('exportBtn');
 const engineSel = document.getElementById('engineSel');
 function setStatus(s) { statusEl.textContent = s; }
 
+// ===== 环境提示：App 内置浏览器（抖音/微信/微博/QQ）且录音能力不完整时，只提示不拦截 =====
+(function checkEnv() {
+  const el = document.getElementById('envTip');
+  if (!el) return;
+  const ua = navigator.userAgent || '';
+  const inApp = /(Aweme|Bytedance|Douyin|MicroMessenger|Weibo|QQ\/)/i.test(ua);
+  const lacks = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || typeof window.MediaRecorder === 'undefined';
+  if (inApp && lacks) el.style.display = 'block';
+})();
+
 // 每张卡的词级状态：{words:[{word,ok}], transcript} | null
 const cardState = SENTENCES.map(() => null);
 
@@ -259,91 +269,303 @@ async function ensureMic() {
 function resetRecState() {
   const t = recTarget;
   recTarget = null;
+  stopLevelWatch();
+  teardownCapture();
   if (mediaRecorder) {
     try { mediaRecorder.onstop = null; if (mediaRecorder.state === 'recording') mediaRecorder.stop(); } catch (e) { /* 忽略 */ }
     mediaRecorder = null;
   }
-  if (t) { setRecBtns(t.idx, false, t.kind === 'word' ? t.word : null); clearRetryCtx(t.idx); }
+  if (t) { setRecBtns(t.idx, false, t.kind === 'word' ? t.word : null, t.mode); clearRetryCtx(t.idx); }
 }
 
-function setRecBtns(idx, recording, word) {
+// word/mode 为空 = 整句录音键；否则只动 data-word、data-mode 都对上的那个词按钮
+// （红词有两个录音入口：只读这个词 word / 放回句子里读 sentence，互不干扰）
+function setRecBtns(idx, recording, word, mode) {
   const card = document.getElementById('card-' + idx);
   const btn = card.querySelector('.rec-btn');
   if (word == null) {
     btn.textContent = recording ? '⏹ 停止' : '🎤 录音';
     btn.classList.toggle('recording', recording);
+    return;
   }
-  card.querySelectorAll('.word-rec').forEach((b) => {
-    if (b.dataset.word === word) {
-      b.textContent = recording ? '⏹ 停止' : '🎤 重读 ' + word;
+  card.querySelectorAll('.word-rec, .word-ctx').forEach((b) => {
+    if (b.dataset.word === word && b.dataset.mode === mode) {
+      b.textContent = recording ? '⏹ 停止' : (b.dataset.label || b.textContent);
       b.classList.toggle('recording', recording);
     }
   });
 }
 
+// ===== 录音电平监测：持续静音约 1.5 秒就在录音界面给可见提示（只提示，不中断录音） =====
+let levelWatch = null;
+// borrowedAnalyser：Web Audio 采集管线自带的 analyser（借用，不另开 AudioContext）；
+// 不传则自开一个监测专用 Context（MediaRecorder 兜底路径用）。
+function startLevelWatch(idx, borrowedAnalyser) {
+  stopLevelWatch();
+  try {
+    let an = borrowedAnalyser || null;
+    let ownCtx = null;
+    if (!an) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || !micStream) return;
+      ownCtx = new AC();
+      if (ownCtx.resume) ownCtx.resume();
+      const src = ownCtx.createMediaStreamSource(micStream);
+      an = ownCtx.createAnalyser();
+      an.fftSize = 2048;
+      src.connect(an);
+    }
+    const buf = new Float32Array(an.fftSize);
+    let lastLoud = performance.now();
+    let hinted = false;
+    const timer = setInterval(() => {
+      an.getFloatTimeDomainData(buf);
+      let s = 0;
+      for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+      if (Math.sqrt(s / buf.length) >= 0.003) lastLoud = performance.now();
+      if (!hinted && performance.now() - lastLoud > 1500) {
+        hinted = true;
+        showMsg(idx, '好像没听到声音，检查一下麦克风，或把手机拿近一点');
+      }
+    }, 250);
+    levelWatch = { ctx: ownCtx, timer };
+  } catch (e) { /* 监测失败不影响录音本身 */ }
+}
+function stopLevelWatch() {
+  if (!levelWatch) return;
+  clearInterval(levelWatch.timer);
+  if (levelWatch.ctx) { try { levelWatch.ctx.close(); } catch (e) { /* 忽略 */ } }
+  levelWatch = null;
+}
+
+// ===== 录音采集：Web Audio 直采 PCM 为主，MediaRecorder 仅作极端兜底 =====
+// 为什么不用 MediaRecorder 当主路：它产出的容器格式跨环境不一致——
+// iOS（含微信 WKWebView）是 AAC/MP4，decodeAudioData 解码不可靠（Decoding failed/静音）。
+// 直采原始采样后自己重采样到 16kHz 喂识别器，采样率取自活的 AudioContext，
+// 不读容器头、不信文件自报采样率，「Decoding failed」从构造上消失。
+const PCM = globalThis.SpeakPCM;
+let capture = null; // {ctx, source, node, sink, analyser, chunks, kind, sampleRate, finishing}
+let lastCaptureKind = null;
+
+const WORKLET_CODE = [
+  'class SpeakPcmCapture extends AudioWorkletProcessor {',
+  '  process(inputs) {',
+  '    const ch = inputs[0] && inputs[0][0];',
+  '    if (ch) this.port.postMessage(ch.slice(0));',
+  '    return true;',
+  '  }',
+  '}',
+  "registerProcessor('speak-pcm-capture', SpeakPcmCapture);",
+].join('\n');
+
+async function startWebAudioCapture() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !micStream) throw new Error('Web Audio 不可用');
+  const ctx = new AC();
+  if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /* 忽略 */ } }
+  const source = ctx.createMediaStreamSource(micStream);
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 2048;
+  source.connect(analyser);
+  const sink = ctx.createGain(); // 采集节点要连到 destination 才会持续跑，用 0 增益避免回声
+  sink.gain.value = 0;
+  sink.connect(ctx.destination);
+  const chunks = [];
+  let node = null, kind = null;
+  if (ctx.audioWorklet && typeof window.AudioWorkletNode !== 'undefined') {
+    try {
+      const url = URL.createObjectURL(new Blob([WORKLET_CODE], { type: 'application/javascript' }));
+      try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+      node = new AudioWorkletNode(ctx, 'speak-pcm-capture');
+      node.port.onmessage = (e) => { chunks.push(e.data); };
+      kind = 'worklet';
+    } catch (e) { node = null; }
+  }
+  if (!node) {
+    if (!ctx.createScriptProcessor) {
+      try { await ctx.close(); } catch (e) { /* 忽略 */ }
+      throw new Error('没有可用的采集节点');
+    }
+    node = ctx.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = (e) => { chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+    kind = 'script';
+  }
+  source.connect(node);
+  node.connect(sink);
+  capture = { ctx, source, node, sink, analyser, chunks, kind, sampleRate: ctx.sampleRate, finishing: false };
+  lastCaptureKind = kind;
+  return capture;
+}
+
+function teardownCapture() {
+  const cap = capture;
+  capture = null;
+  if (!cap) return;
+  try { cap.source.disconnect(); } catch (e) { /* 忽略 */ }
+  try { cap.node.disconnect(); } catch (e) { /* 忽略 */ }
+  try { cap.sink.disconnect(); } catch (e) { /* 忽略 */ }
+  try { cap.ctx.close(); } catch (e) { /* 忽略 */ }
+}
+
+// 停止 Web Audio 采集 → 合并分片 → 重采样 16k → 走采样处理（导出留一份自编码 WAV）
+async function finishCaptureAndProcess() {
+  const t = recTarget;
+  const cap = capture;
+  recTarget = null;
+  stopLevelWatch();
+  if (!t || !cap) { teardownCapture(); return; }
+  setRecBtns(t.idx, false, t.kind === 'word' ? t.word : null, t.mode);
+  const sampleRate = cap.sampleRate;
+  const chunks = cap.chunks;
+  teardownCapture();
+  try {
+    const samples = PCM.resampleTo16k(PCM.concat(chunks), sampleRate);
+    const blob = new Blob([PCM.encodeWav16(samples)], { type: 'audio/wav' });
+    recordings.push({ idx: t.idx, word: t.word || null, blob, mime: 'audio/wav' });
+    updateExport();
+    await processSamples(t, samples);
+  } catch (e) {
+    showMsg(t.idx, '录音处理出了点问题，可以直接重试');
+  }
+}
+
+function recordingActive() {
+  return !!capture || !!(mediaRecorder && mediaRecorder.state === 'recording');
+}
+
+// ===== 开头能量检查（PCM 直采专用） =====
+// 实测教训：WebView 里录音是间歇性抽风——同一台设备时而全绿、时而交白卷（[BLANK_AUDIO]）。
+// 录音开始约 0.45 秒内若电平持续为零（死流），自动重启一次采集（换新 AudioContext + 重取麦克风流）；
+// 重启后仍为零，才提示用户检查麦克风权限。阈值只认近乎数字零的死流，普通安静间隙（底噪峰值更高）不触发。
+let captureRestartUsed = false;
+function captureFlat(cap) {
+  let peak = 0;
+  for (const c of cap.chunks) {
+    for (let i = 0; i < c.length; i += 8) {
+      const a = Math.abs(c[i]);
+      if (a > peak) peak = a;
+    }
+  }
+  return peak < 0.0005;
+}
+function scheduleHeadCheck(target) {
+  setTimeout(async () => {
+    if (recTarget !== target || !capture || capture.finishing) return;
+    if (!captureFlat(capture)) return;
+    if (captureRestartUsed) {
+      showMsg(target.idx, '好像没听到声音，检查一下麦克风权限，或把手机拿近一点');
+      return;
+    }
+    captureRestartUsed = true;
+    teardownCapture();
+    stopLevelWatch();
+    try {
+      if (micStream) {
+        micStream.getTracks().forEach((t) => { try { t.stop(); } catch (e) { /* 忽略 */ } });
+        micStream = null;
+      }
+      await ensureMic();
+      if (recTarget !== target) return; // 期间用户已停录，不再重启
+      await startWebAudioCapture();
+      startLevelWatch(target.idx, capture.analyser);
+      scheduleHeadCheck(target); // 复查一次：仍为零则走提示分支
+    } catch (e) {
+      if (recTarget === target) showMsg(target.idx, '好像没听到声音，检查一下麦克风权限，或把手机拿近一点');
+    }
+  }, 450);
+}
+
 async function startRecording(target) {
   if (!engineReady) { showMsg(target.idx, '识别引擎还没就绪，稍等一下再试'); return; }
   if (recTarget) {
-    if (mediaRecorder && mediaRecorder.state === 'recording') {
+    if (recordingActive()) {
       showMsg(target.idx, '正在录另一段，先点「停止」再录这一段');
       return;
     }
-    resetRecState(); // 状态残留但录音器已停：自愈，不许静默卡死
+    resetRecState(); // 状态残留但录音已停：自愈，不许静默卡死
   }
   try {
     await ensureMic();
   } catch (e) {
-    showMsg(target.idx, '麦克风打不开：' + e.message + '（请允许麦克风权限后重试）');
+    showMsg(target.idx, '麦克风打不开（请允许麦克风权限后重试；如果是在微信、抖音里打开的，请改用浏览器打开）');
     return;
   }
-  recChunks = [];
   recTarget = target;
+  let started = false;
+  // 主路：Web Audio 直采 PCM
   try {
-    const mr = new MediaRecorder(micStream);
-    mediaRecorder = mr;
-    mr.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
-    mr.onstop = async () => {
-      const t = recTarget;
-      recTarget = null;
-      if (mediaRecorder === mr) mediaRecorder = null;
-      if (!t) return;
-      setRecBtns(t.idx, false, t.kind === 'word' ? t.word : null);
-      try {
-        const blob = new Blob(recChunks, { type: mr.mimeType || 'audio/webm' });
-        recordings.push({ idx: t.idx, word: t.word || null, blob, mime: blob.type });
-        updateExport();
-        await processRecording(t, blob);
-      } catch (e) {
-        showMsg(t.idx, '录音处理出错：' + e.message + '（可以直接重试）');
-      }
-    };
-    mr.start();
+    await startWebAudioCapture();
+    started = true;
+    captureRestartUsed = false;
+    startLevelWatch(target.idx, capture.analyser);
+    scheduleHeadCheck(target);
   } catch (e) {
-    // 录音启动失败（机型不支持/状态异常）：回滚全部状态 + 可见提示，绝不留死局
-    recTarget = null;
-    mediaRecorder = null;
-    showMsg(target.idx, '录音启动失败：' + e.message + '。可以重试；这个词也可以点「跳过」先过。');
-    return;
+    teardownCapture();
   }
-  setRecBtns(target.idx, true, target.kind === 'word' ? target.word : null);
+  // 极端兜底：Web Audio 拿不到流时才用 MediaRecorder（其解码失败会走没录上分流）
+  if (!started) {
+    recChunks = [];
+    try {
+      const mr = new MediaRecorder(micStream);
+      mediaRecorder = mr;
+      mr.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+      mr.onstop = async () => {
+        const t = recTarget;
+        recTarget = null;
+        stopLevelWatch();
+        if (mediaRecorder === mr) mediaRecorder = null;
+        if (!t) return;
+        setRecBtns(t.idx, false, t.kind === 'word' ? t.word : null, t.mode);
+        try {
+          const blob = new Blob(recChunks, { type: mr.mimeType || 'audio/webm' });
+          recordings.push({ idx: t.idx, word: t.word || null, blob, mime: blob.type });
+          updateExport();
+          await processRecording(t, blob);
+        } catch (e) {
+          showMsg(t.idx, '录音处理出了点问题，可以直接重试');
+        }
+      };
+      mr.start();
+      lastCaptureKind = 'mediarecorder';
+      started = true;
+      startLevelWatch(target.idx);
+    } catch (e) {
+      // 两条路都启动失败：回滚全部状态 + 可见提示，绝不留死局
+      recTarget = null;
+      mediaRecorder = null;
+      showMsg(target.idx, '录音启动失败。可以重试；这个词也可以点「跳过」先过。');
+      return;
+    }
+  }
+  setRecBtns(target.idx, true, target.kind === 'word' ? target.word : null, target.mode);
   if (target.kind === 'sentence') {
     showMsg(target.idx, '录音中…说完点「停止」');
   } else {
     const st0 = cardState[target.idx];
     const isShadow = !!(st0 && st0.shadowWord === target.word);
-    if (!isShadow) showRetryCtx(target); // 带句重读：整句摆出来、目标词高亮
-    showMsg(target.idx, isShadow
-      ? '录音中…跟着读一遍「' + target.word + '」，说完再点一次这个词停止'
-      : '录音中…把整句读出来（「' + target.word + '」放回句子里读），说完再点一次这个词停止');
+    if (target.mode === 'sentence') {
+      showRetryCtx(target); // 带句重读：整句摆出来、目标词高亮
+      showMsg(target.idx, '录音中…把整句读出来（「' + target.word + '」放回句子里读），说完再点一次这个词停止');
+    } else {
+      showMsg(target.idx, isShadow
+        ? '录音中…跟着读一遍「' + target.word + '」，说完再点一次这个词停止'
+        : '录音中…只读「' + target.word + '」这个词，说完再点一次这个词停止');
+    }
   }
 }
 
-function stopRecording() { if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop(); }
+function stopRecording() {
+  if (capture) {
+    if (!capture.finishing) { capture.finishing = true; void finishCaptureAndProcess(); }
+    return;
+  }
+  if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+}
 
 function toggleRecord(idx) {
   if (recTarget && recTarget.idx === idx) {
     // 本卡有录音在进行（整句或单词）：点整句录音键 = 停止它，给单词录音留一个总出口
-    if (mediaRecorder && mediaRecorder.state === 'recording') { stopRecording(); return; }
+    if (recordingActive()) { stopRecording(); return; }
     resetRecState();
   }
   startRecording({ kind: 'sentence', idx });
@@ -355,19 +577,100 @@ async function decodeTo16k(arrayBuffer) {
   return audioBuf.getChannelData(0);
 }
 
+// ===== 没录上分流 =====
+// 解码失败、录到静音、录音太短、音量太轻，都属于「没录上」，不是「读错了」：
+// 不进判定、不标红任何词、不计入重读/跟读的失败次数、已有成绩一律不覆盖。
+const MIN_REC_SEC = 0.4;    // 短于 0.4 秒视为没录上
+const MIN_REC_RMS = 0.0025; // 整体 RMS 低于此值视为静音（真人最轻样本约 0.009，留足余量）
+function rmsOf(samples) {
+  let s = 0;
+  for (let i = 0; i < samples.length; i++) s += samples[i] * samples[i];
+  return Math.sqrt(s / Math.max(1, samples.length));
+}
+// 转写为空、或只剩 [ Silence ] / (silence) 这类静音标记（去掉括号注释后无任何字母数字）→ 没录上
+function isNoCaptureText(text) {
+  if (!text) return true;
+  const rest = text.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ');
+  if (!/[a-z0-9]/i.test(rest)) return true;
+  const toks = rest.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  return toks.length > 0 && toks.every((t) => ['silence', 'blank', 'audio', 'no', 'speech', 'inaudible', 'music'].includes(t));
+}
+function noCapture(target) {
+  clearRetryCtx(target.idx);
+  showMsg(target.idx, '这次没录上，靠近手机再点录音试一次');
+}
+
+// ===== 成绩只进不退：整句判定结果按词并入已有成绩 =====
+// 已经判对的词，哪怕这次重读被引擎听错，也保持绿、不许翻案；
+// 本函数只把「未过的词」里这次读对的补成 ok（含宽松标记），其余一律不动。
+function mergeSentenceIntoState(idx, res) {
+  const st = cardState[idx];
+  if (!st) return;
+  res.words.forEach((entry, k) => {
+    const ow = st.words[k];
+    if (ow && !ow.ok && entry.ok) {
+      ow.ok = true;
+      if (entry.lenient) ow.lenient = true;
+      ow.heard = entry.heard;
+    }
+  });
+  if (st.shadowWord && !st.words.some((w) => !w.ok && w.word === st.shadowWord)) st.shadowWord = null;
+}
+
+// MediaRecorder 兜底路径：先在前端试解码，解不出 = 没录上（不让引擎把英文技术报错甩给用户）
 async function processRecording(target, blob) {
   showMsg(target.idx, '识别中…（在本机进行，稍等几秒）');
+  let samples;
   try {
     const buf = await blob.arrayBuffer();
-    const samples = await decodeTo16k(buf);
-    await new Promise((r) => setTimeout(r, 30));
-    const text = recognize(samples);
+    samples = await decodeTo16k(buf);
+  } catch (e) {
+    noCapture(target);
+    return;
+  }
+  await processSamples(target, samples);
+}
+
+// 采样处理（Web Audio 直采与 MediaRecorder 兜底共用）：
+// 太短/太轻（静音）、识别引擎抛错、转写只是静音标记，一律走没录上分流，不进判定。
+async function processSamples(target, samples) {
+  showMsg(target.idx, '识别中…（在本机进行，稍等几秒）');
+  if (samples.length < 16000 * MIN_REC_SEC || rmsOf(samples) < MIN_REC_RMS) {
+    noCapture(target);
+    return;
+  }
+  await new Promise((r) => setTimeout(r, 30));
+  let text;
+  try {
+    text = recognize(samples);
+  } catch (e) {
+    noCapture(target);
+    return;
+  }
+  if (isNoCaptureText(text)) {
+    noCapture(target);
+    return;
+  }
+  try {
     if (target.kind === 'sentence') {
       const res = J.judgeSentence(text, SENTENCES[target.idx], { lenient: judgeMode === 'lenient' });
-      cardState[target.idx] = { words: res.words, transcript: text, shadowWord: null };
+      const old = cardState[target.idx];
+      if (old) {
+        // 成绩只进不退：已对的词保留原状态（含跟读/跳过/宽松标记），未过的词用新判定、可补过，
+        // 仍未过的词保留已累计的失败次数（tries）
+        const words = res.words.map((nw, k) => {
+          const ow = old.words[k];
+          if (ow && ow.ok) {
+            return { word: nw.word, ok: true, heard: ow.heard, via: ow.via, skipped: ow.skipped, lenient: ow.lenient, finalLenient: ow.finalLenient, tries: ow.tries };
+          }
+          return ow ? Object.assign({}, nw, { tries: ow.tries }) : nw;
+        });
+        const shadowWord = (old.shadowWord && words.some((w) => !w.ok && w.word === old.shadowWord)) ? old.shadowWord : null;
+        cardState[target.idx] = { words, transcript: text, shadowWord };
+      } else {
+        cardState[target.idx] = { words: res.words, transcript: text, shadowWord: null };
+      }
     } else {
-      // 词级重读 = 带句重读：孩子把整句再读一遍，先走整句判定；
-      // 整句仍卡该词时，再用词级判定（含词尾宽容）看对齐到该词位置的转写词。
       const st = cardState[target.idx];
       if (st) {
         const wi = (typeof target.widx === 'number' && st.words[target.widx] && st.words[target.widx].word === target.word)
@@ -379,15 +682,19 @@ async function processRecording(target, blob) {
             w.ok = true; w.via = 'shadow';
             st.shadowWord = null;
             st.lastWordTry = { word: target.word, text, pass: true, sim: 0, shadow: true };
-          } else {
+          } else if (target.mode === 'sentence') {
+            // 带句重读（自选加强项）：整句判定结果按词并入已有成绩——已对的词不翻案，
+            // 未过的词这次读对就补过；目标词合并后仍未过，再用词级判定看对齐位置附近的转写。
             const simMin = judgeMode === 'lenient' ? J.JUDGE_CONFIG.lenientSim : J.JUDGE_CONFIG.wordSim;
             const sRes = J.judgeSentence(text, SENTENCES[target.idx], { lenient: judgeMode === 'lenient' });
-            const entry = sRes.words[wi];
+            mergeSentenceIntoState(target.idx, sRes);
             let pass = false, via = null, sim = 0;
-            if (entry && entry.ok) {
+            if (w.ok) {
               pass = true; sim = 1;
-              if (entry.lenient) via = 'lenient';
+              if (w.finalLenient) via = 'final-lenient';
+              else if (w.lenient) via = 'lenient';
             } else {
+              const entry = sRes.words[wi];
               const near = (entry && entry.heard && entry.heard.length)
                 ? entry.heard.join(' ')
                 : (sRes.heard.slice(Math.max(0, wi - 1), wi + 2).join(' ') || text);
@@ -397,16 +704,30 @@ async function processRecording(target, blob) {
                 if (jw2.pass) jw = jw2;
               }
               pass = jw.pass; sim = jw.sim; via = jw.via || null;
+              if (pass) {
+                w.ok = true;
+                if (via === 'final-lenient') w.finalLenient = true; // 词尾宽容放行，标记出来
+                else if (via === 'lenient' || sim < J.JUDGE_CONFIG.wordSim) w.lenient = true; // 音近放行，标记出来
+              }
             }
-            if (pass) {
-              w.ok = true;
-              if (via === 'final-lenient') w.finalLenient = true; // 词尾宽容放行，标记出来
-              else if (via === 'lenient' || sim < J.JUDGE_CONFIG.wordSim) w.lenient = true; // 音近放行，标记出来
-            } else {
+            if (!pass) {
               w.tries = (w.tries || 0) + 1;
               if (w.tries >= 2) st.shadowWord = target.word; // 同词两次不过 → 进跟读通过路径，不许卡住
             }
             st.lastWordTry = { word: target.word, text, pass, sim, via };
+          } else {
+            // 只读这个词（默认路径，与 v2 一致）：词级判定直接判这段录音的转写
+            const simMin = judgeMode === 'lenient' ? J.JUDGE_CONFIG.lenientSim : J.JUDGE_CONFIG.wordSim;
+            const jw = J.judgeWord(text, target.word, simMin);
+            if (jw.pass) {
+              w.ok = true;
+              if (jw.via === 'final-lenient') w.finalLenient = true;
+              else if (jw.sim < J.JUDGE_CONFIG.wordSim) w.lenient = true;
+            } else {
+              w.tries = (w.tries || 0) + 1;
+              if (w.tries >= 2) st.shadowWord = target.word;
+            }
+            st.lastWordTry = { word: target.word, text, pass: jw.pass, sim: jw.sim, via: jw.via || null };
           }
         }
       }
@@ -416,7 +737,7 @@ async function processRecording(target, blob) {
     const stAfter = cardState[target.idx];
     if (target.kind === 'word' && stAfter && stAfter.shadowWord === target.word) playCoachOrWord(target.idx, target.word);
   } catch (e) {
-    showMsg(target.idx, '识别出错：' + e.message);
+    showMsg(target.idx, '识别时出了点问题，再点录音试一次');
   }
 }
 
@@ -473,9 +794,16 @@ function renderResult(idx) {
     if (w.ok && w.skipped) return '<span class="w skipped">' + escapeHtml(w.word) + '（跳过）</span>';
     if (w.ok) return '<span class="w ok">' + escapeHtml(w.word) + '</span>';
     const isShadow = st.shadowWord === w.word;
-    return '<button class="w miss word-rec" data-word="' + escapeHtml(w.word) + '" data-widx="' + wi + '">' +
-      (isShadow ? '🎤 跟读 ' : '🎤 重读 ') + escapeHtml(w.word) + '</button>' +
-      (isShadow ? '<button class="mini-btn word-play" data-word="' + escapeHtml(w.word) + '">🔊 再听带读</button>' : '') +
+    if (isShadow) {
+      const lblS = '🎤 跟读 ' + w.word;
+      return '<button class="w miss word-rec" data-word="' + escapeHtml(w.word) + '" data-widx="' + wi + '" data-mode="word" data-label="' + escapeHtml(lblS) + '">' + escapeHtml(lblS) + '</button>' +
+        '<button class="mini-btn word-play" data-word="' + escapeHtml(w.word) + '">🔊 再听带读</button>' +
+        '<button class="mini-btn skip-btn" data-word="' + escapeHtml(w.word) + '">跳过</button>';
+    }
+    // 红词两个录音入口并行：默认「只读这个词」（与 v2 一致），「放回句子里读」是自选加强项
+    const lblW = '🎤 只读 ' + w.word;
+    return '<button class="w miss word-rec" data-word="' + escapeHtml(w.word) + '" data-widx="' + wi + '" data-mode="word" data-label="' + escapeHtml(lblW) + '">' + escapeHtml(lblW) + '</button>' +
+      '<button class="w miss word-ctx" data-word="' + escapeHtml(w.word) + '" data-widx="' + wi + '" data-mode="sentence" data-label="🎤 放回句子里读">🎤 放回句子里读</button>' +
       '<button class="mini-btn skip-btn" data-word="' + escapeHtml(w.word) + '">跳过</button>';
   }).join(' ') + '</div>';
   // 失败辅导（小学版）：词级重读失败过至少一次的难词，出现分解带读区——
@@ -503,9 +831,9 @@ function renderResult(idx) {
     html += '<div class="verdict fail">「' + escapeHtml(st.shadowWord) + '」读了两次还没过：带读已经放给你听了，点「🎤 跟读 ' +
       escapeHtml(st.shadowWord) + '」跟着读一遍就算过；不想读也可以点「跳过」。</div>';
   } else if (missed.length === 1) {
-    html += '<div class="verdict fail">就差一个词：' + escapeHtml(missed[0].word) + '。点上面红色的词，把整句再读一遍——这个词放回句子里更容易读对；读不过可以点「跳过」。</div>';
+    html += '<div class="verdict fail">就差一个词：' + escapeHtml(missed[0].word) + '。点「🎤 只读 ' + escapeHtml(missed[0].word) + '」只读这个词就行；也可以点「🎤 放回句子里读」把整句再读一遍——已经读对的词不会因为重读被改错。读不过可以点「跳过」。</div>';
   } else {
-    html += '<div class="verdict fail">有 ' + missed.length + ' 个词还没读对（上面标红的）。点红色的词逐个补：点词后把整句读一遍就行；哪个词都可以点「跳过」先过。</div>' +
+    html += '<div class="verdict fail">有 ' + missed.length + ' 个词还没读对（上面标红的）。逐个补：点「只读」只读那个词，或点「放回句子里读」读整句补——已经读对的词不会因为重读被改错。哪个词都可以点「跳过」先过。</div>' +
       '<div class="answer">正确句：<span class="en">' + s.en + '</span>　点「🔊 听带读」听一遍。</div>';
   }
   if (st.lastWordTry) {
@@ -519,13 +847,15 @@ function renderResult(idx) {
     }
   }
   box.innerHTML = html;
-  box.querySelectorAll('.word-rec').forEach((b) => {
+  box.querySelectorAll('.word-rec, .word-ctx').forEach((b) => {
     b.addEventListener('click', () => {
-      if (recTarget && recTarget.idx === idx && recTarget.word === b.dataset.word) {
-        if (mediaRecorder && mediaRecorder.state === 'recording') { stopRecording(); return; }
+      // 正在录的就是这个词、这个模式 → 再点一次 = 停止（停止控件必须始终存活）
+      if (recTarget && recTarget.idx === idx && recTarget.kind === 'word' &&
+        recTarget.word === b.dataset.word && recTarget.mode === b.dataset.mode) {
+        if (recordingActive()) { stopRecording(); return; }
         resetRecState();
       }
-      startRecording({ kind: 'word', idx, word: b.dataset.word, widx: Number(b.dataset.widx) });
+      startRecording({ kind: 'word', idx, word: b.dataset.word, widx: Number(b.dataset.widx), mode: b.dataset.mode || 'word' });
     });
   });
   box.querySelectorAll('.coach-play').forEach((b) => {
@@ -555,7 +885,7 @@ function updateExport() {
 exportBtn.addEventListener('click', () => {
   recordings.forEach((r, i) => {
     setTimeout(() => {
-      const ext = r.mime.includes('mp4') ? 'm4a' : (r.mime.includes('ogg') ? 'ogg' : 'webm');
+      const ext = r.mime.includes('wav') ? 'wav' : (r.mime.includes('mp4') ? 'm4a' : (r.mime.includes('ogg') ? 'ogg' : 'webm'));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(r.blob);
       a.download = 'speak-p001-s' + (r.idx + 1) + (r.word ? '-word-' + r.word : '') + '-' + (i + 1) + '.' + ext;
@@ -628,4 +958,14 @@ window.__speakDemo = {
   get ready() { return engineReady; },
   get engine() { return curEngine; },
   judgeSentence: J.judgeSentence, judgeWord: J.judgeWord, recognize, SENTENCES,
+  isNoCaptureText,
+  get captureKind() { return lastCaptureKind; },
+  // 测试钩子：把一段转写按「带句重读」路径并入已有成绩（与生产代码共用 mergeSentenceIntoState）
+  applyCtxTranscript(idx, text) {
+    const res = J.judgeSentence(text, SENTENCES[idx], { lenient: judgeMode === 'lenient' });
+    if (!cardState[idx]) cardState[idx] = { words: res.words, transcript: text, shadowWord: null };
+    else mergeSentenceIntoState(idx, res);
+    renderResult(idx);
+    return cardState[idx];
+  },
 };
