@@ -113,9 +113,14 @@ function stopWord(){
 }
 function playSeg(i){
   const token=++playToken;
+  const T=slow?TIMING.slow:TIMING.normal;
+  if(mode==='all' && !fullAudio.paused && !fullAudio.ended){
+    markCur(i); stopAt=-1;
+    seekPlay(fullAudio, T.starts[i]-LEAD, token);
+    return;
+  }
   mode='seg'; wordAudio.pause(); titleAudio.pause(); clearMarks(); curWordEl=null;
   markCur(i);
-  const T=slow?TIMING.slow:TIMING.normal;
   const want=slow?FULL.slow:FULL.normal;
   stopAt=T.ends[i];
   if(!fullAudio.src.endsWith(want)) fullAudio.src=want;
