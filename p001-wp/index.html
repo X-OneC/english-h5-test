@@ -124,6 +124,7 @@ function playSeg(i){
 }
 function markWord(){
   if(!slow||cur<0) return;
+  document.querySelectorAll('.w2.playing').forEach(el=>{ if(el.parentElement.id!=='s'+cur) el.classList.remove('playing'); });
   const ws=(wp08?TIMING.wp08:TIMING.wp).words[cur]; if(!ws) return;
   const els=document.querySelectorAll('#s'+cur+' .w2');
   els.forEach((el,k)=>{ el.classList.toggle('playing', fullAudio.currentTime>=ws[k][0] && fullAudio.currentTime<ws[k][1]+(wp08?0.8:1.0)); });
@@ -185,7 +186,7 @@ playBtn.onclick=()=>{
   seekPlay(fullAudio, 0, token);
 };
 document.getElementById('slowBtn').onclick=function(){
-  slow=!slow; this.classList.toggle('on',slow); if(!slow){ wp08=false; document.getElementById('pauseBtn').classList.remove('on'); }
+  slow=!slow; this.classList.toggle('on',slow); if(!slow){ wp08=false; document.getElementById('pauseBtn').classList.remove('on'); document.querySelectorAll('.w2.playing').forEach(e=>e.classList.remove('playing')); }
   if((mode!=='all'&&mode!=='seg')||fullAudio.readyState<1) return;
   const wasPlaying=!fullAudio.paused&&!fullAudio.ended;
   const slowT=wp08?TIMING.wp08:(TIMING.wp||TIMING.slow);
