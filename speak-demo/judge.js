@@ -64,10 +64,46 @@ function charSim(a, b) {
   return 1 - lev(a, b) / Math.max(a.length, b.length);
 }
 
+// ===== 可配置阈值 =====
+const JUDGE_CONFIG = {
+  wordSim: 0.55,        // 标准档：词级重读放行相似度
+  lenientSim: 0.45,     // 宽松档：整句单字音近放行 / 词级重读放行相似度
+  lenientMinLenRatio: 0.7, // 宽松放行要求候选长度 ≥ 目标词长 × 0.7（防只读半个词蒙混）
+};
+
+// 框架词（结构词）：宽松放行不作用于框架词没读对的情况——框架词必须真实命中
+const FRAMEWORK_WORDS = new Set(['i', 'it', 'is', 'a', 'an', 'the', 'my', 'in', 'on', 'to', 'and', 'too', 'this', 'that', 'we', 'you', 'he', 'she', 'are', 'am', 'do', 'does', 'at', 'of', 'for']);
+
+// 已知复合词拆分：用于识别「读成了另一个词」——复合词前半读对、后半是另一个完整词
+// （schoolbag → school bus）是读错词，不是发音偏差，宽松档也不放行
+const COMPOUND_PARTS = { schoolbag: ['school', 'bag'] };
+
+function isDifferentWordRead(candTokens, targetWord) {
+  const parts = COMPOUND_PARTS[targetWord];
+  if (!parts || candTokens.length !== 2) return false;
+  return candTokens[0] === parts[0] && candTokens[1] !== parts[1];
+}
+
+// 宽松放行检查（只给发音偏差，不给瞎读），全部满足才放行：
+//  1) 该词在对齐中消费了真实转写词（不是漏读）
+//  2) 不是框架词（框架词由 missed.length===1 前提保证其余全中，此词本身若是内容词才谈宽松）
+//  3) 候选长度比例达标（没只读半个词）
+//  4) 不是「读成了另一个词」（复合词前半对+后半换词）
+//  5) 拼接候选与目标词字符相似度 ≥ lenientSim
+function lenientCheck(entry) {
+  if (!entry || entry.ok) return false;
+  if (!entry.heard || !entry.heard.length) return false;
+  if (FRAMEWORK_WORDS.has(entry.word)) return false;
+  const cand = entry.heard.join('');
+  if (cand.length < JUDGE_CONFIG.lenientMinLenRatio * entry.word.length) return false;
+  if (isDifferentWordRead(entry.heard, entry.word)) return false;
+  return charSim(cand, entry.word) >= JUDGE_CONFIG.lenientSim;
+}
+
 // 词级对齐：DP 编辑距离。操作代价：
 //  match（同词）0；merge（2 个转写词拼成 1 个目标词，拼对 0 / 拼错 1）；
 //  substitute 1；miss（目标词没读出来）1；extra（多说的词）0.5。
-// 返回目标词逐个状态：[{word, ok}]
+// 返回目标词逐个状态：[{word, ok, heard}]，heard = 对齐到该词的转写词数组（漏读为 null）
 function alignWords(heard, target) {
   const A = heard, B = target;
   const n = A.length, m = B.length;
@@ -94,15 +130,18 @@ function alignWords(heard, target) {
     }
   }
   const status = new Array(m).fill(false);
+  const heardFor = new Array(m).fill(null);
   let i = n, j = m;
   while (i > 0 || j > 0) {
     const o = op[i][j];
     if (!o) break;
     if (o === 'match' || o === 'merge') {
       status[j - 1] = true;
+      heardFor[j - 1] = o === 'merge' ? [A[i - 2], A[i - 1]] : [A[i - 1]];
       i -= (o === 'merge' ? 2 : 1); j -= 1;
     } else if (o === 'sub' || o === 'merge-sub') {
       status[j - 1] = false;
+      heardFor[j - 1] = o === 'merge-sub' ? [A[i - 2], A[i - 1]] : [A[i - 1]];
       i -= (o === 'merge-sub' ? 2 : 1); j -= 1;
     } else if (o === 'miss') {
       status[j - 1] = false; j -= 1;
@@ -110,26 +149,37 @@ function alignWords(heard, target) {
       i -= 1;
     }
   }
-  return B.map((w, k) => ({ word: w, ok: status[k] }));
+  return B.map((w, k) => ({ word: w, ok: status[k], heard: heardFor[k] }));
 }
 
-// 整句判定：sentence = {en, keywords, hard}
-function judgeSentence(transcript, s) {
+// 整句判定：sentence = {en, keywords, hard}；opts.lenient 开宽松档（默认标准档）。
+// 宽松档：框架词全中、仅剩一个内容词、且该词过 lenientCheck（位置对位+骨架音近）→ 直接判过，
+// 该词标记 lenient=true（与自己读过分开标记，仍属判定通过、非跟读/跳过）。
+function judgeSentence(transcript, s, opts) {
   const target = tokens(s.en);
   const heard = canonicalize(tokens(transcript), target);
   const words = alignWords(heard, target);
-  const missed = words.filter((w) => !w.ok).map((w) => w.word);
+  let missedEntries = words.filter((w) => !w.ok);
+  let lenientWord = null;
+  if (opts && opts.lenient && missedEntries.length === 1 && lenientCheck(missedEntries[0])) {
+    missedEntries[0].ok = true;
+    missedEntries[0].lenient = true;
+    lenientWord = missedEntries[0].word;
+    missedEntries = [];
+  }
+  const missed = missedEntries.map((w) => w.word);
   let verdict = 'pass';
   if (missed.length === 1) verdict = 'word-retry';
   else if (missed.length > 1) verdict = 'partial';
-  return { verdict, words, missed, heard };
+  return { verdict, words, missed, heard, lenientWord };
 }
 
 // 词级重读判定（放宽）：转写里出现该词（含拆开的合并形式）即过；
 // 否则任一转写词或相邻两词拼接与目标词字符相似度 ≥ 0.55 即过。
 // 门槛依据：真人样本里孩子读 schoolbag 被 tiny.en 听成 "scoop back"，
 // 拼接后相似度 0.56——这正是重试要放行的典型音近结果，故定 0.55。
-function judgeWord(transcript, word) {
+function judgeWord(transcript, word, simMin) {
+  const min = typeof simMin === 'number' ? simMin : JUDGE_CONFIG.wordSim;
   const w = normalize(word);
   const tt = tokens(transcript);
   if (!tt.length) return { pass: false, sim: 0 };
@@ -138,9 +188,9 @@ function judgeWord(transcript, word) {
   for (let i = 0; i + 1 < tt.length; i++) cands.push(tt[i] + tt[i + 1]);
   let best = 0;
   for (const c of cands) best = Math.max(best, charSim(c, w));
-  return { pass: best >= 0.55, sim: best };
+  return { pass: best >= min, sim: best };
 }
 
-const SpeakJudge = { normalize, tokens, canonicalize, charSim, alignWords, judgeSentence, judgeWord };
+const SpeakJudge = { normalize, tokens, canonicalize, charSim, alignWords, judgeSentence, judgeWord, lenientCheck, isDifferentWordRead, JUDGE_CONFIG, FRAMEWORK_WORDS, COMPOUND_PARTS };
 if (typeof globalThis !== 'undefined') globalThis.SpeakJudge = SpeakJudge;
 if (typeof module !== 'undefined' && module.exports) module.exports = SpeakJudge;

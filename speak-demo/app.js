@@ -10,6 +10,11 @@ const SENTENCES = [
 ];
 const J = globalThis.SpeakJudge;
 
+// ===== 判定宽松度（默认宽松；宽松只放发音偏差，读成别的词/漏读照样不过，规则在 judge.js） =====
+let judgeMode = 'lenient';
+const modeSel = document.getElementById('modeSel');
+if (modeSel) modeSel.addEventListener('change', () => { judgeMode = modeSel.value; });
+
 // ===== 页面搭建 =====
 const statusEl = document.getElementById('status');
 const cardsEl = document.getElementById('cards');
@@ -32,6 +37,7 @@ SENTENCES.forEach((s, i) => {
     '<button class="rec-btn" disabled>🎤 录音</button>' +
     '<button class="play-btn">🔊 听带读</button>' +
     '</div>' +
+    '<div class="live-msg"></div>' +
     '<div class="result"></div>';
   cardsEl.appendChild(card);
   card.querySelector('.rec-btn').addEventListener('click', () => toggleRecord(i));
@@ -49,6 +55,35 @@ function playSegment(i) {
 player.addEventListener('timeupdate', () => {
   if (segEnd > 0 && player.currentTime >= segEnd) { player.pause(); segEnd = -1; }
 });
+
+// ===== 单词带读（words.mp3 精灵里的时间轴，与 p001 正式课 timing.words 一致） =====
+const wordPlayer = document.getElementById('wordPlayer');
+const WORD_SEG = {
+  'w-schoolbag': [0.3, 1.18], 'w-blue': [1.53, 2.65], 'w-big': [3.0, 3.88],
+  'w-put': [4.23, 5.11], 'w-book': [5.46, 6.1], 'w-pencil': [6.45, 7.41],
+  'w-take': [7.76, 8.72], 'w-everyday': [9.07, 10.27], 'w-new': [10.62, 11.58],
+};
+const WORD_KEY = {
+  schoolbag: 'w-schoolbag', blue: 'w-blue', big: 'w-big', put: 'w-put',
+  book: 'w-book', books: 'w-book', pencil: 'w-pencil', pencils: 'w-pencil',
+  take: 'w-take', every: 'w-everyday', new: 'w-new',
+};
+let wordSegEnd = -1;
+wordPlayer.addEventListener('timeupdate', () => {
+  if (wordSegEnd > 0 && wordPlayer.currentTime >= wordSegEnd) { wordPlayer.pause(); wordSegEnd = -1; }
+});
+// 播某个词的带读；没有单词音频的词退回整句带读
+function playWordAudio(idx, word) {
+  const key = WORD_KEY[word];
+  if (key && WORD_SEG[key]) {
+    const [a, b] = WORD_SEG[key];
+    wordSegEnd = b + 0.05;
+    try { wordPlayer.currentTime = Math.max(0, a - 0.03); } catch (e) { /* 元数据未就绪时忽略 */ }
+    wordPlayer.play();
+  } else {
+    playSegment(idx);
+  }
+}
 
 // ===== 引擎（tiny.en 默认 / base.en 对照，均为浏览器本地 sherpa-onnx Whisper） =====
 const ClsRef = () => globalThis[Symbol.for('sherpaOnnx.OfflineRecognizer')];
@@ -160,12 +195,25 @@ let recTarget = null; // {kind:'sentence'|'word', idx, word?}
 const recordings = [];
 
 async function ensureMic() {
+  // 缓存的流若轨道已 ended（如系统回收麦克风），丢弃重取，否则 MediaRecorder 会录到空流
+  if (micStream && micStream.getAudioTracks().every((t) => t.readyState === 'ended')) micStream = null;
   if (micStream) return micStream;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     throw new Error('当前浏览器不支持麦克风录音');
   }
   micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
   return micStream;
+}
+
+// 强制清掉录音状态并恢复按钮——任何异常路径的兜底，保证用户永远能重来
+function resetRecState() {
+  const t = recTarget;
+  recTarget = null;
+  if (mediaRecorder) {
+    try { mediaRecorder.onstop = null; if (mediaRecorder.state === 'recording') mediaRecorder.stop(); } catch (e) { /* 忽略 */ }
+    mediaRecorder = null;
+  }
+  if (t) setRecBtns(t.idx, false, t.kind === 'word' ? t.word : null);
 }
 
 function setRecBtns(idx, recording, word) {
@@ -184,7 +232,14 @@ function setRecBtns(idx, recording, word) {
 }
 
 async function startRecording(target) {
-  if (recTarget || !engineReady) return;
+  if (!engineReady) { showMsg(target.idx, '识别引擎还没就绪，稍等一下再试'); return; }
+  if (recTarget) {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      showMsg(target.idx, '正在录另一段，先点「停止」再录这一段');
+      return;
+    }
+    resetRecState(); // 状态残留但录音器已停：自愈，不许静默卡死
+  }
   try {
     await ensureMic();
   } catch (e) {
@@ -193,27 +248,46 @@ async function startRecording(target) {
   }
   recChunks = [];
   recTarget = target;
-  mediaRecorder = new MediaRecorder(micStream);
-  mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
-  mediaRecorder.onstop = async () => {
-    const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-    const t = recTarget;
+  try {
+    const mr = new MediaRecorder(micStream);
+    mediaRecorder = mr;
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
+    mr.onstop = async () => {
+      const t = recTarget;
+      recTarget = null;
+      if (mediaRecorder === mr) mediaRecorder = null;
+      if (!t) return;
+      setRecBtns(t.idx, false, t.kind === 'word' ? t.word : null);
+      try {
+        const blob = new Blob(recChunks, { type: mr.mimeType || 'audio/webm' });
+        recordings.push({ idx: t.idx, word: t.word || null, blob, mime: blob.type });
+        updateExport();
+        await processRecording(t, blob);
+      } catch (e) {
+        showMsg(t.idx, '录音处理出错：' + e.message + '（可以直接重试）');
+      }
+    };
+    mr.start();
+  } catch (e) {
+    // 录音启动失败（机型不支持/状态异常）：回滚全部状态 + 可见提示，绝不留死局
     recTarget = null;
-    setRecBtns(t.idx, false, t.kind === 'word' ? t.word : null);
-    recordings.push({ idx: t.idx, word: t.word || null, blob, mime: blob.type });
-    updateExport();
-    await processRecording(t, blob);
-  };
-  mediaRecorder.start();
+    mediaRecorder = null;
+    showMsg(target.idx, '录音启动失败：' + e.message + '。可以重试；这个词也可以点「跳过」先过。');
+    return;
+  }
   setRecBtns(target.idx, true, target.kind === 'word' ? target.word : null);
   if (target.kind === 'sentence') showMsg(target.idx, '录音中…说完点「停止」');
-  else showMsg(target.idx, '录音中…只读「' + target.word + '」这一个词，说完点「停止」');
+  else showMsg(target.idx, '录音中…只读「' + target.word + '」这一个词，说完再点一次这个词停止');
 }
 
 function stopRecording() { if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop(); }
 
 function toggleRecord(idx) {
-  if (recTarget && recTarget.kind === 'sentence' && recTarget.idx === idx) { stopRecording(); return; }
+  if (recTarget && recTarget.idx === idx) {
+    // 本卡有录音在进行（整句或单词）：点整句录音键 = 停止它，给单词录音留一个总出口
+    if (mediaRecorder && mediaRecorder.state === 'recording') { stopRecording(); return; }
+    resetRecState();
+  }
   startRecording({ kind: 'sentence', idx });
 }
 
@@ -231,18 +305,37 @@ async function processRecording(target, blob) {
     await new Promise((r) => setTimeout(r, 30));
     const text = recognize(samples);
     if (target.kind === 'sentence') {
-      const res = J.judgeSentence(text, SENTENCES[target.idx]);
-      cardState[target.idx] = { words: res.words, transcript: text };
+      const res = J.judgeSentence(text, SENTENCES[target.idx], { lenient: judgeMode === 'lenient' });
+      cardState[target.idx] = { words: res.words, transcript: text, shadowWord: null };
     } else {
-      const jw = J.judgeWord(text, target.word);
       const st = cardState[target.idx];
       if (st) {
         const w = st.words.find((x) => x.word === target.word && !x.ok);
-        if (w && jw.pass) w.ok = true;
-        st.lastWordTry = { word: target.word, text, pass: jw.pass, sim: jw.sim };
+        if (w) {
+          if (st.shadowWord === target.word) {
+            // 跟读通过：听带读后跟读一遍即算过，与「自己读过」分开标记（via=shadow）
+            w.ok = true; w.via = 'shadow';
+            st.shadowWord = null;
+            st.lastWordTry = { word: target.word, text, pass: true, sim: 0, shadow: true };
+          } else {
+            const simMin = judgeMode === 'lenient' ? J.JUDGE_CONFIG.lenientSim : J.JUDGE_CONFIG.wordSim;
+            const jw = J.judgeWord(text, target.word, simMin);
+            if (jw.pass) {
+              w.ok = true;
+              if (jw.sim < J.JUDGE_CONFIG.wordSim) w.lenient = true; // 宽松档音近放行，标记出来
+            } else {
+              w.tries = (w.tries || 0) + 1;
+              if (w.tries >= 2) st.shadowWord = target.word; // 同词两次不过 → 进跟读通过路径，不许卡住
+            }
+            st.lastWordTry = { word: target.word, text, pass: jw.pass, sim: jw.sim };
+          }
+        }
       }
     }
     renderResult(target.idx);
+    // 刚进入跟读路径：自动播该词带读，孩子跟着读一遍
+    const stAfter = cardState[target.idx];
+    if (target.kind === 'word' && stAfter && stAfter.shadowWord === target.word) playWordAudio(target.idx, target.word);
   } catch (e) {
     showMsg(target.idx, '识别出错：' + e.message);
   }
@@ -253,10 +346,20 @@ function escapeHtml(s) {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// 瞬时消息（录音中/识别中/出错）写独立的 .live-msg 区，绝不触碰 .result——
+// .result 里的红词按钮就是词重试的停止控件，曾被 showMsg 的 innerHTML 冲掉导致卡死。
 function showMsg(idx, msg) {
-  const box = document.querySelector('#card-' + idx + ' .result');
-  box.style.display = 'block';
-  box.innerHTML = '<div class="transcript">' + escapeHtml(msg) + '</div>';
+  const el = document.querySelector('#card-' + idx + ' .live-msg');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function clearMsg(idx) {
+  const el = document.querySelector('#card-' + idx + ' .live-msg');
+  if (!el) return;
+  el.textContent = '';
+  el.classList.remove('show');
 }
 
 function renderResult(idx) {
@@ -265,31 +368,70 @@ function renderResult(idx) {
   const s = SENTENCES[idx];
   const box = document.querySelector('#card-' + idx + ' .result');
   box.style.display = 'block';
+  clearMsg(idx);
   const missed = st.words.filter((w) => !w.ok);
   let html = '<div class="transcript">你说的是：' + (st.transcript ? escapeHtml(st.transcript) : '（没听清）') + '</div>';
+  // 状态分开标记：自己读过（绿）/ 跟读通过（蓝）/ 跳过（灰），不许混成一类
   html += '<div class="words">' + st.words.map((w) => {
+    if (w.ok && w.via === 'shadow') return '<span class="w shadow">' + escapeHtml(w.word) + '（跟读）</span>';
+    if (w.ok && w.skipped) return '<span class="w skipped">' + escapeHtml(w.word) + '（跳过）</span>';
     if (w.ok) return '<span class="w ok">' + escapeHtml(w.word) + '</span>';
-    return '<button class="w miss word-rec" data-word="' + escapeHtml(w.word) + '">🎤 重读 ' + escapeHtml(w.word) + '</button>';
+    const isShadow = st.shadowWord === w.word;
+    return '<button class="w miss word-rec" data-word="' + escapeHtml(w.word) + '">' +
+      (isShadow ? '🎤 跟读 ' : '🎤 重读 ') + escapeHtml(w.word) + '</button>' +
+      (isShadow ? '<button class="mini-btn word-play" data-word="' + escapeHtml(w.word) + '">🔊 再听带读</button>' : '') +
+      '<button class="mini-btn skip-btn" data-word="' + escapeHtml(w.word) + '">跳过</button>';
   }).join(' ') + '</div>';
   if (!missed.length) {
-    html += '<div class="verdict pass">✓ 过了！</div>';
+    const notes = [];
+    const lw = st.words.filter((w) => w.lenient).map((w) => w.word);
+    const sw = st.words.filter((w) => w.via === 'shadow').map((w) => w.word);
+    const kw = st.words.filter((w) => w.skipped).map((w) => w.word);
+    if (lw.length) notes.push('「' + lw.join('、') + '」是音近，宽松档算过');
+    if (sw.length) notes.push('「' + sw.join('、') + '」是跟读通过');
+    if (kw.length) notes.push('跳过了「' + kw.join('、') + '」，下次再练');
+    html += '<div class="verdict pass">✓ 过了！' + (notes.length ? '（' + notes.join('；') + '）' : '') + '</div>';
+  } else if (st.shadowWord) {
+    html += '<div class="verdict fail">「' + escapeHtml(st.shadowWord) + '」读了两次还没过：带读已经放给你听了，点「🎤 跟读 ' +
+      escapeHtml(st.shadowWord) + '」跟着读一遍就算过；不想读也可以点「跳过」。</div>';
   } else if (missed.length === 1) {
-    html += '<div class="verdict fail">就差一个词：' + escapeHtml(missed[0].word) + '。点上面红色的词，只重读它一个词就行。</div>';
+    html += '<div class="verdict fail">就差一个词：' + escapeHtml(missed[0].word) + '。点上面红色的词，只重读它一个词就行；读不过可以点「跳过」。</div>';
   } else {
-    html += '<div class="verdict fail">有 ' + missed.length + ' 个词还没读对（上面标红的）。点红色的词逐个重读，或整句再录一次。</div>' +
+    html += '<div class="verdict fail">有 ' + missed.length + ' 个词还没读对（上面标红的）。点红色的词逐个重读，或整句再录一次；哪个词都可以点「跳过」先过。</div>' +
       '<div class="answer">正确句：<span class="en">' + s.en + '</span>　点「🔊 听带读」听一遍。</div>';
   }
   if (st.lastWordTry) {
     const t = st.lastWordTry;
-    html += '<div class="hint">刚才重读「' + escapeHtml(t.word) + '」听成：' +
-      (t.text ? escapeHtml(t.text) : '（没听清）') + '（相似度 ' + t.sim.toFixed(2) + (t.pass ? '，过了）' : '，再试一次）') + '</div>';
+    if (t.shadow) {
+      html += '<div class="hint">「' + escapeHtml(t.word) + '」跟读完成，记为跟读通过。</div>';
+    } else {
+      html += '<div class="hint">刚才重读「' + escapeHtml(t.word) + '」听成：' +
+        (t.text ? escapeHtml(t.text) : '（没听清）') + '（相似度 ' + t.sim.toFixed(2) + (t.pass ? '，过了）' : '，再试一次）') + '</div>';
+    }
   }
   box.innerHTML = html;
   box.querySelectorAll('.word-rec').forEach((b) => {
     b.addEventListener('click', () => {
-      if (recTarget && recTarget.kind === 'word' && recTarget.idx === idx && recTarget.word === b.dataset.word) { stopRecording(); return; }
+      if (recTarget && recTarget.idx === idx && recTarget.word === b.dataset.word) {
+        if (mediaRecorder && mediaRecorder.state === 'recording') { stopRecording(); return; }
+        resetRecState();
+      }
       startRecording({ kind: 'word', idx, word: b.dataset.word });
     });
+  });
+  box.querySelectorAll('.skip-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const w = st.words.find((x) => x.word === b.dataset.word && !x.ok);
+      if (w) {
+        w.ok = true; w.skipped = true; // 跳过记为跳过，不算通过
+        if (st.shadowWord === w.word) st.shadowWord = null;
+        st.lastWordTry = null;
+        renderResult(idx);
+      }
+    });
+  });
+  box.querySelectorAll('.word-play').forEach((b) => {
+    b.addEventListener('click', () => playWordAudio(idx, b.dataset.word));
   });
 }
 
@@ -334,6 +476,12 @@ async function maybeSelfTest() {
       const r = J.judgeSentence(t, S1);
       res[name] = { verdict: r.verdict, missed: r.missed, marks: r.words.map((w) => (w.ok ? '✓' : '✗') + w.word).join(' ') };
     }
+    // 宽松档：正例（scoop back 音近应整句过）+ 负例（瞎读/读成别的词/漏读必须不过）
+    const L = (t) => J.judgeSentence(t, S1, { lenient: true });
+    res.lenientScoopBack = (r => ({ verdict: r.verdict, lenientWord: r.lenientWord }))(L('I have a new scoop back'));
+    res.lenientBanana = (r => ({ verdict: r.verdict }))(L('banana banana banana'));
+    res.lenientSchoolBus = (r => ({ verdict: r.verdict, missed: r.missed }))(L('I have a new school bus'));
+    res.lenientHalf = (r => ({ verdict: r.verdict, missed: r.missed }))(L('I have a'));
     res.wordScoopBack = J.judgeWord('scoop back', 'schoolbag');
     out.textContent = 'DONE ' + JSON.stringify({ ok: true, judge: res });
     return;

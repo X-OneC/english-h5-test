@@ -20,6 +20,11 @@
   button:disabled { opacity: .45; cursor: not-allowed; }
   .rec-btn { background: #1976d2; border-color: #1976d2; color: #fff; font-weight: 600; }
   .rec-btn.recording { background: #d32f2f; border-color: #d32f2f; }
+  .live-msg { display: none; margin-top: 10px; font-size: 14px; color: #6d4c00; background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 8px 10px; }
+  .live-msg.show { display: block; }
+  .words .w.skipped { background: #eee; color: #888; border-color: #ccc; }
+  .words .w.shadow { background: #e3f2fd; color: #1565c0; border-color: #90caf9; }
+  .mini-btn { font-size: 12px; padding: 4px 8px; color: #777; }
   .result { margin-top: 10px; font-size: 15px; display: none; }
   .result .transcript { color: #333; background: #f6f7f9; border-radius: 8px; padding: 8px 10px; }
   .verdict { margin-top: 8px; font-weight: 700; }
@@ -51,6 +56,13 @@
       <option value="base">base.en（更准，首次需另下载约 155MB）</option>
     </select>
   </p>
+  <p class="engine-row">判定宽松度：
+    <select id="modeSel">
+      <option value="lenient" selected>宽松（发音音近算过，默认）</option>
+      <option value="standard">标准</option>
+    </select>
+    <span>宽松只放发音偏差，读成别的词、漏读照样不过。</span>
+  </p>
 </header>
 <main id="cards"></main>
 <footer>
@@ -60,6 +72,7 @@
 </footer>
 <div id="selftest-result"></div>
 <audio id="player" preload="auto" src="../p001/audio/full.mp3"></audio>
+<audio id="wordPlayer" preload="auto" src="../p001/audio/words.mp3"></audio>
 
 <script>
   // sherpa-onnx wasm 运行时钩子，必须在主 wasm 脚本之前定义
