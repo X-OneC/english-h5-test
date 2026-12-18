@@ -128,15 +128,20 @@ function playSeg(i){
   seekPlay(fullAudio, T.starts[i]-LEAD, token);
 }
 function markWord(){
-  if(!slow||cur<0) return;
-  document.querySelectorAll('.w2.playing').forEach(el=>{ if(el.parentElement.id!=='s'+cur) el.classList.remove('playing'); });
-  const ws=(wp08?TIMING.wp08:TIMING.wp).words[cur]; if(!ws) return;
-  const els=document.querySelectorAll('#s'+cur+' .w2');
-  els.forEach((el,k)=>{ el.classList.toggle('playing', fullAudio.currentTime>=ws[k][0] && fullAudio.currentTime<ws[k][1]+(wp08?0.8:1.0)); });
+  let target=null;
+  if(slow&&cur>=0){
+    const ws=(wp08?TIMING.wp08:TIMING.wp).words[cur];
+    if(ws){
+      const list=document.querySelectorAll('#s'+cur+' .w2');
+      const t=fullAudio.currentTime, ext=wp08?0.8:1.0;
+      for(let k=0;k<ws.length&&k<list.length;k++){ if(t>=ws[k][0]&&t<ws[k][1]+ext){ target=list[k]; break; } }
+    }
+  }
+  document.querySelectorAll('.w2.playing').forEach(el=>{ if(el!==target) el.classList.remove('playing'); });
+  if(target) target.classList.add('playing');
 }
 function tick(){
   if(mode==='seg' && stopAt>0 && fullAudio.currentTime>=stopAt){ fullAudio.pause(); stopSeg(); return; }
-  if(slow&&(mode==='seg'||mode==='all')) markWord();
   if(mode==='word' && stopAt>0 && wordAudio.currentTime>=stopAt){ stopWord(); return; }
   if(mode==='all'){
     const ts=(slow?(wp08?TIMING.wp08:TIMING.wp):TIMING.normal).starts; let idx=0;
@@ -147,6 +152,7 @@ function tick(){
     }
     if(idx!==cur) markCur(idx);
   }
+  if(slow&&(mode==='seg'||mode==='all')) markWord();
 }
 setInterval(tick,50);
 fullAudio.addEventListener('timeupdate',tick);
