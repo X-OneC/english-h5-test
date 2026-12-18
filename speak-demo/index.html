@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>说一说 Demo v0 · 本地识别测试</title>
+<title>说一说 Demo v3 · 本地识别测试</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f7f9; color: #222; }
@@ -37,6 +37,14 @@
   .words .w.ok { background: #e8f5e9; color: #1b7a43; border-color: #a5d6a7; }
   .words .w.miss { background: #fdecea; color: #b71c1c; border-color: #ef9a9a; font-weight: 600; }
   .words .w.miss.recording { background: #d32f2f; color: #fff; }
+  .retry-ctx { display: none; margin-top: 10px; font-size: 15px; color: #333; background: #eef4fb; border: 1px solid #bcd6f5; border-radius: 8px; padding: 8px 10px; }
+  .retry-ctx .ctx-en { font-weight: 600; }
+  .retry-ctx mark { background: #ffe082; border-radius: 4px; padding: 0 3px; }
+  .coach { margin-top: 10px; background: #f3efff; border: 1px solid #c9bffa; border-radius: 8px; padding: 9px 10px; }
+  .coach-label { font-size: 13px; color: #5e35b1; margin-bottom: 6px; }
+  .coach-steps { font-size: 17px; font-weight: 600; color: #4527a0; margin-bottom: 8px; }
+  .coach-steps .cstep { padding: 2px 7px; border-radius: 6px; }
+  .coach-steps .cstep.on { background: #7e57c2; color: #fff; }
   .engine-row { margin-top: 10px; font-size: 13px; color: #777; }
   .engine-row select { font-size: 13px; padding: 3px 6px; border-radius: 6px; border: 1px solid #c9ced6; background: #fff; color: #555; }
   footer { max-width: 640px; margin: 0 auto; padding: 4px 12px 28px; }
@@ -47,7 +55,7 @@
 </head>
 <body>
 <header>
-  <h1>说一说 · 中译英纠错 Demo v0</h1>
+  <h1>说一说 · 中译英纠错 Demo v3</h1>
   <span class="badge">本地识别测试版，录音不上传</span>
   <p id="status">识别引擎加载中…</p>
   <p class="engine-row">识别引擎（测试对比用）：
@@ -68,11 +76,12 @@
 <footer>
   <button id="exportBtn" disabled>导出本次录音（0）</button>
   <p class="note">录音只保存在这台设备上，不会自动上传。点「导出本次录音」可以把录音文件下载到本机；如果愿意帮我们改进识别效果，可以把导出的录音发回给我们做样本。</p>
-  <p class="note">识别引擎：sherpa-onnx + Whisper（tiny.en / base.en 可切换），全部在本机浏览器内运行（tiny 首次打开需下载约 100MB 模型，base 需另下载约 155MB，之后都会缓存）。判定为词级：读对的词标绿，没读对的词标红，可点红词单独重读那一个词。</p>
+  <p class="note">识别引擎：sherpa-onnx + Whisper（tiny.en / base.en 可切换），全部在本机浏览器内运行（tiny 首次打开需下载约 100MB 模型，base 需另下载约 155MB，之后都会缓存）。判定为词级：读对的词标绿，没读对的词标红；点红词是把整句再读一遍（词放回句子里更容易读对），词尾音近有专门的宽容规则；难词重读不过会出现分解带读（把词拆开拼读），跟着拼一遍就能过。</p>
 </footer>
 <div id="selftest-result"></div>
 <audio id="player" preload="auto" src="../p001/audio/full.mp3"></audio>
 <audio id="wordPlayer" preload="auto" src="../p001/audio/words.mp3"></audio>
+<audio id="coachPlayer" preload="none"></audio>
 
 <script>
   // sherpa-onnx wasm 运行时钩子，必须在主 wasm 脚本之前定义

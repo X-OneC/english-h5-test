@@ -52,5 +52,19 @@ check('judgeWord scoop back 标准档过（0.56≥0.55）', J.judgeWord('scoop b
 check('judgeWord banana 不过', J.judgeWord('banana', 'schoolbag').pass === false);
 check('judgeWord 宽松阈值参数生效', J.judgeWord('scoop back', 'schoolbag', J.JUDGE_CONFIG.lenientSim).pass === true);
 
+// ---- 词尾辅音宽容 final-lenient（2026-12-18 真人复测：孩子单词重读 big 的 6 段转写） ----
+// 孩子词尾塞音不爆破：beak/beek 是「首辅音+元音对、词尾清浊对应」应放行并标记 via；
+// Beeth it 词尾是 th 不是塞音 → 不过（走跟读兜底）；peak/Peek 首辅音 p≠b 是红线 → 不过；
+// banana 元音不同类 → 不过。
+check('final-lenient beak→big 过（via 标记）',
+  J.judgeWord('beak', 'big').pass === true && J.judgeWord('beak', 'big').via === 'final-lenient',
+  'sim=' + J.judgeWord('beak', 'big').sim.toFixed(2));
+check('final-lenient Beek→big 过（via 标记）',
+  J.judgeWord('Beek', 'big').pass === true && J.judgeWord('Beek', 'big').via === 'final-lenient');
+check('final-lenient Beeth it→big 不过（走跟读）', J.judgeWord('Beeth it', 'big').pass === false);
+check('final-lenient peak→big 不过（首辅音红线）', J.judgeWord('peak', 'big').pass === false);
+check('final-lenient Peek→big 不过（首辅音红线）', J.judgeWord('Peek', 'big').pass === false);
+check('final-lenient banana→big 不过（元音不同类）', J.judgeWord('banana', 'big').pass === false);
+
 console.log(fail ? ('\n共 ' + fail + ' 条 FAIL') : '\n全部 PASS');
 process.exit(fail ? 1 : 0);

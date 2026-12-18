@@ -38,6 +38,7 @@ SENTENCES.forEach((s, i) => {
     '<button class="play-btn">🔊 听带读</button>' +
     '</div>' +
     '<div class="live-msg"></div>' +
+    '<div class="retry-ctx"></div>' +
     '<div class="result"></div>';
   cardsEl.appendChild(card);
   card.querySelector('.rec-btn').addEventListener('click', () => toggleRecord(i));
@@ -83,6 +84,55 @@ function playWordAudio(idx, word) {
   } else {
     playSegment(idx);
   }
+}
+
+// ===== 分解带读（小学版失败辅导：模仿式分解带读 + 拼读段文字，不做口舌动作讲解） =====
+// 口径（2026-12-18 用户定）：「词尾怎么发」这类文字讲解小学生看不懂，不在小学版展示，
+// 归初高中/成人学段；数据层保留 tip_zh 字段位，p001 不填、页面不渲染。
+// 音频由锁定声线 TTS 按「部分1. 部分2. 整词.」生成（assets/coach/），
+// bounds 为生成时 RMS 实测的第 2、3 段起始秒，用于拼读段同步高亮（实测值，非假装对齐）。
+const COACH = {
+  schoolbag: { steps: ['school', 'bag', 'schoolbag'], src: 'assets/coach/schoolbag.mp3', bounds: null },
+  big: { steps: ['bi', 'g', 'big'], src: 'assets/coach/big.mp3', bounds: [1.72, 2.42] },
+  pencils: { steps: ['pen', 'cils', 'pencils'], src: 'assets/coach/pencils.mp3', bounds: [1.16, 2.02] },
+  books: { steps: ['book', 's', 'books'], src: 'assets/coach/books.mp3', bounds: [1.36, 2.12] },
+  every: { steps: ['ev', 'ery', 'every'], src: 'assets/coach/every.mp3', bounds: null },
+  blue: { steps: ['b', 'lue', 'blue'], src: 'assets/coach/blue.mp3', bounds: [1.36, 2.28] },
+};
+const coachPlayer = document.getElementById('coachPlayer');
+let coachCtx = null; // {idx, word}
+function coachStepEls(idx, word) {
+  return document.querySelectorAll('#card-' + idx + ' .coach[data-word="' + word + '"] .cstep');
+}
+function setCoachStep(idx, word, active) {
+  coachStepEls(idx, word).forEach((el, k) => el.classList.toggle('on', k === active));
+}
+coachPlayer.addEventListener('timeupdate', () => {
+  if (!coachCtx) return;
+  const c = COACH[coachCtx.word];
+  if (!c || !c.bounds) return; // 没有实测分段就不做高亮，整行显示
+  const t = coachPlayer.currentTime;
+  setCoachStep(coachCtx.idx, coachCtx.word, t < c.bounds[0] ? 0 : (t < c.bounds[1] ? 1 : 2));
+});
+// 播分解带读；播完（thenWord）再播一次整词原音
+function playCoach(idx, word, thenWord) {
+  const c = COACH[word];
+  if (!c) { if (thenWord) playWordAudio(idx, word); return; }
+  coachCtx = { idx, word };
+  coachPlayer.src = c.src;
+  setCoachStep(idx, word, c.bounds ? 0 : -1);
+  coachPlayer.onended = () => {
+    setCoachStep(idx, word, -1);
+    coachCtx = null;
+    if (thenWord) playWordAudio(idx, word);
+  };
+  const p = coachPlayer.play();
+  if (p && p.catch) p.catch(() => { coachCtx = null; if (thenWord) playWordAudio(idx, word); });
+}
+// 听带读入口：有分解版的词先播分解版再播整词原音，没有的走原单词带读
+function playCoachOrWord(idx, word) {
+  if (COACH[word]) playCoach(idx, word, true);
+  else playWordAudio(idx, word);
 }
 
 // ===== 引擎（tiny.en 默认 / base.en 对照，均为浏览器本地 sherpa-onnx Whisper） =====
@@ -213,7 +263,7 @@ function resetRecState() {
     try { mediaRecorder.onstop = null; if (mediaRecorder.state === 'recording') mediaRecorder.stop(); } catch (e) { /* 忽略 */ }
     mediaRecorder = null;
   }
-  if (t) setRecBtns(t.idx, false, t.kind === 'word' ? t.word : null);
+  if (t) { setRecBtns(t.idx, false, t.kind === 'word' ? t.word : null); clearRetryCtx(t.idx); }
 }
 
 function setRecBtns(idx, recording, word) {
@@ -276,8 +326,16 @@ async function startRecording(target) {
     return;
   }
   setRecBtns(target.idx, true, target.kind === 'word' ? target.word : null);
-  if (target.kind === 'sentence') showMsg(target.idx, '录音中…说完点「停止」');
-  else showMsg(target.idx, '录音中…只读「' + target.word + '」这一个词，说完再点一次这个词停止');
+  if (target.kind === 'sentence') {
+    showMsg(target.idx, '录音中…说完点「停止」');
+  } else {
+    const st0 = cardState[target.idx];
+    const isShadow = !!(st0 && st0.shadowWord === target.word);
+    if (!isShadow) showRetryCtx(target); // 带句重读：整句摆出来、目标词高亮
+    showMsg(target.idx, isShadow
+      ? '录音中…跟着读一遍「' + target.word + '」，说完再点一次这个词停止'
+      : '录音中…把整句读出来（「' + target.word + '」放回句子里读），说完再点一次这个词停止');
+  }
 }
 
 function stopRecording() { if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop(); }
@@ -308,10 +366,14 @@ async function processRecording(target, blob) {
       const res = J.judgeSentence(text, SENTENCES[target.idx], { lenient: judgeMode === 'lenient' });
       cardState[target.idx] = { words: res.words, transcript: text, shadowWord: null };
     } else {
+      // 词级重读 = 带句重读：孩子把整句再读一遍，先走整句判定；
+      // 整句仍卡该词时，再用词级判定（含词尾宽容）看对齐到该词位置的转写词。
       const st = cardState[target.idx];
       if (st) {
-        const w = st.words.find((x) => x.word === target.word && !x.ok);
-        if (w) {
+        const wi = (typeof target.widx === 'number' && st.words[target.widx] && st.words[target.widx].word === target.word)
+          ? target.widx : st.words.findIndex((x) => x.word === target.word && !x.ok);
+        const w = wi >= 0 ? st.words[wi] : null;
+        if (w && !w.ok) {
           if (st.shadowWord === target.word) {
             // 跟读通过：听带读后跟读一遍即算过，与「自己读过」分开标记（via=shadow）
             w.ok = true; w.via = 'shadow';
@@ -319,23 +381,40 @@ async function processRecording(target, blob) {
             st.lastWordTry = { word: target.word, text, pass: true, sim: 0, shadow: true };
           } else {
             const simMin = judgeMode === 'lenient' ? J.JUDGE_CONFIG.lenientSim : J.JUDGE_CONFIG.wordSim;
-            const jw = J.judgeWord(text, target.word, simMin);
-            if (jw.pass) {
+            const sRes = J.judgeSentence(text, SENTENCES[target.idx], { lenient: judgeMode === 'lenient' });
+            const entry = sRes.words[wi];
+            let pass = false, via = null, sim = 0;
+            if (entry && entry.ok) {
+              pass = true; sim = 1;
+              if (entry.lenient) via = 'lenient';
+            } else {
+              const near = (entry && entry.heard && entry.heard.length)
+                ? entry.heard.join(' ')
+                : (sRes.heard.slice(Math.max(0, wi - 1), wi + 2).join(' ') || text);
+              let jw = J.judgeWord(near, target.word, simMin);
+              if (!jw.pass) {
+                const jw2 = J.judgeWord(text, target.word, simMin); // 对齐偏了时用整段转写兜底再判一次
+                if (jw2.pass) jw = jw2;
+              }
+              pass = jw.pass; sim = jw.sim; via = jw.via || null;
+            }
+            if (pass) {
               w.ok = true;
-              if (jw.sim < J.JUDGE_CONFIG.wordSim) w.lenient = true; // 宽松档音近放行，标记出来
+              if (via === 'final-lenient') w.finalLenient = true; // 词尾宽容放行，标记出来
+              else if (via === 'lenient' || sim < J.JUDGE_CONFIG.wordSim) w.lenient = true; // 音近放行，标记出来
             } else {
               w.tries = (w.tries || 0) + 1;
               if (w.tries >= 2) st.shadowWord = target.word; // 同词两次不过 → 进跟读通过路径，不许卡住
             }
-            st.lastWordTry = { word: target.word, text, pass: jw.pass, sim: jw.sim };
+            st.lastWordTry = { word: target.word, text, pass, sim, via };
           }
         }
       }
     }
     renderResult(target.idx);
-    // 刚进入跟读路径：自动播该词带读，孩子跟着读一遍
+    // 刚进入跟读路径：自动播带读（有分解版的词先播分解带读、再播整词原音），孩子跟着读一遍
     const stAfter = cardState[target.idx];
-    if (target.kind === 'word' && stAfter && stAfter.shadowWord === target.word) playWordAudio(target.idx, target.word);
+    if (target.kind === 'word' && stAfter && stAfter.shadowWord === target.word) playCoachOrWord(target.idx, target.word);
   } catch (e) {
     showMsg(target.idx, '识别出错：' + e.message);
   }
@@ -362,6 +441,22 @@ function clearMsg(idx) {
   el.classList.remove('show');
 }
 
+// 带句重读上下文：整句摆出来、目标词高亮（独立元素，不碰 .result）
+function showRetryCtx(target) {
+  const el = document.querySelector('#card-' + target.idx + ' .retry-ctx');
+  if (!el) return;
+  const parts = J.tokens(SENTENCES[target.idx].en);
+  const inner = parts.map((t, k) => (k === target.widx ? '<mark>' + escapeHtml(t) + '</mark>' : escapeHtml(t))).join(' ');
+  el.innerHTML = '把「' + escapeHtml(target.word) + '」放回句子里读一遍：<span class="ctx-en">' + inner + '.</span>';
+  el.style.display = 'block';
+}
+function clearRetryCtx(idx) {
+  const el = document.querySelector('#card-' + idx + ' .retry-ctx');
+  if (!el) return;
+  el.style.display = 'none';
+  el.innerHTML = '';
+}
+
 function renderResult(idx) {
   const st = cardState[idx];
   if (!st) return;
@@ -369,25 +464,38 @@ function renderResult(idx) {
   const box = document.querySelector('#card-' + idx + ' .result');
   box.style.display = 'block';
   clearMsg(idx);
+  clearRetryCtx(idx);
   const missed = st.words.filter((w) => !w.ok);
   let html = '<div class="transcript">你说的是：' + (st.transcript ? escapeHtml(st.transcript) : '（没听清）') + '</div>';
   // 状态分开标记：自己读过（绿）/ 跟读通过（蓝）/ 跳过（灰），不许混成一类
-  html += '<div class="words">' + st.words.map((w) => {
+  html += '<div class="words">' + st.words.map((w, wi) => {
     if (w.ok && w.via === 'shadow') return '<span class="w shadow">' + escapeHtml(w.word) + '（跟读）</span>';
     if (w.ok && w.skipped) return '<span class="w skipped">' + escapeHtml(w.word) + '（跳过）</span>';
     if (w.ok) return '<span class="w ok">' + escapeHtml(w.word) + '</span>';
     const isShadow = st.shadowWord === w.word;
-    return '<button class="w miss word-rec" data-word="' + escapeHtml(w.word) + '">' +
+    return '<button class="w miss word-rec" data-word="' + escapeHtml(w.word) + '" data-widx="' + wi + '">' +
       (isShadow ? '🎤 跟读 ' : '🎤 重读 ') + escapeHtml(w.word) + '</button>' +
       (isShadow ? '<button class="mini-btn word-play" data-word="' + escapeHtml(w.word) + '">🔊 再听带读</button>' : '') +
       '<button class="mini-btn skip-btn" data-word="' + escapeHtml(w.word) + '">跳过</button>';
   }).join(' ') + '</div>';
+  // 失败辅导（小学版）：词级重读失败过至少一次的难词，出现分解带读区——
+  // 拼读段文字 + 分解带读音频（模仿式），不渲染文字讲解（tip_zh 归初高中/成人学段）。
+  html += st.words.filter((w) => !w.ok && COACH[w.word] && ((w.tries || 0) >= 1 || st.shadowWord === w.word)).map((w) => {
+    const c = COACH[w.word];
+    return '<div class="coach" data-word="' + escapeHtml(w.word) + '">' +
+      '<div class="coach-label">跟我拼一拼：先听分解带读，再自己读一遍。</div>' +
+      '<div class="coach-steps">' + c.steps.map((sp) => '<span class="cstep">' + escapeHtml(sp) + '</span>').join(' → ') + '</div>' +
+      '<button class="mini-btn coach-play" data-word="' + escapeHtml(w.word) + '">🔊 听分解带读</button>' +
+      '</div>';
+  }).join('');
   if (!missed.length) {
     const notes = [];
     const lw = st.words.filter((w) => w.lenient).map((w) => w.word);
+    const fw = st.words.filter((w) => w.finalLenient).map((w) => w.word);
     const sw = st.words.filter((w) => w.via === 'shadow').map((w) => w.word);
     const kw = st.words.filter((w) => w.skipped).map((w) => w.word);
     if (lw.length) notes.push('「' + lw.join('、') + '」是音近，宽松档算过');
+    if (fw.length) notes.push('「' + fw.join('、') + '」是词尾音近，算过');
     if (sw.length) notes.push('「' + sw.join('、') + '」是跟读通过');
     if (kw.length) notes.push('跳过了「' + kw.join('、') + '」，下次再练');
     html += '<div class="verdict pass">✓ 过了！' + (notes.length ? '（' + notes.join('；') + '）' : '') + '</div>';
@@ -395,9 +503,9 @@ function renderResult(idx) {
     html += '<div class="verdict fail">「' + escapeHtml(st.shadowWord) + '」读了两次还没过：带读已经放给你听了，点「🎤 跟读 ' +
       escapeHtml(st.shadowWord) + '」跟着读一遍就算过；不想读也可以点「跳过」。</div>';
   } else if (missed.length === 1) {
-    html += '<div class="verdict fail">就差一个词：' + escapeHtml(missed[0].word) + '。点上面红色的词，只重读它一个词就行；读不过可以点「跳过」。</div>';
+    html += '<div class="verdict fail">就差一个词：' + escapeHtml(missed[0].word) + '。点上面红色的词，把整句再读一遍——这个词放回句子里更容易读对；读不过可以点「跳过」。</div>';
   } else {
-    html += '<div class="verdict fail">有 ' + missed.length + ' 个词还没读对（上面标红的）。点红色的词逐个重读，或整句再录一次；哪个词都可以点「跳过」先过。</div>' +
+    html += '<div class="verdict fail">有 ' + missed.length + ' 个词还没读对（上面标红的）。点红色的词逐个补：点词后把整句读一遍就行；哪个词都可以点「跳过」先过。</div>' +
       '<div class="answer">正确句：<span class="en">' + s.en + '</span>　点「🔊 听带读」听一遍。</div>';
   }
   if (st.lastWordTry) {
@@ -405,8 +513,9 @@ function renderResult(idx) {
     if (t.shadow) {
       html += '<div class="hint">「' + escapeHtml(t.word) + '」跟读完成，记为跟读通过。</div>';
     } else {
-      html += '<div class="hint">刚才重读「' + escapeHtml(t.word) + '」听成：' +
-        (t.text ? escapeHtml(t.text) : '（没听清）') + '（相似度 ' + t.sim.toFixed(2) + (t.pass ? '，过了）' : '，再试一次）') + '</div>';
+      html += '<div class="hint">刚才那一遍「' + escapeHtml(t.word) + '」听成：' +
+        (t.text ? escapeHtml(t.text) : '（没听清）') + '（相似度 ' + t.sim.toFixed(2) +
+        (t.pass ? (t.via === 'final-lenient' ? '，词尾音近，算过）' : '，过了）') : '，再试一次）') + '</div>';
     }
   }
   box.innerHTML = html;
@@ -416,8 +525,11 @@ function renderResult(idx) {
         if (mediaRecorder && mediaRecorder.state === 'recording') { stopRecording(); return; }
         resetRecState();
       }
-      startRecording({ kind: 'word', idx, word: b.dataset.word });
+      startRecording({ kind: 'word', idx, word: b.dataset.word, widx: Number(b.dataset.widx) });
     });
+  });
+  box.querySelectorAll('.coach-play').forEach((b) => {
+    b.addEventListener('click', () => playCoach(idx, b.dataset.word, true));
   });
   box.querySelectorAll('.skip-btn').forEach((b) => {
     b.addEventListener('click', () => {
@@ -431,7 +543,7 @@ function renderResult(idx) {
     });
   });
   box.querySelectorAll('.word-play').forEach((b) => {
-    b.addEventListener('click', () => playWordAudio(idx, b.dataset.word));
+    b.addEventListener('click', () => playCoachOrWord(idx, b.dataset.word));
   });
 }
 

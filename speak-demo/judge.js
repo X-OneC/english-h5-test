@@ -174,8 +174,62 @@ function judgeSentence(transcript, s, opts) {
   return { verdict, words, missed, heard, lenientWord };
 }
 
+// ===== 词尾辅音宽容（final-lenient） =====
+// 背景（2026-12-18 真人复测）：孩子读词尾塞音不爆破，big 实际发音接近 "bi(k)"，
+// 单词重读 6 段录音被 tiny/base 听成 beak / beek / peak / beagle 等，
+// 字符相似度只有 0–0.33，纯相似度判定赢不了；但整句里引擎能听对，说明音是读对了的。
+// 规则（独立函数 finalLenient）：目标词是「首辅音 + 元音 + 单个塞音词尾」的简单词时，
+// 听到的词同时满足三条才判过：
+//  1) 首辅音与目标严格一致（红线：peak 的 p ≠ big 的 b，不过）
+//  2) 元音同类（VOWEL_CLASS 按常见混淆分组：I=/ɪ iː/、E=/e/、A=/æ eɪ ə/、O=/oʊ ɔː/、U=/ʊ uː ʌ/；
+//     banana 的 a 属 A 类、big 的 i 属 I 类，不同一类，不过）
+//  3) 词尾为：与目标相同 / 缺失（没爆破没读出）/ 与目标互为清浊对应塞音（g↔k、d↔t、b↔p）
+// 其余一律不放行（如 beeth 的词尾 th 不是塞音，不过，走跟读兜底）。
+const STOP_FINALS = new Set(['b', 'd', 'g', 'p', 't', 'k']);
+const VOICING_PAIR = { g: 'k', k: 'g', d: 't', t: 'd', b: 'p', p: 'b' };
+const VOWEL_GRAPHEMES = ['ee', 'ea', 'ie', 'ei', 'ai', 'ay', 'oa', 'ow', 'ou', 'oo', 'au', 'aw', 'ue', 'a', 'e', 'i', 'o', 'u'];
+const VOWEL_CLASS = {
+  ee: 'I', ea: 'I', ie: 'I', ei: 'I', i: 'I',
+  e: 'E',
+  a: 'A', ai: 'A', ay: 'A',
+  o: 'O', oa: 'O', ow: 'O', ou: 'O', au: 'O', aw: 'O',
+  u: 'U', oo: 'U', ue: 'U',
+};
+
+// 把单词粗解析成 {initial, vclass, coda}：initial=首字母，vclass=首个元音字素的类别，
+// coda=元音之后的部分（去掉词尾静音 e；'ck' 归一为 'k'）。解析不了返回 null。
+function parseCVC(w) {
+  if (!w || !/^[a-z]+$/.test(w)) return null;
+  let vi = -1, vg = null;
+  for (let i = 0; i < w.length && !vg; i++) {
+    for (const g of VOWEL_GRAPHEMES) {
+      if (w.startsWith(g, i)) { vi = i; vg = g; break; }
+    }
+    if (!vg && w[i] === 'y' && i > 0) { vi = i; vg = 'y'; }
+  }
+  if (vi <= 0 || !vg) return null; // 没有首辅音或找不到元音
+  let rest = w.slice(vi + vg.length);
+  if (rest.length > 1 && rest.endsWith('e')) rest = rest.slice(0, -1); // 静音 e
+  if (rest === 'ck') rest = 'k';
+  return { initial: w[0], vclass: vg === 'y' ? 'I' : VOWEL_CLASS[vg], coda: rest };
+}
+
+function finalLenient(heardWord, targetWord) {
+  const t = parseCVC(targetWord);
+  const h = parseCVC(heardWord);
+  if (!t || !h) return false;
+  // 只管「词尾是单个塞音」的简单词（如 big/bag/book），复合词等不走这条
+  if (!(t.coda.length === 1 && STOP_FINALS.has(t.coda))) return false;
+  if (h.initial !== t.initial) return false; // 红线：首辅音必须严格一致
+  if (h.vclass !== t.vclass) return false; // 元音必须同类
+  if (h.coda === t.coda) return true;
+  if (h.coda === '') return true; // 词尾没爆破、没读出
+  return h.coda.length === 1 && VOICING_PAIR[t.coda] === h.coda; // 清浊对应塞音
+}
+
 // 词级重读判定（放宽）：转写里出现该词（含拆开的合并形式）即过；
-// 否则任一转写词或相邻两词拼接与目标词字符相似度 ≥ 0.55 即过。
+// 否则先过词尾辅音宽容规则（finalLenient，命中标记 via='final-lenient'）；
+// 再否则任一转写词或相邻两词拼接与目标词字符相似度 ≥ 0.55 即过。
 // 门槛依据：真人样本里孩子读 schoolbag 被 tiny.en 听成 "scoop back"，
 // 拼接后相似度 0.56——这正是重试要放行的典型音近结果，故定 0.55。
 function judgeWord(transcript, word, simMin) {
@@ -186,11 +240,14 @@ function judgeWord(transcript, word, simMin) {
   if (tt.includes(w)) return { pass: true, sim: 1 };
   const cands = [...tt];
   for (let i = 0; i + 1 < tt.length; i++) cands.push(tt[i] + tt[i + 1]);
+  for (const c of cands) {
+    if (finalLenient(c, w)) return { pass: true, sim: charSim(c, w), via: 'final-lenient' };
+  }
   let best = 0;
   for (const c of cands) best = Math.max(best, charSim(c, w));
   return { pass: best >= min, sim: best };
 }
 
-const SpeakJudge = { normalize, tokens, canonicalize, charSim, alignWords, judgeSentence, judgeWord, lenientCheck, isDifferentWordRead, JUDGE_CONFIG, FRAMEWORK_WORDS, COMPOUND_PARTS };
+const SpeakJudge = { normalize, tokens, canonicalize, charSim, alignWords, judgeSentence, judgeWord, lenientCheck, isDifferentWordRead, finalLenient, parseCVC, JUDGE_CONFIG, FRAMEWORK_WORDS, COMPOUND_PARTS };
 if (typeof globalThis !== 'undefined') globalThis.SpeakJudge = SpeakJudge;
 if (typeof module !== 'undefined' && module.exports) module.exports = SpeakJudge;

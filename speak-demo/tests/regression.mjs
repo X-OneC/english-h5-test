@@ -184,6 +184,76 @@ const server = await ensureServer();
   await close();
 }
 
+// ---------- T6：带句重读（点红词 → 整句摆出、目标词高亮 → 整句再读 → 词级判定收尾） ----------
+{
+  const { page, close } = await openPage({ fakeAudio: K3 });
+  await page.selectOption('#modeSel', 'standard');
+  await recordSentence(page, 5000);
+  await waitResult(page, '就差一个词');
+  await page.click('#card-0 .word-rec');
+  await page.waitForFunction(() => {
+    const el = document.querySelector('#card-0 .retry-ctx');
+    return el && el.style.display === 'block';
+  }, null, { timeout: 30000 });
+  const ctx = await page.evaluate(() => {
+    const el = document.querySelector('#card-0 .retry-ctx');
+    return { html: el.innerHTML, text: el.textContent };
+  });
+  check('T6 带句重读显示整句且目标词高亮', ctx.html.includes('<mark>schoolbag</mark>'), ctx.text);
+  await page.waitForTimeout(5500); // 整句录满一遍
+  await page.click('#card-0 .word-rec'); // 停止 → 整句判定仍卡 schoolbag → 词级判定（scoop back 音近）收尾
+  await waitResult(page, '过了');
+  const t = await cardText(page);
+  check('T6 带句重读后整句过', t.includes('✓ 过了'), t.replace(/\s+/g, ' ').slice(0, 120));
+  await close();
+}
+
+// ---------- T7：失败辅导只给分解带读（小学版无文字讲解；整句首错不弹、词重读首败才出现、跟读路径保留） ----------
+{
+  const { page, close } = await openPage({ fakeAudio: WRONG });
+  await page.selectOption('#modeSel', 'standard');
+  await recordSentence(page, 3000);
+  await waitResult(page, '你说的是');
+  const early = await page.evaluate(() => ({
+    coach: !!document.querySelector('#card-0 .coach'),
+    tipEls: document.querySelectorAll('#card-0 .tip, #card-0 .tip-zh, #card-0 [data-tip]').length,
+  }));
+  check('T7 整句第一次判错不弹辅导（无分解带读区）', early.coach === false);
+  check('T7 小学版无文字讲解元素', early.tipEls === 0);
+  const wordBtn = '#card-0 .word-rec[data-word="schoolbag"]';
+  const waitCycle = async () => {
+    await page.evaluate(() => { window.__rc7 = document.querySelector('#card-0 .result .transcript'); });
+    await page.waitForFunction(() => !window.__rc7 || !window.__rc7.isConnected, null, { timeout: 90000 });
+  };
+  await page.click(wordBtn);
+  await page.waitForTimeout(2600);
+  await page.click(wordBtn); // 停止 → 带句重读首败
+  await waitCycle();
+  const mid = await page.evaluate(() => {
+    const c = document.querySelector('#card-0 .coach[data-word="schoolbag"]');
+    return {
+      coach: !!c,
+      steps: c ? c.querySelector('.coach-steps').textContent.replace(/\s+/g, ' ').trim() : '',
+      hasPlay: !!document.querySelector('#card-0 .coach-play[data-word="schoolbag"]'),
+      tipEls: document.querySelectorAll('#card-0 .tip, #card-0 .tip-zh, #card-0 [data-tip]').length,
+    };
+  });
+  check('T7 词重读首败后分解带读出现（拼读段对应目标词）',
+    mid.coach && mid.steps.includes('school') && mid.steps.includes('bag') && mid.steps.includes('schoolbag') && mid.hasPlay,
+    JSON.stringify(mid));
+  check('T7 出现辅导时仍无文字讲解元素', mid.tipEls === 0);
+  await page.click(wordBtn);
+  await page.waitForTimeout(2600);
+  await page.click(wordBtn); // 停止 → 两次不过进跟读路径
+  await waitCycle();
+  const late = await page.evaluate(() => ({
+    coach: !!document.querySelector('#card-0 .coach[data-word="schoolbag"]'),
+    verdict: document.querySelector('#card-0 .result').textContent,
+  }));
+  check('T7 跟读兜底路径里分解带读仍可见', late.coach && late.verdict.includes('跟读'), late.verdict.replace(/\s+/g, ' ').slice(0, 140));
+  await close();
+}
+
 if (server) server.kill();
 console.log(fail ? ('\n共 ' + fail + ' 条 FAIL') : '\n全部 PASS');
 process.exit(fail ? 1 : 0);
