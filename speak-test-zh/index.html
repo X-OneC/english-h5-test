@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>中译英口语判定 · 原型</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#f2f4f7; color:#222; padding:14px 14px 40px; }
+  h1 { font-size:19px; margin:4px 0 6px; }
+  .sub { font-size:13px; color:#555; line-height:1.55; margin-bottom:10px; }
+  #status { background:#fff7e0; border:1px solid #eed88a; border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.5; margin-bottom:12px; }
+  .card { background:#fff; border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+  .cn { font-size:20px; font-weight:700; line-height:1.4; }
+  .hint { font-size:12.5px; color:#888; margin:5px 0 10px; line-height:1.5; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { font-size:15px; border:1px solid #d4d9e0; background:#f6f8fa; border-radius:9px; padding:9px 13px; color:#222; }
+  button:active { background:#e8edf2; }
+  button.rec { background:#2563eb; border-color:#2563eb; color:#fff; font-weight:600; }
+  button.rec.recording { background:#d33; border-color:#d33; }
+  button:disabled { opacity:.45; }
+  .vol { display:none; align-items:flex-end; gap:2px; height:16px; margin-left:2px; }
+  .vol i { width:4px; background:#7fb069; display:block; height:3px; border-radius:1px; }
+  .result { margin-top:11px; font-size:15px; line-height:1.65; }
+  .pass { color:#1c9d4d; font-weight:700; }
+  .fail { color:#d33; font-weight:700; }
+  .en { margin-top:7px; font-size:16.5px; line-height:1.9; }
+  .en .w { padding:1px 5px; border-radius:6px; background:#eef7ee; }
+  .en .w.weak { background:#ffe9e0; color:#c2410c; font-weight:600; }
+  .en.hidden { display:none; }
+  .meta { font-size:12.5px; color:#888; }
+  .weakline { font-size:13.5px; color:#c2410c; }
+  .foot { font-size:12.5px; color:#888; line-height:1.65; margin-top:6px; }
+  audio { display:none; }
+</style>
+</head>
+<body>
+<h1>中译英口语判定 · 原型（第 1 课）</h1>
+<div class="sub">只给中文，请说出英文。判两层：<b>整句</b>（和标准句像不像、读全没读全）＋<b>逐词发音</b>（哪个词弱）。英文默认藏起来，先说再看答案。录音只在本机判定、不上传，页面无大文件下载、秒开。</div>
+<div id="status">正在准备参照…</div>
+<div id="cards"></div>
+<div class="foot">说明：逐词判定来自声学对齐，短词（a / it / is 这类）本身不稳定，标红仅作提示、以整句结果为准；「内容对不对」的转写核对（比如把 schoolbag 说成 school bus）需要转写引擎，是下一步要定的事，本版先用「逐词有没有对上」做完整度估计。</div>
+<audio id="player" playsinline></audio>
+<script src="pcm.js?v=1220g"></script>
+<script src="dtw-judge.js?v=1220g"></script>
+<script src="word-params.js?v=1220g"></script>
+<script src="app.js?v=1220g"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+'use strict';
+
+// ===== 自研声学比对判定（无任何第三方 ASR / 模型）=====
+// 原理：把用户录音与老师带读音频都转成 MFCC 声学特征（手写 mel 滤波器组 + DCT），
+// 用 DTW 对齐后算平均帧距离：越小越像。另加时长门：有效语音太短直接判没读完。
+// 本文件与离线原型（dtw-proto/，Python）算法逐项对齐，阈值由真实样本校准：
+// l 本人正常读全句距离 ≤14.22，读数字 ≥16.86（2026-12-20，句 1 实测）。
+
+const SR = 16000;
+const WIN = 400, HOP = 160, NFFT = 512, NMEL = 26, NCEP = 13;
+
+// ---- radix-2 FFT（512 点，零填充）----
+function fft512(re, im) {
+  const n = NFFT;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      let t = re[i]; re[i] = re[j]; re[j] = t;
+      t = im[i]; im[i] = im[j]; im[j] = t;
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len;
+    const wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cwr = 1, cwi = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const ur = re[i + k], ui = im[i + k];
+        const vr = re[i + k + len / 2] * cwr - im[i + k + len / 2] * cwi;
+        const vi = re[i + k + len / 2] * cwi + im[i + k + len / 2] * cwr;
+        re[i + k] = ur + vr; im[i + k] = ui + vi;
+        re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi;
+        const nwr = cwr * wr - cwi * wi;
+        cwi = cwr * wi + cwi * wr; cwr = nwr;
+      }
+    }
+  }
+}
+
+// ---- mel 滤波器组（与原型一致：2595*log10 公式）----
+const FB = (() => {
+  const hz2mel = (f) => 2595 * Math.log10(1 + f / 700);
+  const mel2hz = (m) => 700 * (Math.pow(10, m / 2595) - 1);
+  const lo = hz2mel(0), hi = hz2mel(SR / 2);
+  const pts = [];
+  for (let i = 0; i < NMEL + 2; i++) pts.push(mel2hz(lo + (hi - lo) * i / (NMEL + 1)));
+  const bins = pts.map((p) => Math.floor((NFFT + 1) * p / SR));
+  const fb = [];
+  for (let m = 1; m <= NMEL; m++) {
+    const row = new Float32Array(NFFT / 2 + 1);
+    const l = bins[m - 1], c = bins[m], r = bins[m + 1];
+    for (let k = l; k < c; k++) row[k] = (k - l) / Math.max(1, c - l);
+    for (let k = c; k < r; k++) row[k] = (r - k) / Math.max(1, r - c);
+    fb.push(row);
+  }
+  return fb;
+})();
+
+const HAMMING = (() => {
+  const w = new Float32Array(WIN);
+  for (let i = 0; i < WIN; i++) w[i] = 0.54 - 0.46 * Math.cos(2 * Math.PI * i / (WIN - 1));
+  return w;
+})();
+
+// ---- 静音裁剪：10ms 帧能量，首尾低于峰值 8% 的部分去掉 ----
+function trimSilence(x) {
+  const frame = 160;
+  const n = Math.floor(x.length / frame);
+  if (n === 0) return x;
+  const e = new Float32Array(n);
+  let peak = 0;
+  for (let i = 0; i < n; i++) {
+    let s = 0;
+    for (let k = 0; k < frame; k++) { const v = x[i * frame + k]; s += v * v; }
+    e[i] = s / frame;
+    if (e[i] > peak) peak = e[i];
+  }
+  if (peak <= 0) return new Float32Array(0);
+  let a = -1, b = -1;
+  for (let i = 0; i < n; i++) if (e[i] > peak * 0.08) { if (a < 0) a = i; b = i; }
+  if (a < 0) return new Float32Array(0);
+  return x.slice(a * frame, (b + 1) * frame);
+}
+
+// ---- 帧能量（与 MFCC 帧同 hop 对齐），供去静音帧使用 ----
+function frameEnergies(x) {
+  const n = Math.floor(x.length / HOP);
+  const e = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let s = 0;
+    for (let k = 0; k < HOP; k++) { const v = x[i * HOP + k]; s += v * v; }
+    e[i] = s / HOP;
+  }
+  return e;
+}
+
+// ---- 分析：裁剪 -> MFCC -> 去静音帧（能量 ≤ 峰值 1% 的帧丢弃）----
+// 2026-12-20 真机慢读实测：逐词停顿的静音帧曾把距离从 13.9 抬到 17.3 误判不过；
+// 去静音帧后正样本 12.5–13.9、数字段 15.5–15.7，分离恢复（离线全样本验证）。
+function analyze(input) {
+  const x = trimSilence(input);
+  const featsAll = mfccRaw(x);
+  const e = frameEnergies(x);
+  let peak = 0;
+  for (let i = 0; i < e.length; i++) if (e[i] > peak) peak = e[i];
+  const feats = [];
+  const m = Math.min(e.length, featsAll.length);
+  for (let i = 0; i < m; i++) if (e[i] > peak * 0.01) feats.push(featsAll[i]);
+  return { feats: feats.length ? feats : featsAll, speechSec: feats.length * 0.01 };
+}
+
+// ---- MFCC + 一阶差分 + CMN，返回帧数组（每帧 26 维 Float32Array）----
+function mfcc(input) {
+  return analyze(input).feats;
+}
+
+function mfccRaw(input) {
+  let x = input;
+  if (x.length < WIN) {
+    const p = new Float32Array(WIN);
+    p.set(x);
+    x = p;
+  }
+  const pe = new Float32Array(x.length);
+  pe[0] = x[0];
+  for (let i = 1; i < x.length; i++) pe[i] = x[i] - 0.97 * x[i - 1];
+  const nFrames = 1 + Math.floor((x.length - WIN) / HOP);
+  const cep = [];
+  const re = new Float64Array(NFFT), im = new Float64Array(NFFT);
+  for (let f = 0; f < nFrames; f++) {
+    re.fill(0); im.fill(0);
+    const off = f * HOP;
+    for (let i = 0; i < WIN; i++) re[i] = pe[off + i] * HAMMING[i];
+    fft512(re, im);
+    const logE = new Float32Array(NMEL);
+    for (let m = 0; m < NMEL; m++) {
+      let s = 0;
+      const row = FB[m];
+      for (let k = 0; k <= NFFT / 2; k++) {
+        const p = re[k] * re[k] + im[k] * im[k];
+        s += p * row[k];
+      }
+      logE[m] = Math.log(Math.max(s, 1e-10));
+    }
+    const c = new Float32Array(NCEP);
+    for (let k = 0; k < NCEP; k++) {
+      let s = 0;
+      for (let nn = 0; nn < NMEL; nn++) s += logE[nn] * Math.cos(Math.PI * k * (nn + 0.5) / NMEL);
+      c[k] = s * Math.sqrt(2 / NMEL) * (k === 0 ? Math.sqrt(0.5) : 1);
+    }
+    cep.push(c);
+  }
+  // CMN
+  const mean = new Float32Array(NCEP);
+  for (const c of cep) for (let k = 0; k < NCEP; k++) mean[k] += c[k] / cep.length;
+  const out = [];
+  for (let f = 0; f < cep.length; f++) {
+    const row = new Float32Array(NCEP * 2);
+    for (let k = 0; k < NCEP; k++) row[k] = cep[f][k] - mean[k];
+    for (let k = 0; k < NCEP; k++) {
+      const prev = f === 0 ? cep[0][k] - mean[k] : cep[f - 1][k] - mean[k];
+      row[NCEP + k] = row[k] - prev;
+    }
+    out.push(row);
+  }
+  return out;
+}
+
+// ---- DTW（缩放对角线带约束，路径长度归一化；与原型 dtw.py 对齐）----
+function dtwDistance(a, b) {
+  const n = a.length, m = b.length;
+  if (n === 0 || m === 0) return Infinity;
+  const band = Math.max(Math.floor(Math.max(n, m) * 0.4), 20);
+  const INF = 1e18;
+  let prev = new Float64Array(m).fill(INF);
+  let prevLen = new Float64Array(m);
+  for (let i = 0; i < n; i++) {
+    const cur = new Float64Array(m).fill(INF);
+    const curLen = new Float64Array(m);
+    const center = n > 1 ? Math.round(i * (m - 1) / (n - 1)) : 0;
+    const j0 = Math.max(0, center - band), j1 = Math.min(m, center + band + 1);
+    for (let j = j0; j < j1; j++) {
+      let s = 0;
+      const ai = a[i], bj = b[j];
+      for (let k = 0; k < ai.length; k++) { const d = ai[k] - bj[k]; s += d * d; }
+      const local = Math.sqrt(s);
+      if (i === 0 && j === 0) { cur[j] = local; curLen[j] = 1; continue; }
+      let best = INF, bl = 0;
+      if (j > 0 && cur[j - 1] < best) { best = cur[j - 1]; bl = curLen[j - 1]; }
+      if (prev[j] < best) { best = prev[j]; bl = prevLen[j]; }
+      if (j > 0 && prev[j - 1] < best) { best = prev[j - 1]; bl = prevLen[j - 1]; }
+      if (best < INF) { cur[j] = best + local; curLen[j] = bl + 1; }
+    }
+    prev = cur; prevLen = curLen;
+  }
+  if (prevLen[m - 1] === 0) return Infinity;
+  return prev[m - 1] / prevLen[m - 1];
+}
+
+// ---- 对外判定 ----
+// ref: analyze() 的参照结果 {feats, speechSec}；testSamples: 用户录音 16k float
+// 返回 {verdict: 'pass'|'fail'|'short'|'silent', distance, ratio}
+// 逐句阈值：每句的「天然距离」不同（跨 3 个声线正确读实测：句2 普遍比句1 远 1 分左右），
+// 用同一把尺时句2 的正确读会被误杀（l 真机 14.9 即此例）。
+// 阈值 = 该句跨声线正确读最大距离 + 3.5（l 本人口音偏移量，句1 实测 ≤2.9）。
+const PASS_THRESHOLDS = [14.5, 15.4, 15.0, 12.5, 13.2];
+const PASS_THRESHOLD = PASS_THRESHOLDS[0];
+function judge(testSamples, ref, threshold) {
+  const thr = typeof threshold === 'number' ? threshold : PASS_THRESHOLD;
+  let peak = 0;
+  for (let i = 0; i < testSamples.length; i++) { const a = Math.abs(testSamples[i]); if (a > peak) peak = a; }
+  if (testSamples.length < 4000 || peak < 0.001) return { verdict: 'silent', distance: null, ratio: 0 };
+  const a = analyze(testSamples);
+  const ratio = ref.speechSec > 0 ? a.speechSec / ref.speechSec : 0;
+  if (ratio < 0.5) return { verdict: 'short', distance: null, ratio };
+  const d = dtwDistance(ref.feats, a.feats);
+  return { verdict: d <= thr ? 'pass' : 'fail', distance: d, ratio };
+}
+
+// ===== 带路径 DTW + 逐词评分 =====
+// 词边界来自逐词停顿版带读的切分（映射到正常带读的保留帧比例）；
+// 逐词分数 = 该词参照帧段在对齐路径上的平均局部距离；逐词阈值由 3 个其他声线正确读校准。
+function dtwWithPath(a, b) {
+  const n = a.length, m = b.length;
+  if (!n || !m) return { dist: Infinity, path: [] };
+  const band = Math.max(Math.floor(Math.max(n, m) * 0.4), 20);
+  const INF = 1e18;
+  const cost = new Float64Array(n * m).fill(INF);
+  const back = new Int8Array(n * m).fill(-1);
+  const C = (i, j) => cost[i * m + j];
+  for (let i = 0; i < n; i++) {
+    const center = n > 1 ? Math.round(i * (m - 1) / (n - 1)) : 0;
+    const j0 = Math.max(0, center - band), j1 = Math.min(m, center + band + 1);
+    for (let j = j0; j < j1; j++) {
+      let d2 = 0;
+      for (let k = 0; k < a[i].length; k++) { const d = b[j][k] - a[i][k]; d2 += d * d; }
+      const loc = Math.sqrt(d2);
+      if (i === 0 && j === 0) { cost[0] = loc; continue; }
+      let best = INF, bp = -1;
+      if (j > 0 && C(i, j - 1) < best) { best = C(i, j - 1); bp = 0; }
+      if (i > 0 && C(i - 1, j) < best) { best = C(i - 1, j); bp = 1; }
+      if (i > 0 && j > 0 && C(i - 1, j - 1) < best) { best = C(i - 1, j - 1); bp = 2; }
+      if (bp >= 0) { cost[i * m + j] = best + loc; back[i * m + j] = bp; }
+    }
+  }
+  const total = C(n - 1, m - 1);
+  if (!isFinite(total) || total >= INF / 2) return { dist: Infinity, path: [] };
+  const path = [];
+  let i = n - 1, j = m - 1;
+  while (true) {
+    path.push([i, j]);
+    if (i === 0 && j === 0) break;
+    const bp = back[i * m + j];
+    if (bp === 0) j -= 1; else if (bp === 1) i -= 1; else if (bp === 2) { i -= 1; j -= 1; } else break;
+  }
+  path.reverse();
+  return { dist: total / path.length, path };
+}
+function localDist(a, b) { let d2 = 0; for (let k = 0; k < a.length; k++) { const d = b[k] - a[k]; d2 += d * d; } return Math.sqrt(d2); }
+// bounds: [[word, startFrac, endFrac]...]（参照保留帧比例）; thresholds: [..]
+// 返回 [{word, score, weak}]
+function wordScores(refFeats, testFeats, bounds, thresholds) {
+  const { path } = dtwWithPath(refFeats, testFeats);
+  if (!path.length) return null;
+  const prof = new Float64Array(refFeats.length).fill(99);
+  for (const [i, j] of path) {
+    const d = localDist(refFeats[i], testFeats[j]);
+    if (d < prof[i]) prof[i] = d;
+  }
+  return bounds.map(([word, a, b], k) => {
+    const i0 = Math.floor(a * refFeats.length);
+    const i1 = Math.max(i0 + 1, Math.floor(b * refFeats.length));
+    let s = 0; for (let i = i0; i < i1; i++) s += prof[i];
+    const score = s / (i1 - i0);
+    return { word, score, weak: score > thresholds[k] };
+  });
+}
+
+const DtwJudge = { mfcc, analyze, dtwDistance, judge, trimSilence, PASS_THRESHOLD, PASS_THRESHOLDS, dtwWithPath, wordScores };
+if (typeof globalThis !== 'undefined') globalThis.DtwJudge = DtwJudge;
+if (typeof module !== 'undefined' && module.exports) module.exports = DtwJudge;
