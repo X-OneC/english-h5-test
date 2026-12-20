@@ -166,7 +166,7 @@ SENTENCES.forEach((s,i)=>{
     '<a class="save" style="display:none;font-size:14px;color:#2563eb;text-decoration:none;padding:9px 4px">⬇ 存下这段录音</a>'+
     '<span class="vol"><i></i><i></i><i></i><i></i><i></i></span></div>'+
     '<div class="cols" style="display:none">'+
-    '<div class="col"><h3>我们 · V2.2</h3><div class="body"><span class="meta">还没测</span></div></div>'+
+    '<div class="col"><h3>我们（自研判定）</h3><div class="body"><span class="meta">还没测</span></div></div>'+
     '<div class="col"><h3>Pronunciada</h3><div class="body"><span class="meta">还没测</span></div></div>'+
     '<div class="col"><h3>OpenPronounce</h3><div class="body"><span class="meta">还没测</span></div></div>'+
     '</div>';
@@ -253,13 +253,13 @@ async function scoreBoth(i, samples){
 function renderO(el, p, ms){
   if(p.error){ el.innerHTML='<span class="err">'+p.error+'</span>'; return; }
   if(p.verdict==='silent'||p.verdict==='short'){ el.innerHTML='<span class="big" style="color:#d33">不过</span><div class="meta">'+p.label+'</div>'; return; }
-  if(p.verdict==='quality'){ const why={too_noisy:'周围太吵',too_quiet:'声音太小',mostly_silence:'没录到什么声音',clipped:'声音爆了'}; el.innerHTML='<span class="big" style="color:#e8890c">先不判定</span><div class="meta">录音质量问题：'+p.issues.map(x=>why[x]||x).join('、')+'（V2.2 质量门）<br>用时 '+(ms/1000).toFixed(1)+' 秒</div>'; return; }
-  const pass=p.verdict==='pass';
-  let h='<span class="big" style="color:'+(pass?'#2f9e44':'#d33')+'">'+(pass?'✓ 过':'✗ 不过')+(p.score!=null?' · '+p.score+' 分':'')+'</span>'+
-    '<div class="meta">完整度 '+(p.completeness!=null?p.completeness:'—')+' · 相似距离 '+p.distance+'（过线 ≤'+p.threshold+'）· 相对间隔 '+(p.margin>=0?'+':'')+p.margin+'（V2.2：需 ≥1.2，慢读豁免除外）· 弱词 '+p.weak+' 个<br>用时 '+(ms/1000).toFixed(1)+' 秒</div>';
+  if(p.verdict==='quality'){ const why={too_noisy:'周围太吵',too_quiet:'声音太小',mostly_silence:'没录到什么声音',clipped:'声音爆了'}; el.innerHTML='<span class="big" style="color:#e8890c">先不判定</span><div class="meta">录音质量问题：'+p.issues.map(x=>why[x]||x).join('、')+'<br>用时 '+(ms/1000).toFixed(1)+' 秒</div>'; return; }
+  let h='<span class="big">'+(p.score!=null?p.score+' 分':'')+'</span> <span class="meta">总分</span>'+
+    '<div class="meta">完整度 '+(p.completeness!=null?p.completeness+' 分':'—')+'<br>用时 '+(ms/1000).toFixed(1)+' 秒</div>';
   if(p.words&&p.words.length){
-    h+='<div class="chips">'+p.words.map(w=>'<span class="chip '+(w.weak?'bad':'')+'">'+w.word+' '+(w.score!=null?w.score+'分':'')+'</span>').join('')+'</div>';
-    h+='<div class="meta">逐词分（相对分），红 = 弱词；总分/完整度为 V2.3 相对分，未做人类评分校准</div>';
+    h+='<div class="chips">'+p.words.map(w=>'<span class="chip '+(w.weak?'bad':'')+'">'+w.word+' '+(w.score!=null?w.score+' 分':'')+'</span>').join('')+'</div>';
+    const weak=p.words.filter(w=>w.weak).map(w=>w.word);
+    if(weak.length) h+='<div style="color:#e8890c;font-size:13px;margin-top:6px">弱词：'+weak.join('、')+'</div>';
   }
   el.innerHTML=h;
 }

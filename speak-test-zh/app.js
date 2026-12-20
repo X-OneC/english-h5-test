@@ -275,7 +275,7 @@ function judge(i, samples, resultEl, enEl) {
   if (ws) { for (const w of ws) { if (w.weak) leadWeak++; else break; } }
   let html = (ok ? '<span class="pass">✓ 整句过了</span>' : '<span class="fail">✗ 整句还差一点</span>') +
     (r.score != null ? ' <span class="meta">总分 ' + r.score + '｜完整度 ' + r.completeness + '</span>' : '') +
-    '<br><span class="meta">' + durTxt + '｜相似距离：' + r.distance.toFixed(1) + '（本句 ≤' + thr + '）｜间隔：' + (r.margin >= 0 ? '+' : '') + r.margin.toFixed(1) + '｜弱词：' + r.weak + ' 个</span>';
+    '';
   if (leadWeak >= 2) {
     html += '<br><span class="weakline">开头的 ' + leadWeak + ' 个词好像没读到——是不是漏了前半句？</span>';
   } else if (weakWords.length) {
