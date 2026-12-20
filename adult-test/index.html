@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成人口语打分测试</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", sans-serif; margin: 16px; color: #222; background:#fafafa; }
+  h1 { font-size: 20px; margin: 4px 0 6px; }
+  .sub { color: #666; font-size: 13px; line-height: 1.6; margin-bottom: 10px; }
+  #modelbar { background:#fff7e6; border:1px solid #f0d9a8; border-radius:10px; padding:10px 12px; font-size:14px; margin-bottom:12px; }
+  #modelbar.ok { background:#eef9f0; border-color:#bfe6c8; }
+  #modelbar.err { background:#fdeeee; border-color:#f3c2c2; }
+  h2 { font-size:16px; margin: 18px 0 8px; color:#444; }
+  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .cn { font-size: 17px; font-weight: 600; margin-bottom: 2px; }
+  .en { font-size: 15px; color: #555; margin-bottom: 10px; }
+  .btns { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  button.rec { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 9px 18px; font-size: 15px; }
+  button.rec:disabled { background:#b9c8e8; }
+  button.rec.on { background: #d33; }
+  button.play { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 9px 14px; font-size: 14px; }
+  .vol { display:inline-flex; align-items:flex-end; gap:2px; height:16px; }
+  .vol i { display:block; width:4px; background:#2563eb; border-radius:2px; height:3px; }
+  .result { margin-top: 10px; display:none; }
+  .big { font-size: 34px; font-weight: 700; }
+  .meta { color: #777; font-size: 13px; line-height: 1.7; }
+  .chips { margin-top: 8px; display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { background: #e7f6ec; border-radius: 6px; padding: 4px 9px; font-size: 14px; }
+  .chip.mid { background: #fdf3e0; }
+  .chip.bad { background: #fde8e8; color: #b02a2a; }
+  .weakline { color: #e8890c; font-size: 13px; margin-top: 7px; }
+  .err { color: #d33; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>口语打分测试 · 成人版</h1>
+<div class="sub">点「录音」，听到「滴」一声后读出英文，读完再点一次停止，马上出分。<b>评分模型就在你手机本地运行</b>，录音不上传、不经过任何服务器。第一次打开要下载模型（约 52MB，建议连 Wi-Fi），下好后每句都是秒出。</div>
+<div id="modelbar">正在准备评分模型…</div>
+<div id="cards"></div>
+<div class="sub">说明：本地版与官方服务版用同一个发音模型，逐词、逐音分数同源；总分口径略有差异（官方总分多一层校准）。读得越自然分数越稳，环境别太吵。</div>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.wasm.min.js"></script>
+<script src="zipa.js"></script>
+<script>
+'use strict';
+const MODEL_URL = 'https://huggingface.co/kimitonatsu/pronunciada/resolve/5859863ba5b627e5690c5ac707be723af2ea2f7f/zipa-small-crctc-500k/model.q4.onnx';
+const SENTENCES = [{"en": "I have a new schoolbag.", "cn": "我有一个新书包。", "words": [{"text": "I", "phones": [{"ipa": "aɪ", "toks": [4, 63]}]}, {"text": "have", "phones": [{"ipa": "h", "toks": [11]}, {"ipa": "æ", "toks": [30]}, {"ipa": "v", "toks": [25]}]}, {"text": "a", "phones": [{"ipa": "ɪ", "toks": [63]}]}, {"text": "new", "phones": [{"ipa": "n", "toks": [17]}, {"ipa": "u", "toks": [24]}]}, {"text": "schoolbag", "phones": [{"ipa": "k", "toks": [14]}, {"ipa": "u", "toks": [24]}, {"ipa": "l̴", "toks": [15, 120]}, {"ipa": "b", "toks": [5]}, {"ipa": "æ", "toks": [30]}, {"ipa": "g", "toks": [10]}]}]}, {"en": "It is blue and big.", "cn": "它是蓝色的，很大。", "words": [{"text": "It", "phones": [{"ipa": "ɪ", "toks": [63]}, {"ipa": "t", "toks": [23]}]}, {"text": "is", "phones": [{"ipa": "ɪ", "toks": [63]}, {"ipa": "z", "toks": [29]}]}, {"text": "blue", "phones": [{"ipa": "b", "toks": [5]}, {"ipa": "l", "toks": [15]}, {"ipa": "u", "toks": [24]}]}, {"text": "and", "phones": [{"ipa": "ə", "toks": [50]}, {"ipa": "n", "toks": [17]}, {"ipa": "d", "toks": [7]}]}, {"text": "big", "phones": [{"ipa": "b", "toks": [5]}, {"ipa": "ɪ", "toks": [63]}, {"ipa": "g", "toks": [10]}]}]}, {"en": "I put my books in it.", "cn": "我把书放进去。", "words": [{"text": "I", "phones": [{"ipa": "aɪ", "toks": [4, 63]}]}, {"text": "put", "phones": [{"ipa": "p", "toks": [19]}, {"ipa": "ʊ", "toks": [88]}, {"ipa": "t", "toks": [23]}]}, {"text": "my", "phones": [{"ipa": "m", "toks": [16]}, {"ipa": "aɪ", "toks": [4, 63]}]}, {"text": "books", "phones": [{"ipa": "b", "toks": [5]}, {"ipa": "ʊ", "toks": [88]}, {"ipa": "k", "toks": [14]}, {"ipa": "s", "toks": [22]}]}, {"text": "in", "phones": [{"ipa": "ɪ", "toks": [63]}, {"ipa": "n", "toks": [17]}]}, {"text": "it", "phones": [{"ipa": "ɪ", "toks": [63]}, {"ipa": "t", "toks": [23]}]}]}, {"en": "I put my pencils in it too.", "cn": "我也把铅笔放进去。", "words": [{"text": "I", "phones": [{"ipa": "aɪ", "toks": [4, 63]}]}, {"text": "put", "phones": [{"ipa": "p", "toks": [19]}, {"ipa": "ʊ", "toks": [88]}, {"ipa": "t", "toks": [23]}]}, {"text": "my", "phones": [{"ipa": "m", "toks": [16]}, {"ipa": "aɪ", "toks": [4, 63]}]}, {"text": "pencils", "phones": [{"ipa": "p", "toks": [19]}, {"ipa": "ɛ", "toks": [51]}, {"ipa": "n", "toks": [17]}, {"ipa": "s", "toks": [22]}, {"ipa": "ə", "toks": [50]}, {"ipa": "l̴", "toks": [15, 120]}, {"ipa": "z", "toks": [29]}]}, {"text": "in", "phones": [{"ipa": "ɪ", "toks": [63]}, {"ipa": "n", "toks": [17]}]}, {"text": "it", "phones": [{"ipa": "ɪ", "toks": [63]}, {"ipa": "t", "toks": [23]}]}, {"text": "too", "phones": [{"ipa": "t", "toks": [23]}, {"ipa": "u", "toks": [24]}]}]}, {"en": "I take it to school every day.", "cn": "我每天背着它去上学。", "words": [{"text": "I", "phones": [{"ipa": "aɪ", "toks": [4, 63]}]}, {"text": "take", "phones": [{"ipa": "t", "toks": [23]}, {"ipa": "eɪ", "toks": [8, 63]}, {"ipa": "k", "toks": [14]}]}, {"text": "it", "phones": [{"ipa": "ɪ", "toks": [63]}, {"ipa": "t", "toks": [23]}]}, {"text": "to", "phones": [{"ipa": "t", "toks": [23]}, {"ipa": "u", "toks": [24]}]}, {"text": "school", "phones": [{"ipa": "s", "toks": [22]}, {"ipa": "k", "toks": [14]}, {"ipa": "u", "toks": [24]}, {"ipa": "l̴", "toks": [15, 120]}]}, {"text": "every", "phones": [{"ipa": "ɛ", "toks": [51]}, {"ipa": "v", "toks": [25]}, {"ipa": "ɜ˞", "toks": [52, 112]}, {"ipa": "i", "toks": [12]}]}, {"text": "day", "phones": [{"ipa": "d", "toks": [7]}, {"ipa": "eɪ", "toks": [8, 63]}]}]}, {"en": "Good morning, let me introduce myself.", "cn": "早上好，我来介绍一下我自己。", "words": [{"text": "Good", "phones": [{"ipa": "g", "toks": [10]}, {"ipa": "ʊ", "toks": [88]}, {"ipa": "d", "toks": [7]}]}, {"text": "morning", "phones": [{"ipa": "m", "toks": [16]}, {"ipa": "ɔ", "toks": [45]}, {"ipa": "ɹ", "toks": [76]}, {"ipa": "n", "toks": [17]}, {"ipa": "ɪ", "toks": [63]}, {"ipa": "ŋ", "toks": [35]}]}, {"text": "let", "phones": [{"ipa": "l", "toks": [15]}, {"ipa": "ɛ", "toks": [51]}, {"ipa": "t", "toks": [23]}]}, {"text": "me", "phones": [{"ipa": "m", "toks": [16]}, {"ipa": "i", "toks": [12]}]}, {"text": "introduce", "phones": [{"ipa": "ɪ", "toks": [63]}, {"ipa": "n", "toks": [17]}, {"ipa": "t", "toks": [23]}, {"ipa": "ɹ", "toks": [76]}, {"ipa": "ə", "toks": [50]}, {"ipa": "d", "toks": [7]}, {"ipa": "u", "toks": [24]}, {"ipa": "s", "toks": [22]}]}, {"text": "myself", "phones": [{"ipa": "m", "toks": [16]}, {"ipa": "aɪ", "toks": [4, 63]}, {"ipa": "s", "toks": [22]}, {"ipa": "ɛ", "toks": [51]}, {"ipa": "l̴", "toks": [15, 120]}, {"ipa": "f", "toks": [9]}]}]}, {"en": "We need to finish the report before Friday.", "cn": "我们需要在周五之前完成报告。", "words": [{"text": "We", "phones": [{"ipa": "w", "toks": [26]}, {"ipa": "i", "toks": [12]}]}, {"text": "need", "phones": [{"ipa": "n", "toks": [17]}, {"ipa": "i", "toks": [12]}, {"ipa": "d", "toks": [7]}]}, {"text": "to", "phones": [{"ipa": "t", "toks": [23]}, {"ipa": "u", "toks": [24]}]}, {"text": "finish", "phones": [{"ipa": "f", "toks": [9]}, {"ipa": "ɪ", "toks": [63]}, {"ipa": "n", "toks": [17]}, {"ipa": "ɪ", "toks": [63]}, {"ipa": "ʃ", "toks": [84]}]}, {"text": "the", "phones": [{"ipa": "ð", "toks": [32]}, {"ipa": "ə", "toks": [50]}]}, {"text": "report", "phones": [{"ipa": "ɹ", "toks": [76]}, {"ipa": "i", "toks": [12]}, {"ipa": "p", "toks": [19]}, {"ipa": "ɔ", "toks": [45]}, {"ipa": "ɹ", "toks": [76]}, {"ipa": "t", "toks": [23]}]}, {"text": "before", "phones": [{"ipa": "b", "toks": [5]}, {"ipa": "ɪ", "toks": [63]}, {"ipa": "f", "toks": [9]}, {"ipa": "ɔ", "toks": [45]}, {"ipa": "ɹ", "toks": [76]}]}, {"text": "Friday", "phones": [{"ipa": "f", "toks": [9]}, {"ipa": "ɹ", "toks": [76]}, {"ipa": "aɪ", "toks": [4, 63]}, {"ipa": "d", "toks": [7]}, {"ipa": "i", "toks": [12]}]}]}, {"en": "Could you please send me the latest sales data?", "cn": "请把最新的销售数据发给我好吗？", "words": [{"text": "Could", "phones": [{"ipa": "k", "toks": [14]}, {"ipa": "ʊ", "toks": [88]}, {"ipa": "d", "toks": [7]}]}, {"text": "you", "phones": [{"ipa": "j", "toks": [13]}, {"ipa": "u", "toks": [24]}]}, {"text": "please", "phones": [{"ipa": "p", "toks": [19]}, {"ipa": "l", "toks": [15]}, {"ipa": "i", "toks": [12]}, {"ipa": "z", "toks": [29]}]}, {"text": "send", "phones": [{"ipa": "s", "toks": [22]}, {"ipa": "ɛ", "toks": [51]}, {"ipa": "n", "toks": [17]}, {"ipa": "d", "toks": [7]}]}, {"text": "me", "phones": [{"ipa": "m", "toks": [16]}, {"ipa": "i", "toks": [12]}]}, {"text": "the", "phones": [{"ipa": "ð", "toks": [32]}, {"ipa": "ə", "toks": [50]}]}, {"text": "latest", "phones": [{"ipa": "l", "toks": [15]}, {"ipa": "eɪ", "toks": [8, 63]}, {"ipa": "t", "toks": [23]}, {"ipa": "ə", "toks": [50]}, {"ipa": "s", "toks": [22]}, {"ipa": "t", "toks": [23]}]}, {"text": "sales", "phones": [{"ipa": "s", "toks": [22]}, {"ipa": "eɪ", "toks": [8, 63]}, {"ipa": "l̴", "toks": [15, 120]}, {"ipa": "z", "toks": [29]}]}, {"text": "data", "phones": [{"ipa": "d", "toks": [7]}, {"ipa": "eɪ", "toks": [8, 63]}, {"ipa": "t", "toks": [23]}, {"ipa": "ə", "toks": [50]}]}]}, {"en": "Our customers really like the new design.", "cn": "客户们很喜欢新设计。", "words": [{"text": "Our", "phones": [{"ipa": "aʊ", "toks": [4, 88]}, {"ipa": "ɜ˞", "toks": [52, 112]}]}, {"text": "customers", "phones": [{"ipa": "k", "toks": [14]}, {"ipa": "ə", "toks": [50]}, {"ipa": "s", "toks": [22]}, {"ipa": "t", "toks": [23]}, {"ipa": "ə", "toks": [50]}, {"ipa": "m", "toks": [16]}, {"ipa": "ɜ˞", "toks": [52, 112]}, {"ipa": "z", "toks": [29]}]}, {"text": "really", "phones": [{"ipa": "ɹ", "toks": [76]}, {"ipa": "ɪ", "toks": [63]}, {"ipa": "l", "toks": [15]}, {"ipa": "i", "toks": [12]}]}, {"text": "like", "phones": [{"ipa": "l", "toks": [15]}, {"ipa": "aɪ", "toks": [4, 63]}, {"ipa": "k", "toks": [14]}]}, {"text": "the", "phones": [{"ipa": "ð", "toks": [32]}, {"ipa": "ə", "toks": [50]}]}, {"text": "new", "phones": [{"ipa": "n", "toks": [17]}, {"ipa": "u", "toks": [24]}]}, {"text": "design", "phones": [{"ipa": "d", "toks": [7]}, {"ipa": "ɪ", "toks": [63]}, {"ipa": "z", "toks": [29]}, {"ipa": "aɪ", "toks": [4, 63]}, {"ipa": "n", "toks": [17]}]}]}, {"en": "Thank you for your time, I will call you back tomorrow.", "cn": "谢谢你的时间，我明天回电话给你。", "words": [{"text": "Thank", "phones": [{"ipa": "θ", "toks": [123]}, {"ipa": "æ", "toks": [30]}, {"ipa": "ŋ", "toks": [35]}, {"ipa": "k", "toks": [14]}]}, {"text": "you", "phones": [{"ipa": "j", "toks": [13]}, {"ipa": "u", "toks": [24]}]}, {"text": "for", "phones": [{"ipa": "f", "toks": [9]}, {"ipa": "ɔ", "toks": [45]}, {"ipa": "ɹ", "toks": [76]}]}, {"text": "your", "phones": [{"ipa": "j", "toks": [13]}, {"ipa": "ɔ", "toks": [45]}, {"ipa": "ɹ", "toks": [76]}]}, {"text": "time", "phones": [{"ipa": "t", "toks": [23]}, {"ipa": "aɪ", "toks": [4, 63]}, {"ipa": "m", "toks": [16]}]}, {"text": "I", "phones": [{"ipa": "aɪ", "toks": [4, 63]}]}, {"text": "will", "phones": [{"ipa": "w", "toks": [26]}, {"ipa": "ɪ", "toks": [63]}, {"ipa": "l̴", "toks": [15, 120]}]}, {"text": "call", "phones": [{"ipa": "k", "toks": [14]}, {"ipa": "ɔ", "toks": [45]}, {"ipa": "l̴", "toks": [15, 120]}]}, {"text": "you", "phones": [{"ipa": "j", "toks": [13]}, {"ipa": "u", "toks": [24]}]}, {"text": "back", "phones": [{"ipa": "b", "toks": [5]}, {"ipa": "æ", "toks": [30]}, {"ipa": "k", "toks": [14]}]}, {"text": "tomorrow", "phones": [{"ipa": "t", "toks": [23]}, {"ipa": "ə", "toks": [50]}, {"ipa": "m", "toks": [16]}, {"ipa": "ɑ", "toks": [42]}, {"ipa": "ɹ", "toks": [76]}, {"ipa": "oʊ", "toks": [18, 88]}]}]}];
+const GROUP_NAMES = ['课文句（和孩子同一课）', '成人句'];
+
+// ===== 模型加载 =====
+let session = null;
+const bar = document.getElementById('modelbar');
+async function loadModel(){
+  try{
+    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/';
+    ort.env.wasm.numThreads = 1;
+    bar.textContent = '正在下载评分模型（约 52MB，只需第一次）… 0%';
+    const resp = await fetch(MODEL_URL);
+    if(!resp.ok) throw new Error('下载失败 HTTP ' + resp.status);
+    const total = +resp.headers.get('Content-Length') || 52322306;
+    const reader = resp.body.getReader();
+    const chunks = []; let got = 0, lastPaint = 0;
+    while(true){
+      const { done, value } = await reader.read();
+      if(done) break;
+      chunks.push(value); got += value.length;
+      if(got - lastPaint > 1048576){ lastPaint = got; bar.textContent = '正在下载评分模型（约 52MB，只需第一次）… ' + Math.round(got / total * 100) + '%'; }
+    }
+    const buf = new Uint8Array(got); let off = 0;
+    for(const c of chunks){ buf.set(c, off); off += c.length; }
+    bar.textContent = '模型下载完，正在启动…';
+    session = await ort.InferenceSession.create(buf.buffer, { executionProviders: ['wasm'] });
+    bar.className = 'ok'; bar.id = 'modelbar'; bar.classList.add('ok');
+    bar.textContent = '✅ 模型已就绪（本地运行），可以开始读了。';
+    document.querySelectorAll('button.rec').forEach(b => b.disabled = false);
+    if(location.search.indexOf('selftest') >= 0) runSelftest();
+  }catch(e){
+    bar.classList.add('err');
+    bar.textContent = '模型没加载成功：' + e.message + '。请连 Wi-Fi 后刷新页面重试。';
+  }
+}
+
+// ===== PCM 工具（与跟读页同链） =====
+function concatChunks(chunks){ let t=0; for(const c of chunks) t+=c.length; const o=new Float32Array(t); let f=0; for(const c of chunks){ o.set(c,f); f+=c.length; } return o; }
+function resampleTo16k(input, srcRate){
+  if(!input||!input.length||!srcRate) return new Float32Array(0);
+  if(srcRate===16000) return input;
+  const ratio=srcRate/16000, outLen=Math.floor(input.length/ratio), out=new Float32Array(outLen);
+  for(let i=0;i<outLen;i++){ const pos=i*ratio, j=Math.floor(pos), fr=pos-j, a=input[j]||0, b=j+1<input.length?input[j+1]:a; out[i]=a+(b-a)*fr; }
+  return out;
+}
+function encodeWav16(samples){
+  const n=samples.length, buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+  const wstr=(o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); };
+  wstr(0,'RIFF'); v.setUint32(4,36+n*2,true); wstr(8,'WAVEfmt ');
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,16000,true); v.setUint32(28,32000,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  wstr(36,'data'); v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){ const x=Math.max(-1,Math.min(1,samples[i])); v.setInt16(44+i*2, x<0?x*32768:x*32767, true); }
+  return buf;
+}
+
+// ===== 录音链（常驻采集 + 等第一帧 + 滴声门） =====
+let micStream=null, capture=null, collecting=false, activeChunks=null, recIdx=-1, frameWaiters=[], lastLevelAt=0;
+const WORKLET_CODE=[
+ 'class SpeakPcmCapture extends AudioWorkletProcessor {',
+ '  process(inputs){ const ch=inputs[0]&&inputs[0][0]; if(ch) this.port.postMessage(ch.slice(0)); return true; }',
+ '}',
+ "registerProcessor('speak-pcm-capture', SpeakPcmCapture);",
+].join('\n');
+function onAudioFrame(data){
+  if(frameWaiters.length){ const w=frameWaiters; frameWaiters=[]; w.forEach(r=>r()); }
+  if(collecting&&activeChunks) activeChunks.push(data);
+  if(collecting&&recIdx>=0){
+    const now=Date.now();
+    if(now-lastLevelAt>120){
+      lastLevelAt=now;
+      let peak=0; for(let k=0;k<data.length;k++){ const a=Math.abs(data[k]); if(a>peak) peak=a; }
+      const h=Math.min(16,Math.max(3,Math.round(peak*260)));
+      cardEls[recIdx].vol.querySelectorAll('i').forEach((b,bi)=>{ b.style.height=Math.max(3,h-Math.abs(2-bi)*2)+'px'; });
+    }
+  }
+}
+function waitFirstFrame(ms){ return new Promise(res=>{ let done=false; const t=setTimeout(()=>{ if(!done){done=true;res(false);} },ms); frameWaiters.push(()=>{ if(!done){done=true;clearTimeout(t);res(true);} }); }); }
+async function ensureMic(){
+  if(micStream) return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error('当前打开方式拿不到麦克风，请用手机系统浏览器打开');
+  micStream=await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+}
+async function ensureCapture(){
+  if(capture){ if(capture.ctx.state==='suspended'){ try{ await capture.ctx.resume(); }catch(e){} } return capture; }
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) throw new Error('Web Audio 不可用');
+  const ctx=new AC();
+  if(ctx.state==='suspended'){ try{ await ctx.resume(); }catch(e){} }
+  const source=ctx.createMediaStreamSource(micStream);
+  const sink=ctx.createGain(); sink.gain.value=0; sink.connect(ctx.destination);
+  let node=null;
+  if(ctx.audioWorklet&&typeof window.AudioWorkletNode!=='undefined'){
+    try{
+      const url=URL.createObjectURL(new Blob([WORKLET_CODE],{type:'application/javascript'}));
+      try{ await ctx.audioWorklet.addModule(url); }finally{ URL.revokeObjectURL(url); }
+      node=new AudioWorkletNode(ctx,'speak-pcm-capture');
+      node.port.onmessage=e=>onAudioFrame(e.data);
+    }catch(e){ node=null; }
+  }
+  if(!node){
+    if(!ctx.createScriptProcessor) throw new Error('没有可用的采集节点');
+    node=ctx.createScriptProcessor(4096,1,1);
+    node.onaudioprocess=e=>onAudioFrame(new Float32Array(e.inputBuffer.getChannelData(0)));
+  }
+  source.connect(node); node.connect(sink);
+  capture={ ctx, sampleRate: ctx.sampleRate };
+  return capture;
+}
+function beep(){
+  try{
+    if(!capture) return;
+    const ctx=capture.ctx, osc=ctx.createOscillator(), g=ctx.createGain();
+    osc.frequency.value=880; g.gain.value=0.12;
+    osc.connect(g); g.connect(ctx.destination); osc.start();
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.12);
+    osc.stop(ctx.currentTime+0.13);
+  }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate(40); }catch(e){}
+}
+
+// ===== 打分 =====
+async function scoreSamples(i, samples){
+  const els = cardEls[i];
+  const t0 = Date.now();
+  let peak = 0; for(let k=0;k<samples.length;k++){ const a=Math.abs(samples[k]); if(a>peak) peak=a; }
+  if(samples.length < 6400 || peak < 0.02){
+    els.result.style.display='block';
+    els.result.innerHTML = '<span class="err">好像没录到声音，再读一遍，离手机近一点。</span>';
+    return;
+  }
+  const fb = fbank(samples);
+  const x = new ort.Tensor('float32', fb.data, [1, fb.T, 80]);
+  const lens = new ort.Tensor('int64', BigInt64Array.from([BigInt(fb.T)]), [1]);
+  const out = await session.run({ x, x_lens: lens });
+  const Tp = Number(out.log_probs_len.data[0]);
+  const r = scoreSentence(out.log_probs.data, Tp, SENTENCES[i]);
+  renderResult(i, r, Date.now()-t0);
+}
+function renderResult(i, r, ms){
+  const els = cardEls[i];
+  els.result.style.display = 'block';
+  let h = '<span class="big">' + r.total + '%</span> <span class="meta">总分</span>' +
+    '<div class="meta">准确 ' + r.accuracy + '% · 完整度 ' + r.completeness + '%' + (ms ? '<br>用时 ' + (ms/1000).toFixed(1) + ' 秒（本地计算）' : '') + '</div>';
+  h += '<div class="chips">' + r.words.map(w =>
+    '<span class="chip ' + (w.score < 60 ? 'bad' : (w.score < 80 ? 'mid' : '')) + '">' + w.text + ' ' + w.score + '</span>').join('') + '</div>';
+  const weak = [];
+  r.words.forEach(w => w.phones.forEach(p => { if(p.score < 60) weak.push(w.text + ' 的 /' + p.ipa + '/ ' + p.score + ' 分'); }));
+  if(weak.length) h += '<div class="weakline">弱音：' + weak.join('；') + '</div>';
+  els.result.innerHTML = h;
+}
+
+// ===== 卡片 =====
+const cardsEl = document.getElementById('cards');
+const cardEls = [];
+SENTENCES.forEach((s, i) => {
+  if(i === 0 || i === 5){
+    const h = document.createElement('h2'); h.textContent = GROUP_NAMES[i === 0 ? 0 : 1]; cardsEl.appendChild(h);
+  }
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.innerHTML = '<div class="cn">' + (i+1) + '. ' + (s.cn || s.en) + '</div><div class="en">' + s.en + '</div>' +
+    '<div class="btns"><button class="rec" disabled>🎙 录音</button>' +
+    '<button class="play" disabled>▶ 回放录音</button>' +
+    '<a class="save" style="display:none;font-size:14px;color:#2563eb;text-decoration:none;padding:9px 4px">⬇ 存下这段录音</a>' +
+    '<span class="vol"><i></i><i></i><i></i><i></i><i></i></span></div>' +
+    '<div class="result"></div>';
+  cardsEl.appendChild(div);
+  const els = { rec: div.querySelector('.rec'), play: div.querySelector('.play'), save: div.querySelector('.save'),
+                vol: div.querySelector('.vol'), result: div.querySelector('.result'), playUrl: null, busy: false };
+  cardEls.push(els);
+  els.rec.onclick = async () => {
+    if(els.busy) return;
+    if(recIdx === i){ // 停止
+      collecting = false; recIdx = -1;
+      els.rec.classList.remove('on'); els.rec.textContent = '🎙 录音';
+      const chunks = activeChunks || []; activeChunks = null;
+      const sampleRate = capture ? capture.sampleRate : 16000;
+      const samples = resampleTo16k(concatChunks(chunks), sampleRate);
+      const wav = encodeWav16(samples);
+      if(els.playUrl) URL.revokeObjectURL(els.playUrl);
+      els.playUrl = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+      els.play.disabled = false;
+      const d = new Date(), pad = n => String(n).padStart(2, '0');
+      els.save.href = els.playUrl;
+      els.save.download = 'wife-s' + (i+1) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + '.wav';
+      els.save.style.display = 'inline-block';
+      els.busy = true; els.result.style.display = 'block'; els.result.innerHTML = '<span class="meta">打分中…</span>';
+      try{ await scoreSamples(i, samples); }catch(e){ els.result.innerHTML = '<span class="err">打分失败：' + e.message + '</span>'; }
+      els.busy = false;
+      return;
+    }
+    if(recIdx >= 0) return;
+    els.busy = true;
+    try{
+      await ensureMic(); await ensureCapture();
+      activeChunks = []; collecting = false;
+      await waitFirstFrame(900);
+      beep();
+      activeChunks = []; collecting = true; recIdx = i;
+      els.rec.classList.add('on'); els.rec.textContent = '⏹ 停止';
+    }catch(e){
+      els.result.style.display = 'block';
+      els.result.innerHTML = '<span class="err">' + e.message + '</span>';
+    }
+    els.busy = false;
+  };
+  els.play.onclick = () => { if(els.playUrl) new Audio(els.playUrl).play(); };
+});
+
+// ===== 自检（?selftest=1）：用内置样本跑通全链 =====
+async function runSelftest(){
+  try{
+    const buf = await (await fetch('selftest.wav')).arrayBuffer();
+    const v = new DataView(buf);
+    const n = (buf.byteLength - 44) / 2;
+    const samples = new Float32Array(n);
+    for(let k=0;k<n;k++) samples[k] = v.getInt16(44 + k*2, true) / 32768;
+    await scoreSamples(0, samples);
+    const r = cardEls[0].result.textContent;
+    document.title = 'SELFTEST OK ' + r.slice(0, 60);
+    const d = document.createElement('div'); d.id = 'selftest-result'; d.textContent = r;
+    document.body.appendChild(d);
+  }catch(e){
+    document.title = 'SELFTEST FAIL ' + e.message;
+  }
+}
+
+loadModel();
+</script>
+</body>
+</html>
