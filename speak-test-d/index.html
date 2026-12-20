@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>跟读判定测试 · 自研比对版</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f6fb; color: #222; padding: 14px 12px 40px; }
+  h1 { font-size: 19px; margin-bottom: 4px; }
+  .sub { font-size: 13px; color: #667; margin-bottom: 10px; line-height: 1.5; }
+  #status { background: #fff7e6; border: 1px solid #ffd591; border-radius: 8px; padding: 9px 11px; font-size: 13.5px; line-height: 1.55; margin-bottom: 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 13px 13px 11px; margin-bottom: 11px; box-shadow: 0 1px 4px rgba(30,40,80,.07); }
+  .cn { font-size: 16.5px; font-weight: 600; margin-bottom: 3px; }
+  .en { font-size: 16px; line-height: 1.65; margin: 4px 0 8px; }
+  .hint { font-size: 12.5px; color: #889; }
+  .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  button { font-size: 14.5px; padding: 8px 14px; border-radius: 9px; border: 1px solid #d0d5dd; background: #fff; cursor: pointer; }
+  button:disabled { opacity: .45; }
+  .rec-btn { background: #2f6fed; border-color: #2f6fed; color: #fff; font-weight: 600; }
+  .rec-btn.recording { background: #d92d20; border-color: #d92d20; }
+  .live-msg { font-size: 13px; color: #b54708; min-height: 18px; margin-top: 7px; line-height: 1.5; }
+  .result { font-size: 13.5px; line-height: 1.6; margin-top: 2px; }
+  .result .heard { color: #555; }
+  .result .pass { color: #1a9e4b; font-weight: 700; }
+  .result .fail { color: #d92d20; font-weight: 700; }
+  .foot { font-size: 12.5px; color: #889; line-height: 1.6; margin-top: 14px; }
+</style>
+</head>
+<body>
+<h1>跟读判定测试 · 自研比对版</h1>
+<p class="sub">不用任何识别模型：把你的录音和老师带读做声学比对，像就过、不像就不过，读数字绝无可能蒙过。录音只在本机判定，不上传。页面无大文件下载，秒开。</p>
+<div id="status">判定准备中…</div>
+<div id="cards"></div>
+<p class="foot">测试重点：① 正常读能不能过；② 读数字 / 乱读必须不过；③ 只读半句会提示没读完。结果里的「相似距离」越小越像，≤15.5 算过（成人声线校准值）。</p>
+<audio id="player" preload="auto" src="../p001/audio/full.mp3"></audio>
+
+<script src="pcm.js?v=1220d"></script>
+<script src="dtw-judge.js?v=1220d"></script>
+<script src="app.js?v=1220d"></script>
+</body>
+</html>
