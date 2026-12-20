@@ -210,6 +210,12 @@ async function toggleRecord(i) {
     for (let k = 0; k < samples.length; k++) { const a = Math.abs(samples[k]); if (a > peak) peak = a; }
     if (samples.length >= 4000 && peak >= 0.001) els.mine.style.display = '';
     judge(i, samples, els.result, els.en);
+    // 存录音入口：把这段原录下载下来发给 Muse 做校准（页面本身不上传、不留存）
+    if (cardState[i].dlUrl) URL.revokeObjectURL(cardState[i].dlUrl);
+    cardState[i].dlUrl = URL.createObjectURL(new Blob([PCM.encodeWav16(samples)], { type: 'audio/wav' }));
+    const dl = document.createElement('div');
+    dl.innerHTML = '<a href="' + cardState[i].dlUrl + '" download="kid-s' + (i + 1) + '.wav" style="font-size:13px;color:#2563eb">⬇ 存下这段录音（发给 Muse 校准用）</a>';
+    els.result.appendChild(dl);
     return;
   }
   if (recIdx !== -1) return;
