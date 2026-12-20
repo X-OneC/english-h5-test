@@ -698,10 +698,17 @@ async function processSamples(target, samples) {
         const w = wi >= 0 ? st.words[wi] : null;
         if (w && !w.ok) {
           if (st.shadowWord === target.word) {
-            // 跟读通过：听带读后跟读一遍即算过，与「自己读过」分开标记（via=shadow）
-            w.ok = true; w.via = 'shadow';
-            st.shadowWord = null;
-            st.lastWordTry = { word: target.word, text, pass: true, sim: 0, shadow: true };
+            // 跟读通过：听带读后跟读一遍「且词级判定过」才算过（2026-12-20 修：
+            // 原实现无条件放行，读数字也能过——跟读是降门槛，不是免判定）
+            const simMinS = judgeMode === 'lenient' ? J.JUDGE_CONFIG.lenientSim : J.JUDGE_CONFIG.wordSim;
+            const jwS = J.judgeWord(text, target.word, simMinS);
+            if (jwS.pass) {
+              w.ok = true; w.via = 'shadow';
+              st.shadowWord = null;
+              st.lastWordTry = { word: target.word, text, pass: true, sim: jwS.sim, shadow: true };
+            } else {
+              st.lastWordTry = { word: target.word, text, pass: false, sim: jwS.sim, shadow: true };
+            }
           } else if (target.mode === 'sentence') {
             // 带句重读（自选加强项）：整句判定结果按词并入已有成绩——已对的词不翻案，
             // 未过的词这次读对就补过；目标词合并后仍未过，再用词级判定看对齐位置附近的转写。

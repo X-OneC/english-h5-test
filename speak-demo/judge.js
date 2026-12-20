@@ -95,6 +95,7 @@ function lenientCheck(entry) {
   if (!entry.heard || !entry.heard.length) return false;
   if (FRAMEWORK_WORDS.has(entry.word)) return false;
   const cand = entry.heard.join('');
+  if (cand[0] !== entry.word[0]) return false; // 首字母必须一致（2026-12-20 堵瞎读蒙混：five→have 类）
   if (cand.length < JUDGE_CONFIG.lenientMinLenRatio * entry.word.length) return false;
   if (isDifferentWordRead(entry.heard, entry.word)) return false;
   return charSim(cand, entry.word) >= JUDGE_CONFIG.lenientSim;
@@ -232,19 +233,36 @@ function finalLenient(heardWord, targetWord) {
 // 再否则任一转写词或相邻两词拼接与目标词字符相似度 ≥ 0.55 即过。
 // 门槛依据：真人样本里孩子读 schoolbag 被 tiny.en 听成 "scoop back"，
 // 拼接后相似度 0.56——这正是重试要放行的典型音近结果，故定 0.55。
+// 数字词/纯数字不算任何目标词的发音（2026-12-20 真人实测：读「123456789」被判过，
+// 根因是 five→have、nine→new、two→too 这类字符相似度在低阈值下蒙混）。
+// 数字转写在词级判定里直接剔除；同音词（too 听写成 two/to，耳朵分不出）单独放行。
+const NUMBER_WORDS = new Set(['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']);
+const HOMOPHONES = { too: ['two', 'to'] };
+
 function judgeWord(transcript, word, simMin) {
   const min = typeof simMin === 'number' ? simMin : JUDGE_CONFIG.wordSim;
   const w = normalize(word);
-  const tt = tokens(transcript);
+  const raw = tokens(transcript);
+  if (!raw.length || !w) return { pass: false, sim: 0 };
+  if (raw.includes(w)) return { pass: true, sim: 1 };
+  if ((HOMOPHONES[w] || []).some((h) => raw.includes(h))) return { pass: true, sim: 1, via: 'homophone' };
+  const tt = raw.filter((t) => !NUMBER_WORDS.has(t) && !/^\d+$/.test(t));
   if (!tt.length) return { pass: false, sim: 0 };
-  if (tt.includes(w)) return { pass: true, sim: 1 };
   const cands = [...tt];
   for (let i = 0; i + 1 < tt.length; i++) cands.push(tt[i] + tt[i + 1]);
   for (const c of cands) {
     if (finalLenient(c, w)) return { pass: true, sim: charSim(c, w), via: 'final-lenient' };
   }
+  // 短词（≤3 字母）没有音近蒙混空间：只认原词/同音词/词尾宽容，字符相似度一律不放行
+  // （new 被 nine、以 two 冒充别的短词都死在这里；big 靠 finalLenient 仍可过）
+  if (w.length <= 3) return { pass: false, sim: 0 };
+  // 模糊放行加两道闸：首字母一致 + 候选长度 ≥ 目标词长 × 0.7（与整句宽松同一口径）
   let best = 0;
-  for (const c of cands) best = Math.max(best, charSim(c, w));
+  for (const c of cands) {
+    if (c[0] !== w[0]) continue;
+    if (c.length < JUDGE_CONFIG.lenientMinLenRatio * w.length) continue;
+    best = Math.max(best, charSim(c, w));
+  }
   return { pass: best >= min, sim: best };
 }
 

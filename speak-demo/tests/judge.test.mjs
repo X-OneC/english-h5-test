@@ -66,5 +66,20 @@ check('final-lenient peak→big 不过（首辅音红线）', J.judgeWord('peak'
 check('final-lenient Peek→big 不过（首辅音红线）', J.judgeWord('Peek', 'big').pass === false);
 check('final-lenient banana→big 不过（元音不同类）', J.judgeWord('banana', 'big').pass === false);
 
+// ---- 2026-12-20 回归：读数字蒙混（l 真人实测：正常读判错、读 123456789 反而过） ----
+// 根因三处：judgeWord 低阈值下 five→have / nine→new / two→too 的字符相似度蒙混、
+// 短词无首字母与长度闸、跟读路径无条件放行（跟读已改 app 层加判定，此处锁 judgeWord 口径）。
+const NUMS = 'one two three four five six seven eight nine';
+for (const w of ['have', 'new', 'schoolbag', 'blue', 'big', 'put', 'books', 'pencils', 'take', 'school', 'every', 'day']) {
+  check('数字串判 ' + w + ' 不过（宽松阈值）', J.judgeWord(NUMS, w, J.JUDGE_CONFIG.lenientSim).pass === false);
+}
+check('纯数字 token 判 schoolbag 不过', J.judgeWord('123456789', 'schoolbag', J.JUDGE_CONFIG.lenientSim).pass === false);
+check('分开数字 token 判 have 不过', J.judgeWord('1 2 3 4 5 6 7 8 9', 'have', J.JUDGE_CONFIG.lenientSim).pass === false);
+check('five→have 不过（首字母闸）', J.judgeWord('five', 'have', J.JUDGE_CONFIG.lenientSim).pass === false);
+check('nine→new 不过（短词只认原词）', J.judgeWord('nine', 'new', J.JUDGE_CONFIG.lenientSim).pass === false);
+check('two→too 过（同音词，耳朵分不出）', J.judgeWord('two', 'too').pass === true);
+r = J.judgeSentence(NUMS, S1, { lenient: true });
+check('整句读数字不过（宽松档）', r.verdict !== 'pass' && r.lenientWord === null, marks(r));
+
 console.log(fail ? ('\n共 ' + fail + ' 条 FAIL') : '\n全部 PASS');
 process.exit(fail ? 1 : 0);
