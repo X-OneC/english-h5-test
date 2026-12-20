@@ -1,11 +1,9 @@
 'use strict';
 
 // ===== 中译英口语判定原型 =====
-// 形态：只给中文，用户说英文。判定两层：
-//  1) 整句层：录音与标准句带读的声学 DTW 距离（逐句阈值）+ 时长门；
-//  2) 逐词层：对齐路径上的逐词局部距离（词边界来自逐词停顿带读切分，阈值由 3 个其他声线校准），
-//     标出弱词；开头连续弱词 = 疑似漏读（完整度估计）。
-// 内容转写核对需 ASR 引擎，未接入（页面底部有说明）。
+// 形态：只给中文，用户说英文。判定 = V2 复合闸（整句距离 + 相对间隔 + 逐词覆盖）。
+// 录音链与 speak-test-d 同一条已真机验证的链：Web Audio 直采 PCM、采集链常驻、
+// 等第一帧、滴声后才计入（修 2026-12-20 录音按钮无反应：旧版调用了未实现的录音接口）。
 
 const SENTENCES = [
   { cn: '我有一个新书包。', en: 'I have a new schoolbag.', seg: [0.30, 1.98] },
@@ -22,8 +20,9 @@ const statusEl = document.getElementById('status');
 const cardsEl = document.getElementById('cards');
 const player = document.getElementById('player');
 function setStatus(s) { statusEl.textContent = s; }
+window.addEventListener('error', (e) => { setStatus('页面出错：' + (e.message || e.type)); });
 
-// ===== 参照特征 =====
+// ===== 参照特征（解码带读 → 重采样 16k → 逐句切分算 MFCC） =====
 const refs = SENTENCES.map(() => null);
 let engineReady = false;
 async function loadRefs() {
@@ -33,12 +32,13 @@ async function loadRefs() {
     const AC = window.AudioContext || window.webkitAudioContext;
     const actx = new AC();
     const audio = await actx.decodeAudioData(buf);
-    const sr = audio.sampleRate;
     const ch = audio.getChannelData(0);
+    const pcm16 = PCM.resampleTo16k(ch, audio.sampleRate);
     SENTENCES.forEach((s, i) => {
-      const a = Math.floor(s.seg[0] * sr), b = Math.floor(s.seg[1] * sr);
-      refs[i] = DJ.analyze(ch.slice(a, b));
+      const a = Math.floor(s.seg[0] * 16000), b = Math.floor(s.seg[1] * 16000);
+      refs[i] = DJ.analyze(pcm16.slice(a, b));
     });
+    try { actx.close(); } catch (e) { /* 忽略 */ }
     engineReady = true;
     setStatus('判定已就绪。看着中文点「录音」，听到「滴」一声后说出英文。');
     document.querySelectorAll('.rec').forEach(b => { b.disabled = false; });
@@ -49,6 +49,7 @@ async function loadRefs() {
 
 // ===== 卡片 =====
 const cardState = SENTENCES.map(() => ({ lastSamples: null }));
+const cardEls = [];
 SENTENCES.forEach((s, i) => {
   const div = document.createElement('div');
   div.className = 'card';
@@ -65,80 +66,182 @@ SENTENCES.forEach((s, i) => {
     '<div class="en hidden"></div>' +
     '<div class="result"></div>';
   cardsEl.appendChild(div);
-  const recBtn = div.querySelector('.rec');
-  const refBtn = div.querySelector('.ref');
-  const mineBtn = div.querySelector('.mine');
-  const peekBtn = div.querySelector('.peek');
-  const enEl = div.querySelector('.en');
-  const resultEl = div.querySelector('.result');
-  const volEl = div.querySelector('.vol');
-  enEl.textContent = s.en;
-  peekBtn.addEventListener('click', () => {
-    const hidden = enEl.classList.toggle('hidden');
-    peekBtn.textContent = hidden ? '👀 看答案' : '🙈 藏起来';
+  const els = {
+    rec: div.querySelector('.rec'), ref: div.querySelector('.ref'),
+    mine: div.querySelector('.mine'), peek: div.querySelector('.peek'),
+    en: div.querySelector('.en'), result: div.querySelector('.result'),
+    vol: div.querySelector('.vol'),
+  };
+  cardEls.push(els);
+  els.en.textContent = s.en;
+  els.peek.addEventListener('click', () => {
+    const hidden = els.en.classList.toggle('hidden');
+    els.peek.textContent = hidden ? '👀 看答案' : '🙈 藏起来';
   });
-  refBtn.addEventListener('click', () => {
+  els.ref.addEventListener('click', () => {
     player.src = '../p001/audio/full.mp3#t=' + s.seg[0] + ',' + s.seg[1];
     player.play().catch(() => {});
   });
-  mineBtn.addEventListener('click', () => {
+  els.mine.addEventListener('click', () => {
     const smp = cardState[i].lastSamples;
     if (!smp) return;
-    const n = smp.length;
-    const buf = new Int16Array(n);
-    for (let k = 0; k < n; k++) buf[k] = Math.max(-32768, Math.min(32767, Math.round(smp[k] * 32767)));
-    const wav = new ArrayBuffer(44 + n * 2);
-    const dv = new DataView(wav);
-    const wstr = (o, t) => { for (let k = 0; k < t.length; k++) dv.setUint8(o + k, t.charCodeAt(k)); };
-    wstr(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); wstr(8, 'WAVEfmt ');
-    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-    dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
-    wstr(36, 'data'); dv.setUint32(40, n * 2, true);
-    for (let k = 0; k < n; k++) dv.setInt16(44 + k * 2, buf[k], true);
-    player.src = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+    player.src = URL.createObjectURL(new Blob([PCM.encodeWav16(smp)], { type: 'audio/wav' }));
     player.play().catch(() => {});
   });
-  recBtn.addEventListener('click', async () => {
-    if (PCM.isRecording()) { PCM.stop(); return; }
-    if (!engineReady) { setStatus('参照还没加载好，稍等再试。'); return; }
-    const bars = volEl.querySelectorAll('i');
-    try {
-      await PCM.start((level) => {
-        const h = Math.min(16, Math.max(3, Math.round(level * 260)));
-        bars.forEach((b, bi) => { b.style.height = Math.max(3, h - Math.abs(2 - bi) * 2) + 'px'; });
-      });
-    } catch (e) {
-      resultEl.innerHTML = '<span class="fail">录音没启动：</span> ' + (e && e.message ? e.message : e);
-      return;
-    }
-    recBtn.textContent = '⏳ 准备中…'; recBtn.classList.add('recording'); recBtn.disabled = true;
-    volEl.style.display = 'none';
-    const res = await PCM.waitReady(3500).catch(() => null);
-    if (!res || !res.ready) {
-      PCM.stop();
-      recBtn.textContent = '🎙 录音'; recBtn.classList.remove('recording'); recBtn.disabled = false;
-      resultEl.innerHTML = '<span class="fail">没听到声音</span><br><span class="meta">麦克风可能没打开，或者离得太远。靠近一点再试一次。</span>';
-      return;
-    }
-    if (navigator.vibrate) navigator.vibrate(60);
-    try {
-      const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.value = 880; g.gain.value = 0.08;
-      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.12);
-      setTimeout(() => ac.close(), 300);
-    } catch (e) { /* 无声环境以震动为准 */ }
-    recBtn.textContent = '⏹ 读完点这里'; recBtn.disabled = false;
-    volEl.style.display = 'flex';
-    PCM.beginCapture();
-    const samples = await new Promise((resolve) => { PCM.onStop = resolve; });
-    recBtn.textContent = '🎙 录音'; recBtn.classList.remove('recording');
-    volEl.style.display = 'none';
-    cardState[i].lastSamples = samples;
-    mineBtn.style.display = '';
-    judge(i, samples, resultEl, enEl);
-  });
+  els.rec.addEventListener('click', () => toggleRecord(i));
 });
+
+// ===== 录音：Web Audio 直采 PCM（与 speak-test-d 同链，已真机验证） =====
+let micStream = null;
+let capture = null;
+let collecting = false;
+let activeChunks = null;
+let recIdx = -1;
+let frameWaiters = [];
+let lastLevelAt = 0;
+
+const WORKLET_CODE = [
+  'class SpeakPcmCapture extends AudioWorkletProcessor {',
+  '  process(inputs) {',
+  '    const ch = inputs[0] && inputs[0][0];',
+  '    if (ch) this.port.postMessage(ch.slice(0));',
+  '    return true;',
+  '  }',
+  '}',
+  "registerProcessor('speak-pcm-capture', SpeakPcmCapture);",
+].join('\n');
+
+function onAudioFrame(data) {
+  if (frameWaiters.length) { const w = frameWaiters; frameWaiters = []; w.forEach((r) => r()); }
+  if (collecting && activeChunks) activeChunks.push(data);
+  if (collecting && recIdx >= 0) {
+    const now = Date.now();
+    if (now - lastLevelAt > 120) {
+      lastLevelAt = now;
+      let peak = 0;
+      for (let k = 0; k < data.length; k++) { const a = Math.abs(data[k]); if (a > peak) peak = a; }
+      const h = Math.min(16, Math.max(3, Math.round(peak * 260)));
+      cardEls[recIdx].vol.querySelectorAll('i').forEach((b, bi) => { b.style.height = Math.max(3, h - Math.abs(2 - bi) * 2) + 'px'; });
+    }
+  }
+}
+
+function waitFirstFrame(timeoutMs) {
+  return new Promise((resolve) => {
+    let done = false;
+    const t = setTimeout(() => { if (!done) { done = true; resolve(false); } }, timeoutMs);
+    frameWaiters.push(() => { if (!done) { done = true; clearTimeout(t); resolve(true); } });
+  });
+}
+
+async function ensureMic() {
+  if (micStream) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error('当前打开方式拿不到麦克风（微信里打开常被拦），请用手机系统浏览器打开本页');
+  }
+  micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+}
+
+async function ensureCapture() {
+  if (capture) {
+    if (capture.ctx.state === 'suspended') { try { await capture.ctx.resume(); } catch (e) { /* 忽略 */ } }
+    return capture;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) throw new Error('Web Audio 不可用');
+  const ctx = new AC();
+  if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /* 忽略 */ } }
+  const source = ctx.createMediaStreamSource(micStream);
+  const sink = ctx.createGain();
+  sink.gain.value = 0;
+  sink.connect(ctx.destination);
+  let node = null;
+  if (ctx.audioWorklet && typeof window.AudioWorkletNode !== 'undefined') {
+    try {
+      const url = URL.createObjectURL(new Blob([WORKLET_CODE], { type: 'application/javascript' }));
+      try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+      node = new AudioWorkletNode(ctx, 'speak-pcm-capture');
+      node.port.onmessage = (e) => onAudioFrame(e.data);
+    } catch (e) { node = null; }
+  }
+  if (!node) {
+    if (!ctx.createScriptProcessor) throw new Error('没有可用的采集节点');
+    node = ctx.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = (e) => onAudioFrame(new Float32Array(e.inputBuffer.getChannelData(0)));
+  }
+  source.connect(node);
+  node.connect(sink);
+  capture = { ctx, sampleRate: ctx.sampleRate };
+  return capture;
+}
+
+function beep() {
+  try {
+    if (!capture) return;
+    const ctx = capture.ctx;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.frequency.value = 880;
+    g.gain.value = 0.12;
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start();
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+    osc.stop(ctx.currentTime + 0.13);
+  } catch (e) { /* 提示音失败不阻塞录音 */ }
+  try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) { /* 忽略 */ }
+}
+
+async function toggleRecord(i) {
+  const els = cardEls[i];
+  const btn = els.rec;
+  if (recIdx === i && collecting) {
+    collecting = false;
+    const chunks = activeChunks || [];
+    const sampleRate = capture ? capture.sampleRate : 16000;
+    activeChunks = null;
+    recIdx = -1;
+    btn.classList.remove('recording');
+    btn.textContent = '🎙 录音';
+    els.vol.style.display = 'none';
+    const samples = PCM.resampleTo16k(PCM.concat(chunks), sampleRate);
+    cardState[i].lastSamples = samples;
+    let peak = 0;
+    for (let k = 0; k < samples.length; k++) { const a = Math.abs(samples[k]); if (a > peak) peak = a; }
+    if (samples.length >= 4000 && peak >= 0.001) els.mine.style.display = '';
+    judge(i, samples, els.result, els.en);
+    return;
+  }
+  if (recIdx !== -1) return;
+  if (!engineReady) { setStatus('参照还没加载好，稍等再试。'); return; }
+  try {
+    btn.disabled = true;
+    btn.textContent = '⏳ 准备中…';
+    els.result.innerHTML = '<span class="meta">正在打开麦克风…先别读，听到「滴」一声再开始。</span>';
+    await ensureMic();
+    await ensureCapture();
+    const gotFrame = await waitFirstFrame(2500);
+    if (!gotFrame) {
+      btn.disabled = false;
+      btn.textContent = '🎙 录音';
+      els.result.innerHTML = '<span class="fail">麦克风没有声音进来</span><br><span class="meta">请确认麦克风没被其他应用占用，再点一次录音。</span>';
+      return;
+    }
+    activeChunks = [];
+    collecting = true;
+    recIdx = i;
+    await new Promise((r) => setTimeout(r, 350));
+    activeChunks = [];
+    beep();
+    btn.disabled = false;
+    btn.classList.add('recording');
+    btn.textContent = '⏹ 读完点这里';
+    els.vol.style.display = 'flex';
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = '🎙 录音';
+    els.result.innerHTML = '<span class="fail">录音没启动</span><br><span class="meta">' + (e && e.message ? e.message : e) + '。若是权限被拒，请在浏览器设置里允许麦克风后重试。</span>';
+  }
+}
 
 function judge(i, samples, resultEl, enEl) {
   const thr = DJ.PASS_THRESHOLDS[i];
@@ -155,7 +258,6 @@ function judge(i, samples, resultEl, enEl) {
     enEl.innerHTML = ws.map(w => '<span class="w' + (w.weak ? ' weak' : '') + '">' + w.word + '</span>').join(' ');
   }
   const weakWords = ws ? ws.filter(w => w.weak).map(w => w.word) : [];
-  // 完整度：开头连续弱词数
   let leadWeak = 0;
   if (ws) { for (const w of ws) { if (w.weak) leadWeak++; else break; } }
   let html = (ok ? '<span class="pass">✓ 整句过了</span>' : '<span class="fail">✗ 整句还差一点</span>') +
