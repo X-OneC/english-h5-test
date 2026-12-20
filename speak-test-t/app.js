@@ -69,9 +69,14 @@ Module.onRuntimeInitialized = function () {
       ruleFars: '',
     };
     recognizer = createOnlineRecognizer(Module, cfg);
+    if (!recognizer.handle) {
+      setStatus('引擎创建失败（recognizer handle=0）——配置被底层拒绝，请截图这行字发我。');
+      return;
+    }
     engineReady = true;
     setStatus('识别引擎已就绪（transducer + 热词，本地运行）。点任意一句的「录音」，看着中文用英语读出来。');
     document.querySelectorAll('.rec-btn').forEach((b) => { b.disabled = false; });
+    if (location.search.indexOf('selftest') >= 0) runSelfTest();
   } catch (e) {
     setStatus('引擎初始化失败：' + (e && e.message ? e.message : e));
   }
@@ -234,7 +239,8 @@ async function processRecording(i, cap) {
     heard = recognize(samples);
   } catch (e) {
     showMsg(i, '');
-    resEl.innerHTML = '<span class="fail">识别出错了</span>，请再读一次';
+    resEl.innerHTML = '<span class="fail">识别出错了</span>：' +
+      String((e && e.name ? e.name + ' ' : '') + (e && e.message ? e.message : e)).slice(0, 160);
     return;
   }
   showMsg(i, '');
@@ -246,6 +252,25 @@ async function processRecording(i, cap) {
   resEl.innerHTML =
     (pass ? '<span class="pass">✓ 过了</span>' : '<span class="fail">✗ 没过</span>') +
     '<br><span class="heard">听到的是：' + (heard ? '"' + heard + '"' : '（什么都没听到）') + '</span>';
+}
+
+// ===== 自检（?selftest=1）：拿内置样本走完整识别链，结果写进状态区，供无麦克风环境验证 =====
+async function runSelfTest() {
+  const lines = [];
+  for (const name of ['selftest-s01.wav', 'selftest-s05.wav']) {
+    try {
+      const buf = await (await fetch(name)).arrayBuffer();
+      const v = new DataView(buf);
+      const n = (buf.byteLength - 44) / 2;
+      const samples = new Float32Array(n);
+      for (let i = 0; i < n; i++) samples[i] = v.getInt16(44 + i * 2, true) / 32768;
+      const text = recognize(samples);
+      lines.push(name + ' => "' + text + '"');
+    } catch (e) {
+      lines.push(name + ' => ERROR ' + (e && e.name ? e.name + ' ' : '') + (e && e.message ? e.message : e));
+    }
+  }
+  setStatus('自检结果：' + lines.join(' ｜ '));
 }
 
 function recognize(samples) {
