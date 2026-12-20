@@ -108,7 +108,21 @@ function analyze(input) {
   const feats = [];
   const m = Math.min(e.length, featsAll.length);
   for (let i = 0; i < m; i++) if (e[i] > peak * 0.01) feats.push(featsAll[i]);
-  return { feats: feats.length ? feats : featsAll, speechSec: feats.length * 0.01 };
+  const kept = feats.length ? feats : featsAll;
+  // CMVN（2026-12-20 真机 s11 教训）：逐维减去本段均值，消除手机/房间的声道偏移。
+  // 真机正确读曾被声道偏移抬到 16.5 判不过，加 CMVN 后 13.9 过线；参照与录音同做。
+  if (kept.length) {
+    const dim = kept[0].length;
+    const mean = new Float32Array(dim);
+    for (const f of kept) for (let d = 0; d < dim; d++) mean[d] += f[d];
+    for (let d = 0; d < dim; d++) mean[d] /= kept.length;
+    for (let k = 0; k < kept.length; k++) {
+      const nf = new Float32Array(dim);
+      for (let d = 0; d < dim; d++) nf[d] = kept[k][d] - mean[d];
+      kept[k] = nf;
+    }
+  }
+  return { feats: kept, speechSec: kept.length * 0.01 };
 }
 
 // ---- MFCC + 一阶差分 + CMN，返回帧数组（每帧 26 维 Float32Array）----

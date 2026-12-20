@@ -139,7 +139,8 @@ async function ensureMic() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     throw new Error('当前打开方式拿不到麦克风（微信里打开常被拦），请用手机系统浏览器打开本页');
   }
-  micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  // 关掉浏览器自带的通话降噪/自动增益：那套处理为通话优化，会扭曲声学特征（判定吃原始声）
+  micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
 }
 
 async function ensureCapture() {
