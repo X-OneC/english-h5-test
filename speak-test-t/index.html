@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>跟读判定测试 · transducer 版</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f6fb; color: #222; padding: 14px 12px 40px; }
+  h1 { font-size: 19px; margin-bottom: 4px; }
+  .sub { font-size: 13px; color: #667; margin-bottom: 10px; line-height: 1.5; }
+  #status { background: #fff7e6; border: 1px solid #ffd591; border-radius: 8px; padding: 9px 11px; font-size: 13.5px; line-height: 1.55; margin-bottom: 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 13px 13px 11px; margin-bottom: 11px; box-shadow: 0 1px 4px rgba(30,40,80,.07); }
+  .cn { font-size: 16.5px; font-weight: 600; margin-bottom: 3px; }
+  .en { font-size: 16px; line-height: 1.65; margin: 4px 0 8px; }
+  .en .w { padding: 0 1px; border-radius: 3px; }
+  .en .w.ok { color: #1a9e4b; font-weight: 700; }
+  .en .w.bad { color: #d92d20; font-weight: 700; text-decoration: underline wavy rgba(217,45,32,.5); }
+  .hint { font-size: 12.5px; color: #889; }
+  .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  button { font-size: 14.5px; padding: 8px 14px; border-radius: 9px; border: 1px solid #d0d5dd; background: #fff; cursor: pointer; }
+  button:disabled { opacity: .45; }
+  .rec-btn { background: #2f6fed; border-color: #2f6fed; color: #fff; font-weight: 600; }
+  .rec-btn.recording { background: #d92d20; border-color: #d92d20; }
+  .live-msg { font-size: 13px; color: #b54708; min-height: 18px; margin-top: 7px; line-height: 1.5; }
+  .result { font-size: 13.5px; line-height: 1.6; margin-top: 2px; }
+  .result .heard { color: #555; }
+  .result .pass { color: #1a9e4b; font-weight: 700; }
+  .result .fail { color: #d92d20; font-weight: 700; }
+  .foot { font-size: 12.5px; color: #889; line-height: 1.6; margin-top: 14px; }
+</style>
+</head>
+<body>
+<h1>跟读判定测试 · transducer 版</h1>
+<p class="sub">新发动机测试页：识别模型换成 zipformer transducer + 课文热词，判定规则与旧版相同。录音只在本机识别，不上传。</p>
+<div id="status">引擎加载中…</div>
+<div id="cards"></div>
+<p class="foot">测试重点：① 正常读 schoolbag 还判不判错；② 读数字 / 乱读还蒙不蒙得过；③ 没出声时有没有明确提示。模型约 73MB，首次打开下载一次，之后秒开。</p>
+<audio id="player" preload="auto" src="../p001/audio/full.mp3"></audio>
+
+<script src="pcm.js"></script>
+<script src="judge.js"></script>
+<script>
+  window.Module = {};
+  Module.locateFile = function (path, scriptDirectory) { return scriptDirectory + path; };
+</script>
+<script src="sherpa-onnx-asr.js"></script>
+<script src="sherpa-onnx-wasm-main-asr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
