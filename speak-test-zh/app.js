@@ -141,18 +141,15 @@ SENTENCES.forEach((s, i) => {
 });
 
 function judge(i, samples, resultEl, enEl) {
-  const ref = refs[i];
   const thr = DJ.PASS_THRESHOLDS[i];
-  const r = DJ.judge(samples, ref, thr);
+  const bounds = WP.bounds[i];
+  const wthr = WP.thresholds[String(i)];
+  const r = DJ.judgeV2(samples, refs, i, bounds, wthr);
   const durTxt = '录音时长：' + (samples.length / 16000).toFixed(1) + ' 秒';
   if (r.verdict === 'silent') { resultEl.innerHTML = '<span class="fail">没录上声音</span><br><span class="meta">麦克风可能没打开，允许录音后再试。</span>'; return; }
   if (r.verdict === 'short') { resultEl.innerHTML = '<span class="fail">读得太短，好像没读完</span><br><span class="meta">' + durTxt + '，再完整读一遍。</span>'; return; }
   const ok = r.verdict === 'pass';
-  // 逐词
-  const test = DJ.analyze(samples);
-  const bounds = WP.bounds[i];
-  const wthr = WP.thresholds[String(i)];
-  const ws = DJ.wordScores(ref.feats, test.feats, bounds, wthr);
+  const ws = r.words;
   enEl.classList.remove('hidden');
   if (ws) {
     enEl.innerHTML = ws.map(w => '<span class="w' + (w.weak ? ' weak' : '') + '">' + w.word + '</span>').join(' ');
@@ -162,7 +159,7 @@ function judge(i, samples, resultEl, enEl) {
   let leadWeak = 0;
   if (ws) { for (const w of ws) { if (w.weak) leadWeak++; else break; } }
   let html = (ok ? '<span class="pass">✓ 整句过了</span>' : '<span class="fail">✗ 整句还差一点</span>') +
-    '<br><span class="meta">' + durTxt + '｜相似距离：' + r.distance.toFixed(1) + '（本句 ≤' + thr + ' 算过）</span>';
+    '<br><span class="meta">' + durTxt + '｜相似距离：' + r.distance.toFixed(1) + '（本句 ≤' + thr + '）｜间隔：' + (r.margin >= 0 ? '+' : '') + r.margin.toFixed(1) + '｜弱词：' + r.weak + ' 个</span>';
   if (leadWeak >= 2) {
     html += '<br><span class="weakline">开头的 ' + leadWeak + ' 个词好像没读到——是不是漏了前半句？</span>';
   } else if (weakWords.length) {

@@ -278,6 +278,30 @@ function wordScores(refFeats, testFeats, bounds, thresholds) {
   });
 }
 
-const DtwJudge = { mfcc, analyze, dtwDistance, judge, trimSilence, PASS_THRESHOLD, PASS_THRESHOLDS, dtwWithPath, wordScores };
+// ===== V2 复合判定（2026-12-20 全样本回归 27/27 定版） =====
+// 单看距离会被「只读后半句」蒙过（s03 距离 14.1 < 线 14.5）；复合闸：
+//   过 = 时长门 && 距离<=逐句阈值 && (相对间隔>=1.2 || 弱词数<=1)
+// 相对间隔 = 其他四句距离均值 - 本句距离（读对的句子必须明显比别的句更近）；
+// 弱词数来自逐词覆盖（漏读/读错的词段对不上）。慢读会毁间隔但覆盖还在，故用 OR。
+function judgeV2(testSamples, refs, idx, bounds, wthrs) {
+  const thr = PASS_THRESHOLDS[idx];
+  let peak = 0;
+  for (let i = 0; i < testSamples.length; i++) { const a = Math.abs(testSamples[i]); if (a > peak) peak = a; }
+  if (testSamples.length < 4000 || peak < 0.001) return { verdict: 'silent', distance: null, margin: null, weak: null, ratio: 0 };
+  const a = analyze(testSamples);
+  const ref = refs[idx];
+  const ratio = ref.speechSec > 0 ? a.speechSec / ref.speechSec : 0;
+  if (ratio < 0.5) return { verdict: 'short', distance: null, margin: null, weak: null, ratio };
+  const ds = refs.map(r => dtwDistance(r.feats, a.feats));
+  const dist = ds[idx];
+  let others = 0; for (let j = 0; j < ds.length; j++) if (j !== idx) others += ds[j];
+  const margin = others / (ds.length - 1) - dist;
+  const ws = wordScores(ref.feats, a.feats, bounds, wthrs);
+  const weak = ws ? ws.filter(w => w.weak).length : 99;
+  const pass = dist <= thr && (margin >= 1.2 || weak <= 1);
+  return { verdict: pass ? 'pass' : 'fail', distance: dist, margin, weak, ratio, words: ws };
+}
+
+const DtwJudge = { mfcc, analyze, dtwDistance, judge, judgeV2, trimSilence, PASS_THRESHOLD, PASS_THRESHOLDS, dtwWithPath, wordScores };
 if (typeof globalThis !== 'undefined') globalThis.DtwJudge = DtwJudge;
 if (typeof module !== 'undefined' && module.exports) module.exports = DtwJudge;
