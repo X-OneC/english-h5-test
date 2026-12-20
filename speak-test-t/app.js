@@ -93,7 +93,7 @@ SENTENCES.forEach((s, i) => {
   card.innerHTML =
     '<p class="cn">' + (i + 1) + '. ' + s.cn + '</p>' +
     '<p class="en">' + wordsHtml + '</p>' +
-    '<p class="hint">看着中文，点录音，用英语说出来</p>' +
+    '<p class="hint">看着中文，点录音——听到「滴」一声后再开始读（提前读会丢前半句）</p>' +
     '<div class="row">' +
     '<button class="rec-btn" disabled>🎤 录音</button>' +
     '<button class="play-btn">🔊 听带读</button>' +
@@ -127,9 +127,19 @@ function showMsg(i, msg) {
 }
 
 // ===== 录音：Web Audio 直采 PCM（与旧版同一条链，绕开 WebView 容器解码问题） =====
+// 2026-12-20 修复「录音只有后半段 / 只剩最后两个词」：
+// 根因是旧版每次点录音都要现建 AudioContext + 现加载 Worklet 模块 + 申请麦克风，
+// 这段准备时间里用户已经开口，头半句没进采集链就丢了（句子越短丢得越狠）。
+// 改法：采集链只建一次、常驻不拆；点录音先显示「准备中」，等第一帧音频真的
+// 流进来、再等 350ms 麦克风增益稳定，发出提示音后才提示「请开始读」，
+// 且正式计入的采样从提示音之后开始（之前的预热采样丢弃），头词不再被准备耗时吃掉。
 let micStream = null;
-let capture = null; // {ctx, source, node, sink, chunks, sampleRate}
+let capture = null; // 常驻采集链 {ctx, source, node, sink, sampleRate}
+let collecting = false;
+let activeChunks = null;
 let recIdx = -1;
+let frameWaiters = [];
+let lastLevelAt = 0;
 
 const WORKLET_CODE = [
   'class SpeakPcmCapture extends AudioWorkletProcessor {',
@@ -142,6 +152,30 @@ const WORKLET_CODE = [
   "registerProcessor('speak-pcm-capture', SpeakPcmCapture);",
 ].join('\n');
 
+function onAudioFrame(data) {
+  if (frameWaiters.length) { const w = frameWaiters; frameWaiters = []; w.forEach((r) => r()); }
+  if (collecting && activeChunks) activeChunks.push(data);
+  // 录音中给一个简单的音量反馈，让用户确认麦克风在收声（每 250ms 更新一次）
+  if (collecting && recIdx >= 0) {
+    const now = Date.now();
+    if (now - lastLevelAt > 250) {
+      lastLevelAt = now;
+      let peak = 0;
+      for (let k = 0; k < data.length; k++) { const a = Math.abs(data[k]); if (a > peak) peak = a; }
+      const bars = peak < 0.01 ? '▁' : peak < 0.05 ? '▃' : peak < 0.15 ? '▅' : '▇';
+      showMsg(recIdx, '● 录音中 ' + bars + ' 读完点「停止」');
+    }
+  }
+}
+
+function waitFirstFrame(timeoutMs) {
+  return new Promise((resolve) => {
+    let done = false;
+    const t = setTimeout(() => { if (!done) { done = true; resolve(false); } }, timeoutMs);
+    frameWaiters.push(() => { if (!done) { done = true; clearTimeout(t); resolve(true); } });
+  });
+}
+
 async function ensureMic() {
   if (micStream) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -150,7 +184,12 @@ async function ensureMic() {
   micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
 }
 
-async function startCapture() {
+// 采集链只建一次，之后所有录音复用（不再每次拆建）
+async function ensureCapture() {
+  if (capture) {
+    if (capture.ctx.state === 'suspended') { try { await capture.ctx.resume(); } catch (e) { /* 忽略 */ } }
+    return capture;
+  }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) throw new Error('Web Audio 不可用');
   const ctx = new AC();
@@ -159,59 +198,86 @@ async function startCapture() {
   const sink = ctx.createGain();
   sink.gain.value = 0;
   sink.connect(ctx.destination);
-  const chunks = [];
   let node = null;
   if (ctx.audioWorklet && typeof window.AudioWorkletNode !== 'undefined') {
     try {
       const url = URL.createObjectURL(new Blob([WORKLET_CODE], { type: 'application/javascript' }));
       try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
       node = new AudioWorkletNode(ctx, 'speak-pcm-capture');
-      node.port.onmessage = (e) => { chunks.push(e.data); };
+      node.port.onmessage = (e) => onAudioFrame(e.data);
     } catch (e) { node = null; }
   }
   if (!node) {
     if (!ctx.createScriptProcessor) throw new Error('没有可用的采集节点');
     node = ctx.createScriptProcessor(4096, 1, 1);
-    node.onaudioprocess = (e) => { chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+    node.onaudioprocess = (e) => onAudioFrame(new Float32Array(e.inputBuffer.getChannelData(0)));
   }
   source.connect(node);
   node.connect(sink);
-  capture = { ctx, source, node, sink, chunks, sampleRate: ctx.sampleRate };
+  capture = { ctx, source, node, sink, sampleRate: ctx.sampleRate };
+  return capture;
 }
 
-function teardownCapture() {
-  const cap = capture;
-  capture = null;
-  if (!cap) return;
-  try { cap.source.disconnect(); } catch (e) { /* 忽略 */ }
-  try { cap.node.disconnect(); } catch (e) { /* 忽略 */ }
-  try { cap.sink.disconnect(); } catch (e) { /* 忽略 */ }
-  try { cap.ctx.close(); } catch (e) { /* 忽略 */ }
+function beep() {
+  try {
+    if (!capture) return;
+    const ctx = capture.ctx;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.frequency.value = 880;
+    g.gain.value = 0.12;
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start();
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+    osc.stop(ctx.currentTime + 0.13);
+  } catch (e) { /* 提示音失败不阻塞录音 */ }
+  try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) { /* 忽略 */ }
 }
 
 async function toggleRecord(i) {
   const btn = document.querySelector('#card-' + i + ' .rec-btn');
-  if (recIdx === i && capture) { // 停止并判定
-    const cap = capture;
+  if (recIdx === i && collecting) { // 停止并判定
+    collecting = false;
+    const chunks = activeChunks || [];
+    const sampleRate = capture ? capture.sampleRate : 16000;
+    activeChunks = null;
     recIdx = -1;
     btn.classList.remove('recording');
     btn.textContent = '🎤 录音';
-    teardownCapture();
-    await processRecording(i, cap);
+    btn.disabled = false;
+    await processRecording(i, { chunks, sampleRate });
     return;
   }
   if (recIdx !== -1) return; // 正在录别的卡
   if (!engineReady) return;
   try {
+    btn.disabled = true;
+    btn.textContent = '⏳ 准备中';
+    showMsg(i, '正在打开麦克风…先别读，听到「滴」一声再开始');
+    document.querySelector('#card-' + i + ' .result').innerHTML = '';
     await ensureMic();
-    await startCapture();
+    const cap = await ensureCapture();
+    // 等音频真的流进来，再留 350ms 让麦克风自动增益稳定，期间的预热采样不计入
+    const gotFrame = await waitFirstFrame(2500);
+    if (!gotFrame) {
+      btn.disabled = false;
+      btn.textContent = '🎤 录音';
+      showMsg(i, '麦克风没有声音进来——请确认麦克风没被其他应用占用，再点一次录音');
+      return;
+    }
+    activeChunks = [];
+    collecting = true;
     recIdx = i;
+    await new Promise((r) => setTimeout(r, 350));
+    activeChunks = []; // 丢弃预热段（含提示音前的环境声），从提示音后正式计入
+    beep();
+    btn.disabled = false;
     btn.classList.add('recording');
     btn.textContent = '⏹ 停止';
-    showMsg(i, '录音中…读完点「停止」');
-    const resEl = document.querySelector('#card-' + i + ' .result');
-    resEl.innerHTML = '';
+    showMsg(i, '● 录音中——请开始读，读完点「停止」');
   } catch (e) {
+    btn.disabled = false;
+    btn.textContent = '🎤 录音';
     showMsg(i, '打不开麦克风：请允许麦克风权限，或换系统浏览器打开本页');
   }
 }
@@ -251,7 +317,7 @@ async function processRecording(i, cap) {
   const pass = r.verdict === 'pass';
   resEl.innerHTML =
     (pass ? '<span class="pass">✓ 过了</span>' : '<span class="fail">✗ 没过</span>') +
-    '<br><span class="heard">听到的是：' + (heard ? '"' + heard + '"' : '（什么都没听到）') + '</span>';
+    '<br><span class="heard">录音时长：' + (samples.length / 16000).toFixed(1) + ' 秒<br>听到的是：' + (heard ? '"' + heard + '"' : '（什么都没听到）') + '</span>';
 }
 
 // ===== 自检（?selftest=1）：拿内置样本走完整识别链，结果写进状态区，供无麦克风环境验证 =====
