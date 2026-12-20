@@ -251,6 +251,12 @@ function judge(i, samples, resultEl, enEl) {
   const r = DJ.judgeV2(samples, refs, i, bounds, wthr);
   const durTxt = '录音时长：' + (samples.length / 16000).toFixed(1) + ' 秒';
   if (r.verdict === 'silent') { resultEl.innerHTML = '<span class="fail">没录上声音</span><br><span class="meta">麦克风可能没打开，允许录音后再试。</span>'; return; }
+  if (r.verdict === 'quality') {
+    const why = { too_noisy: '周围太吵了', too_quiet: '声音太小、听不清', mostly_silence: '没录到什么声音', clipped: '声音爆了（离麦克风太近）' };
+    const reasons = r.issues.map(x => why[x] || x).join('、');
+    resultEl.innerHTML = '<span class="fail">这段录音先不判定：' + reasons + '</span><br><span class="meta">换个安静点的地方、离手机近一点，再读一遍——不是你读得不好，是这段录音没法判。</span>';
+    return;
+  }
   if (r.verdict === 'short') { resultEl.innerHTML = '<span class="fail">读得太短，好像没读完</span><br><span class="meta">' + durTxt + '，再完整读一遍。</span>'; return; }
   const ok = r.verdict === 'pass';
   const ws = r.words;

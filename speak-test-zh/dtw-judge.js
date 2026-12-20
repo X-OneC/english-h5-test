@@ -292,16 +292,80 @@ function wordScores(refFeats, testFeats, bounds, thresholds) {
   });
 }
 
-// ===== V2 复合判定（2026-12-20 全样本回归 27/27 定版） =====
-// 单看距离会被「只读后半句」蒙过（s03 距离 14.1 < 线 14.5）；复合闸：
-//   过 = 时长门 && 距离<=逐句阈值 && (相对间隔>=1.2 || 弱词数<=1)
-// 相对间隔 = 其他四句距离均值 - 本句距离（读对的句子必须明显比别的句更近）；
-// 弱词数来自逐词覆盖（漏读/读错的词段对不上）。慢读会毁间隔但覆盖还在，故用 OR。
+// ===== 录音质量门（借 Pronunciada quality.py 的机制，阈值按儿童放宽） =====
+// 打分前先验录音本身：太吵/太轻/削波/几乎没声 → 不下判定、请重录，
+// 不让环境问题冤枉读的人（电视噪声误杀就是这么来的）。
+// 测法与 Pronunciada 一致：20ms 帧电平 dB；SNR = p95 − p10（无需 VAD）；
+// 期望语音时长 = 音节数 × 0.192s（英语 FLEURS 中位）。其成人版 too_short 线 0.716
+// 会误拦孩子快读（c01 实测 0.66），这里放宽到 0.5；且 too_short 不作硬拦，
+// 短读由判定自身的时长门（对参照）处理，质量门只硬拦会污染判定的四项。
+const SYLLABLES = [6, 5, 6, 8, 8]; // 五句各自的音节数
+function _pct(sorted, q) { return sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor(q * sorted.length)))]; }
+function qualityGate(samples, nSyl) {
+  const FRAME = 320; // 20ms @16k
+  const n = Math.floor(samples.length / FRAME);
+  if (n < 5) return { issues: ['mostly_silence'], snr: null, speechDb: null, speechRatio: 0 };
+  const levels = [];
+  let clip = 0, peak = 0;
+  for (let i = 0; i < samples.length; i++) { const a = Math.abs(samples[i]); if (a > peak) peak = a; if (a >= 0.99) clip++; }
+  // 削波平顶段：>=3 个连续样本贴在峰值 0.999 以上（录爆后被缩放的情况）
+  if (peak >= 0.1) {
+    let run = 0;
+    for (let i = 0; i < samples.length; i++) {
+      if (Math.abs(samples[i]) >= peak * 0.999) { run++; if (run >= 3) clip++; } else run = 0;
+    }
+  }
+  const clippedShare = clip / samples.length;
+  for (let f = 0; f < n; f++) {
+    let mean = 0; for (let k = 0; k < FRAME; k++) mean += samples[f * FRAME + k];
+    mean /= FRAME;
+    let s = 0; for (let k = 0; k < FRAME; k++) { const d = samples[f * FRAME + k] - mean; s += d * d; }
+    levels.push(10 * Math.log10(s / FRAME + 1e-12));
+  }
+  const sorted = [...levels].sort((x, y) => x - y);
+  const audible = sorted.filter(v => v > -90);
+  const noise = audible.length ? _pct(audible, 0.10) : -90;
+  const p95 = _pct(sorted, 0.95);
+  const snr = p95 - noise;
+  const speechThr = Math.max(p95 - 30, noise + 0.35 * (p95 - noise));
+  const isSpeech = levels.map(v => v > speechThr);
+  for (let f = 0; f < n; f++) { // 桥接 <100ms 的间隙
+    if (!isSpeech[f]) { let g = 0; while (f + g < n && !isSpeech[f + g] && g < 5) g++; if (g > 0 && g < 5 && f + g < n) { for (let k = 0; k < g; k++) isSpeech[f + k] = true; } }
+  }
+  let speechFrames = 0, speechLevelSum = 0;
+  for (let f = 0; f < n; f++) if (isSpeech[f]) { speechFrames++; speechLevelSum += levels[f]; }
+  const speechS = speechFrames * 0.02;
+  const speechDb = speechFrames ? speechLevelSum / speechFrames : null;
+  const speechShare = speechS / (samples.length / 16000);
+  const expected = (nSyl || 6) * 0.192;
+  const speechRatio = speechS / expected;
+  const issues = [];
+  if (clippedShare > 0.002) issues.push('clipped');
+  if (snr < 12.1) issues.push('too_noisy');
+  if (speechDb !== null && speechDb < -69.1) issues.push('too_quiet');
+  if (speechRatio < 0.5) issues.push('too_short');
+  if (speechShare < 0.312 || speechS < 0.3) issues.push('mostly_silence');
+  return { issues, snr, speechDb, speechRatio, speechShare };
+}
+const QUALITY_HARD = ['clipped', 'too_noisy', 'too_quiet', 'mostly_silence'];
+
+// ===== V2.2 复合判定（2026-12-20 深夜 91 例离线电池定版） =====
+// V2.1 的 (间隔>=1.2 || 弱词<=1) 中弱词支路是错句漏过的主通道：漏过的 34 个
+// 负样本弱词全 <=1、间隔多为负——读的明明更像另一句，却被弱词支路放进来；
+// 而弱词硬顶又会误杀真实孩子（c01/c02 弱词 4）。故 V2.2 改为：
+//   过 = 时长门 && 距离<=逐句阈值 && (相对间隔>=1.2 || 慢读豁免)
+// 慢读豁免 = 时长比>=2 && 距离<=阈值-1 && 弱词<=1 && 间隔>=0
+// （读得特别慢会天然压低间隔，孩子慢读 s10 间隔仅 +0.4 靠此保住）。
+// 离线成绩：错句漏过 34→4（残余全为 books/pencils 同框句对，声学不可分），
+// 真实孩子样本全过。判定前先过质量门：录音本身不合格不下判定、请重录。
 function judgeV2(testSamples, refs, idx, bounds, wthrs) {
   const thr = PASS_THRESHOLDS[idx];
   let peak = 0;
   for (let i = 0; i < testSamples.length; i++) { const a = Math.abs(testSamples[i]); if (a > peak) peak = a; }
   if (testSamples.length < 4000 || peak < 0.001) return { verdict: 'silent', distance: null, margin: null, weak: null, ratio: 0 };
+  const q = qualityGate(testSamples, SYLLABLES[idx]);
+  const hard = q.issues.filter(x => QUALITY_HARD.includes(x));
+  if (hard.length) return { verdict: 'quality', issues: hard, quality: q, distance: null, margin: null, weak: null, ratio: 0 };
   const a = analyze(testSamples);
   const ref = refs[idx];
   const ratio = ref.speechSec > 0 ? a.speechSec / ref.speechSec : 0;
@@ -312,10 +376,11 @@ function judgeV2(testSamples, refs, idx, bounds, wthrs) {
   const margin = others / (ds.length - 1) - dist;
   const ws = wordScores(ref.feats, a.feats, bounds, wthrs);
   const weak = ws ? ws.filter(w => w.weak).length : 99;
-  const pass = dist <= thr && (margin >= 1.2 || weak <= 1);
-  return { verdict: pass ? 'pass' : 'fail', distance: dist, margin, weak, ratio, words: ws };
+  const slowRescue = ratio >= 2 && dist <= thr - 1 && weak <= 1 && margin >= 0;
+  const pass = dist <= thr && (margin >= 1.2 || slowRescue);
+  return { verdict: pass ? 'pass' : 'fail', distance: dist, margin, weak, ratio, words: ws, quality: q };
 }
 
-const DtwJudge = { mfcc, analyze, dtwDistance, judge, judgeV2, trimSilence, PASS_THRESHOLD, PASS_THRESHOLDS, dtwWithPath, wordScores };
+const DtwJudge = { mfcc, analyze, dtwDistance, judge, judgeV2, trimSilence, PASS_THRESHOLD, PASS_THRESHOLDS, dtwWithPath, wordScores, qualityGate, SYLLABLES };
 if (typeof globalThis !== 'undefined') globalThis.DtwJudge = DtwJudge;
 if (typeof module !== 'undefined' && module.exports) module.exports = DtwJudge;
