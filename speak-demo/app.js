@@ -46,6 +46,7 @@ SENTENCES.forEach((s, i) => {
     '<div class="row">' +
     '<button class="rec-btn" disabled>🎤 录音</button>' +
     '<button class="play-btn">🔊 听带读</button>' +
+    '<button class="my-btn" style="display:none">▶ 听我的</button>' +
     '</div>' +
     '<div class="live-msg"></div>' +
     '<div class="retry-ctx"></div>' +
@@ -53,7 +54,28 @@ SENTENCES.forEach((s, i) => {
   cardsEl.appendChild(card);
   card.querySelector('.rec-btn').addEventListener('click', () => toggleRecord(i));
   card.querySelector('.play-btn').addEventListener('click', () => playSegment(i));
+  card.querySelector('.my-btn').addEventListener('click', () => playMine(i));
 });
+
+// ===== 我的录音回放：录音只存本机，录完自动挂到本卡「听我的」，点开即播最近一条 =====
+const myPlayer = new Audio();
+const myUrls = {}; // idx -> objectURL（本卡最近一条录音）
+function storeRecording(idx, word, blob, mime) {
+  recordings.push({ idx, word: word || null, blob, mime });
+  updateExport();
+  if (myUrls[idx]) URL.revokeObjectURL(myUrls[idx]);
+  myUrls[idx] = URL.createObjectURL(blob);
+  const btn = document.querySelector('#card-' + idx + ' .my-btn');
+  if (btn) btn.style.display = '';
+}
+function playMine(i) {
+  const url = myUrls[i];
+  if (!url) return;
+  try { player.pause(); } catch (e) { /* 忽略 */ }
+  try { wordPlayer.pause(); } catch (e) { /* 忽略 */ }
+  myPlayer.src = url;
+  myPlayer.play();
+}
 
 // ===== 带读播放（full.mp3 句段） =====
 let segEnd = -1;
@@ -421,8 +443,7 @@ async function finishCaptureAndProcess() {
   try {
     const samples = PCM.resampleTo16k(PCM.concat(chunks), sampleRate);
     const blob = new Blob([PCM.encodeWav16(samples)], { type: 'audio/wav' });
-    recordings.push({ idx: t.idx, word: t.word || null, blob, mime: 'audio/wav' });
-    updateExport();
+    storeRecording(t.idx, t.word, blob, 'audio/wav');
     await processSamples(t, samples);
   } catch (e) {
     showMsg(t.idx, '录音处理出了点问题，可以直接重试');
@@ -518,8 +539,7 @@ async function startRecording(target) {
         setRecBtns(t.idx, false, t.kind === 'word' ? t.word : null, t.mode);
         try {
           const blob = new Blob(recChunks, { type: mr.mimeType || 'audio/webm' });
-          recordings.push({ idx: t.idx, word: t.word || null, blob, mime: blob.type });
-          updateExport();
+          storeRecording(t.idx, t.word, blob, blob.type);
           await processRecording(t, blob);
         } catch (e) {
           showMsg(t.idx, '录音处理出了点问题，可以直接重试');
