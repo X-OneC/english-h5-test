@@ -36,8 +36,7 @@ async function loadRefs() {
     SENTENCES.forEach((s, i) => {
       const a = Math.floor(s.seg[0] * 16000), b = Math.floor(s.seg[1] * 16000);
       const segSamples = pcm16.slice(a, b);
-      const trimmed = DJ.trimSilence(segSamples);
-      refs[i] = { feats: DJ.mfcc(segSamples), speechSec: trimmed.length / 16000 };
+      refs[i] = DJ.analyze(segSamples); // {feats, speechSec}，已去静音帧
     });
     try { ctx.close(); } catch (e) { /* 忽略 */ }
     engineReady = true;
@@ -253,7 +252,7 @@ async function processRecording(i, cap) {
   showMsg(i, '判定中…');
   await new Promise((r) => setTimeout(r, 30));
   const ref = refs[i];
-  const r = DJ.judge(samples, ref.feats, ref.speechSec);
+  const r = DJ.judge(samples, ref);
   showMsg(i, '');
   const durTxt = '录音时长：' + (samples.length / 16000).toFixed(1) + ' 秒';
   if (r.verdict === 'silent') {

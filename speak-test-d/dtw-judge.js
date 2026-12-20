@@ -84,9 +84,40 @@ function trimSilence(x) {
   return x.slice(a * frame, (b + 1) * frame);
 }
 
+// ---- 帧能量（与 MFCC 帧同 hop 对齐），供去静音帧使用 ----
+function frameEnergies(x) {
+  const n = Math.floor(x.length / HOP);
+  const e = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let s = 0;
+    for (let k = 0; k < HOP; k++) { const v = x[i * HOP + k]; s += v * v; }
+    e[i] = s / HOP;
+  }
+  return e;
+}
+
+// ---- 分析：裁剪 -> MFCC -> 去静音帧（能量 ≤ 峰值 1% 的帧丢弃）----
+// 2026-12-20 真机慢读实测：逐词停顿的静音帧曾把距离从 13.9 抬到 17.3 误判不过；
+// 去静音帧后正样本 12.5–13.9、数字段 15.5–15.7，分离恢复（离线全样本验证）。
+function analyze(input) {
+  const x = trimSilence(input);
+  const featsAll = mfccRaw(x);
+  const e = frameEnergies(x);
+  let peak = 0;
+  for (let i = 0; i < e.length; i++) if (e[i] > peak) peak = e[i];
+  const feats = [];
+  const m = Math.min(e.length, featsAll.length);
+  for (let i = 0; i < m; i++) if (e[i] > peak * 0.01) feats.push(featsAll[i]);
+  return { feats: feats.length ? feats : featsAll, speechSec: feats.length * 0.01 };
+}
+
 // ---- MFCC + 一阶差分 + CMN，返回帧数组（每帧 26 维 Float32Array）----
 function mfcc(input) {
-  let x = trimSilence(input);
+  return analyze(input).feats;
+}
+
+function mfccRaw(input) {
+  let x = input;
   if (x.length < WIN) {
     const p = new Float32Array(WIN);
     p.set(x);
@@ -169,22 +200,20 @@ function dtwDistance(a, b) {
 }
 
 // ---- 对外判定 ----
-// refFeats: 参照（带读）特征；testSamples: 用户录音 16k float
+// ref: analyze() 的参照结果 {feats, speechSec}；testSamples: 用户录音 16k float
 // 返回 {verdict: 'pass'|'fail'|'short'|'silent', distance, ratio}
-const PASS_THRESHOLD = 15.5; // 校准：正样本 max 14.22 / 负样本 min 16.86 中点附近（成人声线，待孩子样本再校准）
-function judge(testSamples, refFeats, refSpeechSec) {
+const PASS_THRESHOLD = 14.7; // 去静音帧后校准：正样本（含真机慢读）max 13.89 / 负样本 min 15.47 中点（成人声线，待孩子样本再校准）
+function judge(testSamples, ref) {
   let peak = 0;
   for (let i = 0; i < testSamples.length; i++) { const a = Math.abs(testSamples[i]); if (a > peak) peak = a; }
   if (testSamples.length < 4000 || peak < 0.001) return { verdict: 'silent', distance: null, ratio: 0 };
-  const trimmed = trimSilence(testSamples);
-  const speechSec = trimmed.length / SR;
-  const ratio = refSpeechSec > 0 ? speechSec / refSpeechSec : 0;
+  const a = analyze(testSamples);
+  const ratio = ref.speechSec > 0 ? a.speechSec / ref.speechSec : 0;
   if (ratio < 0.5) return { verdict: 'short', distance: null, ratio };
-  const feats = mfcc(testSamples);
-  const d = dtwDistance(refFeats, feats);
+  const d = dtwDistance(ref.feats, a.feats);
   return { verdict: d <= PASS_THRESHOLD ? 'pass' : 'fail', distance: d, ratio };
 }
 
-const DtwJudge = { mfcc, dtwDistance, judge, trimSilence, PASS_THRESHOLD };
+const DtwJudge = { mfcc, analyze, dtwDistance, judge, trimSilence, PASS_THRESHOLD };
 if (typeof globalThis !== 'undefined') globalThis.DtwJudge = DtwJudge;
 if (typeof module !== 'undefined' && module.exports) module.exports = DtwJudge;
