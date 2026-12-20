@@ -288,7 +288,10 @@ function wordScores(refFeats, testFeats, bounds, thresholds) {
     const i1 = Math.max(i0 + 1, Math.floor(b * refFeats.length));
     let s = 0; for (let i = i0; i < i1; i++) s += prof[i];
     const score = s / (i1 - i0);
-    return { word, score, weak: score > thresholds[k] };
+    // pct：逐词百分制（相对分：词距离对该词阈值的换算，与 Pronunciada 的人类校准分不同）
+    // covered：宽松覆盖（距离 <= 1.5 倍阈值）——只判「这个词的位置有没有读到」，不判读得好不好
+    const pct = Math.round(100 / (1 + Math.exp((score - thresholds[k]) / 3)));
+    return { word, score, pct, weak: score > thresholds[k], covered: score <= thresholds[k] * 1.5 };
   });
 }
 
@@ -369,7 +372,7 @@ function judgeV2(testSamples, refs, idx, bounds, wthrs) {
   const a = analyze(testSamples);
   const ref = refs[idx];
   const ratio = ref.speechSec > 0 ? a.speechSec / ref.speechSec : 0;
-  if (ratio < 0.5) return { verdict: 'short', distance: null, margin: null, weak: null, ratio };
+  if (ratio < 0.5) return { verdict: 'short', distance: null, margin: null, weak: null, ratio, score: null, completeness: Math.round(100 * ratio) };
   const ds = refs.map(r => dtwDistance(r.feats, a.feats));
   const dist = ds[idx];
   let others = 0; for (let j = 0; j < ds.length; j++) if (j !== idx) others += ds[j];
@@ -378,7 +381,22 @@ function judgeV2(testSamples, refs, idx, bounds, wthrs) {
   const weak = ws ? ws.filter(w => w.weak).length : 99;
   const slowRescue = ratio >= 2 && dist <= thr - 1 && weak <= 1 && margin >= 0;
   const pass = dist <= thr && (margin >= 1.2 || slowRescue);
-  return { verdict: pass ? 'pass' : 'fail', distance: dist, margin, weak, ratio, words: ws, quality: q };
+  // ===== V2.3 出分层（学 Pronunciada 的报表形态：总分 + 逐词分 + 完整度单列） =====
+  // 总分是相对分：距离对本句阈值的换算（过线≈66 分，明显好≈90+）；
+  // 间隔为负（读起来更像另一句）时封顶 45——借 Pronunciada 的短句封顶思想：
+  // 分数不许高于证据支持的程度。且总分与判定不许打架：不过时封顶 59。
+  // 完整度只测「词位读满没有」= 宽松词覆盖（1.5 倍阈值），与总分分开报。
+  // 不用弱词占比（孩子每个词都超成人词阈值时会把完整度冤成个位数），
+  // 不用时长比（孩子发音时长天然短、慢速带读参照天然长，两头都不准）。
+  // 已知边界：「只读后半句」会把前半的词位也松松对上，完整度会高估——
+  // 那种读法由总分与判定拦（59 分封顶），完整度不负责抓它；音素级完整度我们没有。
+  // 注意：这是相对分，不是 Pronunciada 那种对齐人类评分的校准分；校准靠后续标注样本拟合。
+  let score = 100 / (1 + Math.exp((dist - thr - 1.5) / 2.2));
+  if (margin < 0) score = Math.min(score, 45);
+  if (!pass) score = Math.min(score, 59);
+  score = Math.round(score);
+  const completeness = ws && ws.length ? Math.round(100 * ws.filter(w => w.covered).length / ws.length) : null;
+  return { verdict: pass ? 'pass' : 'fail', distance: dist, margin, weak, ratio, words: ws, quality: q, score, completeness };
 }
 
 const DtwJudge = { mfcc, analyze, dtwDistance, judge, judgeV2, trimSilence, PASS_THRESHOLD, PASS_THRESHOLDS, dtwWithPath, wordScores, qualityGate, SYLLABLES };

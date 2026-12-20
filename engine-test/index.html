@@ -36,7 +36,7 @@
 </head>
 <body>
 <h1>发音判定 · 三方同台测试</h1>
-<div class="sub">第 1 课 5 句。点「录音」，听到「滴」一声后读英文，读完再点一次停止。<b>同一段录音</b>同时送三家判定：<b>我们现行 V2.2</b>（声学比对）、<b>Pronunciada</b>（52MB 端侧评测模型）、<b>OpenPronounce</b>（双大模型评测），结果并排显示。录音经加密连接传到测试服务器打分，服务器测完即弃、不留存；想留样本就点每句的「⬇ 存下这段录音」存到手机。</div>
+<div class="sub">第 1 课 5 句。点「录音」，听到「滴」一声后读英文，读完再点一次停止。<b>同一段录音</b>同时送三家判定：<b>我们现行 V2.2</b>（声学比对）、<b>Pronunciada</b>（52MB 端侧评测模型）、<b>OpenPronounce</b>（双大模型评测），结果并排显示。录音经加密连接传到测试服务器打分，测完即弃、不留存。</div>
 <div id="cards"></div>
 <div class="sub">说明：两个引擎都用成人学习者数据训练，对低龄童声的表现是本轮测试的重点观察项；schoolbag 不在 Pronunciada 的词典里（它会提示 OOV），分数照常给出。</div>
 
@@ -163,7 +163,6 @@ SENTENCES.forEach((s,i)=>{
   div.innerHTML='<div class="cn">'+(i+1)+'. '+s.cn+'</div><div class="en">'+s.en+'</div>'+
     '<div class="btns"><button class="rec">🎙 录音</button>'+
     '<button class="play" disabled>▶ 回放录音</button>'+
-    '<a class="save" style="display:none;font-size:14px;color:#2563eb;text-decoration:none;padding:9px 4px">⬇ 存下这段录音</a>'+
     '<span class="vol"><i></i><i></i><i></i><i></i><i></i></span></div>'+
     '<div class="cols" style="display:none">'+
     '<div class="col"><h3>我们 · V2.2</h3><div class="body"><span class="meta">还没测</span></div></div>'+
@@ -171,7 +170,7 @@ SENTENCES.forEach((s,i)=>{
     '<div class="col"><h3>OpenPronounce</h3><div class="body"><span class="meta">还没测</span></div></div>'+
     '</div>';
   cardsEl.appendChild(div);
-  const els={ rec:div.querySelector('.rec'), play:div.querySelector('.play'), save:div.querySelector('.save'), vol:div.querySelector('.vol'), cols:div.querySelector('.cols'),
+  const els={ rec:div.querySelector('.rec'), play:div.querySelector('.play'), vol:div.querySelector('.vol'), cols:div.querySelector('.cols'),
               colO:div.querySelectorAll('.col')[0].querySelector('.body'),
               colA:div.querySelectorAll('.col')[1].querySelector('.body'), colB:div.querySelectorAll('.col')[2].querySelector('.body') };
   cardEls.push(els);
@@ -236,10 +235,6 @@ async function scoreBoth(i, samples){
   if(els.playUrl) URL.revokeObjectURL(els.playUrl);
   els.playUrl=URL.createObjectURL(new Blob([wav], { type:'audio/wav' }));
   els.play.disabled=false;
-  const d=new Date(), pad=n=>String(n).padStart(2,'0');
-  els.save.href=els.playUrl;
-  els.save.download='kid-s'+(i+1)+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.wav';
-  els.save.style.display='inline-block';
   const text=SENTENCES[i].en;
   const postOnce=(url)=>fetch(API_BASE+url, { method:'POST', headers:{'Content-Type':'audio/wav'}, body:wav }).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
   // 隧道换址时旧地址会失效：失败后刷新配置再重试一次，用户基本无感
@@ -255,11 +250,11 @@ function renderO(el, p, ms){
   if(p.verdict==='silent'||p.verdict==='short'){ el.innerHTML='<span class="big" style="color:#d33">不过</span><div class="meta">'+p.label+'</div>'; return; }
   if(p.verdict==='quality'){ const why={too_noisy:'周围太吵',too_quiet:'声音太小',mostly_silence:'没录到什么声音',clipped:'声音爆了'}; el.innerHTML='<span class="big" style="color:#e8890c">先不判定</span><div class="meta">录音质量问题：'+p.issues.map(x=>why[x]||x).join('、')+'（V2.2 质量门）<br>用时 '+(ms/1000).toFixed(1)+' 秒</div>'; return; }
   const pass=p.verdict==='pass';
-  let h='<span class="big" style="color:'+(pass?'#2f9e44':'#d33')+'">'+(pass?'✓ 过':'✗ 不过')+'</span>'+
-    '<div class="meta">相似距离 '+p.distance+'（过线 ≤'+p.threshold+'）· 相对间隔 '+(p.margin>=0?'+':'')+p.margin+'（V2.2：需 ≥1.2，慢读豁免除外）· 弱词 '+p.weak+' 个<br>用时 '+(ms/1000).toFixed(1)+' 秒</div>';
+  let h='<span class="big" style="color:'+(pass?'#2f9e44':'#d33')+'">'+(pass?'✓ 过':'✗ 不过')+(p.score!=null?' · '+p.score+' 分':'')+'</span>'+
+    '<div class="meta">完整度 '+(p.completeness!=null?p.completeness:'—')+' · 相似距离 '+p.distance+'（过线 ≤'+p.threshold+'）· 相对间隔 '+(p.margin>=0?'+':'')+p.margin+'（V2.2：需 ≥1.2，慢读豁免除外）· 弱词 '+p.weak+' 个<br>用时 '+(ms/1000).toFixed(1)+' 秒</div>';
   if(p.words&&p.words.length){
-    h+='<div class="chips">'+p.words.map(w=>'<span class="chip '+(w.weak?'bad':'')+'">'+w.word+' '+w.dist+'</span>').join('')+'</div>';
-    h+='<div class="meta">逐词距离，红 = 超过该词阈值（弱词）</div>';
+    h+='<div class="chips">'+p.words.map(w=>'<span class="chip '+(w.weak?'bad':'')+'">'+w.word+' '+(w.score!=null?w.score+'分':'')+'</span>').join('')+'</div>';
+    h+='<div class="meta">逐词分（相对分），红 = 弱词；总分/完整度为 V2.3 相对分，未做人类评分校准</div>';
   }
   el.innerHTML=h;
 }
