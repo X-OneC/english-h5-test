@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>引擎创建诊断</title>
+<style>body{font-family:monospace;padding:12px;font-size:13px;line-height:1.6}pre{white-space:pre-wrap;word-break:break-all;background:#f6f6f6;padding:10px;border-radius:8px}</style>
+</head>
+<body>
+<h3>引擎创建诊断（A 官方默认 / B +beam_search / C +热词）</h3>
+<div id="status">加载中…</div>
+<pre id="log"></pre>
+<script>
+  window.__logs = [];
+  function collect(s) {
+    window.__logs.push(String(s));
+    var el = document.getElementById('log');
+    if (el) el.textContent = window.__logs.join('\n');
+  }
+  window.Module = {};
+  Module.locateFile = function (path, scriptDirectory) { return scriptDirectory + path; };
+  Module.print = collect;
+  Module.printErr = collect;
+</script>
+<script src="sherpa-onnx-asr.js"></script>
+<script src="sherpa-onnx-wasm-main-asr.js"></script>
+<script src="diag.js?v=1220d"></script>
+</body>
+</html>
