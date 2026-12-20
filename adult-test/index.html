@@ -30,6 +30,12 @@
   .chip.mid { background: #fdf3e0; }
   .chip.bad { background: #fde8e8; color: #b02a2a; }
   .weakline { color: #e8890c; font-size: 13px; margin-top: 7px; }
+  .en .w-weak { color: #d33; font-weight: 700; }
+  .en .w-mid { color: #e8890c; font-weight: 600; }
+  .cmp { font-size: 14px; margin-top: 8px; }
+  .cmp .up { color: #2f9e44; font-weight: 700; }
+  .cmp .down { color: #d33; font-weight: 700; }
+  .att { color:#999; font-size:12px; font-weight:400; }
   .err { color: #d33; font-size: 14px; }
 </style>
 </head>
@@ -187,14 +193,36 @@ async function scoreSamples(i, samples){
 function renderResult(i, r, ms){
   const els = cardEls[i];
   els.result.style.display = 'block';
+  els.attempts.push({ total: r.total, scores: r.words.map(w => w.score) });
+  const n = els.attempts.length;
+  const prev = n > 1 ? els.attempts[n-2] : null;
+  // 句中标红：弱词直接标在英文句子里
+  els.enEl.innerHTML = SENTENCES[i].words.map((w, wi) => {
+    const sc = r.words[wi].score;
+    const cls = sc < 60 ? 'w-weak' : (sc < 80 ? 'w-mid' : '');
+    return cls ? '<span class="' + cls + '">' + w.text + '</span>' : w.text;
+  }).join(' ');
   let h = '<span class="big">' + r.total + '%</span> <span class="meta">总分</span>' +
+    (n > 1 ? ' <span class="att">第 ' + n + ' 次读</span>' : '') +
     '<div class="meta">准确 ' + r.accuracy + '% · 完整度 ' + r.completeness + '%' + (ms ? '<br>用时 ' + (ms/1000).toFixed(1) + ' 秒（本地计算）' : '') + '</div>';
-  h += '<div class="chips">' + r.words.map(w =>
-    '<span class="chip ' + (w.score < 60 ? 'bad' : (w.score < 80 ? 'mid' : '')) + '">' + w.text + ' ' + w.score + '</span>').join('') + '</div>';
+  if(prev){
+    const d = r.total - prev.total;
+    h += '<div class="cmp">上次 ' + prev.total + '% → 这次 ' + r.total + '% ' +
+      (d > 0 ? '<span class="up">（+' + d + '，进步了）</span>' : (d < 0 ? '<span class="down">（' + d + '）</span>' : '（持平）')) + '</div>';
+  }
+  h += '<div class="chips">' + r.words.map((w, wi) => {
+    let delta = '';
+    if(prev && prev.scores[wi] != null){
+      const dd = w.score - prev.scores[wi];
+      if(Math.abs(dd) >= 5) delta = ' (' + (dd > 0 ? '+' : '') + dd + ')';
+    }
+    return '<span class="chip ' + (w.score < 60 ? 'bad' : (w.score < 80 ? 'mid' : '')) + '">' + w.text + ' ' + w.score + delta + '</span>';
+  }).join('') + '</div>';
   const weak = [];
   r.words.forEach(w => w.phones.forEach(p => { if(p.score < 60) weak.push(w.text + ' 的 /' + p.ipa + '/ ' + p.score + ' 分'); }));
   if(weak.length) h += '<div class="weakline">弱音：' + weak.join('；') + '</div>';
   els.result.innerHTML = h;
+  els.rec.textContent = '🎙 再读一遍';
 }
 
 // ===== 卡片 =====
@@ -214,7 +242,8 @@ SENTENCES.forEach((s, i) => {
     '<div class="result"></div>';
   cardsEl.appendChild(div);
   const els = { rec: div.querySelector('.rec'), play: div.querySelector('.play'), save: div.querySelector('.save'),
-                vol: div.querySelector('.vol'), result: div.querySelector('.result'), playUrl: null, busy: false };
+                vol: div.querySelector('.vol'), result: div.querySelector('.result'), enEl: div.querySelector('.en'),
+                playUrl: null, busy: false, attempts: [] };
   cardEls.push(els);
   els.rec.onclick = async () => {
     if(els.busy) return;
@@ -264,8 +293,11 @@ async function runSelftest(){
     const samples = new Float32Array(n);
     for(let k=0;k<n;k++) samples[k] = v.getInt16(44 + k*2, true) / 32768;
     await scoreSamples(0, samples);
+    await scoreSamples(0, samples);
+    const marked = cardEls[0].enEl.innerHTML.indexOf('w-mid') >= 0 || cardEls[0].enEl.innerHTML.indexOf('w-weak') >= 0;
+    const cmp = cardEls[0].result.innerHTML.indexOf('上次') >= 0;
     const r = cardEls[0].result.textContent;
-    document.title = 'SELFTEST OK ' + r.slice(0, 60);
+    document.title = 'SELFTEST OK mark=' + marked + ' cmp=' + cmp + ' ' + r.slice(0, 50);
     const d = document.createElement('div'); d.id = 'selftest-result'; d.textContent = r;
     document.body.appendChild(d);
   }catch(e){
