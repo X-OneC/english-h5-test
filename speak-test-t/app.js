@@ -52,7 +52,9 @@ Module.onRuntimeInitialized = function () {
         nemoCtc: { model: '' },
         toneCtc: { model: '' },
         tokens: './tokens.txt', numThreads: 1, provider: 'cpu', debug: 0,
-        modelType: '', modelingUnit: 'bpe', bpeVocab: '',
+        // 注意：此模型热词按 tokens.txt 逐 token 空格切分（官方 wasm 默认 cjkchar 单位）；
+        // 误设 bpe 又不给 bpeVocab 会导致引擎创建失败 handle=0（2026-12-20 自检实证）
+        modelType: '', modelingUnit: 'cjkchar', bpeVocab: '',
       },
       decodingMethod: 'modified_beam_search',
       maxActivePaths: 4,
