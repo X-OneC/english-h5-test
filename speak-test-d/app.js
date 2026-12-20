@@ -252,7 +252,8 @@ async function processRecording(i, cap) {
   showMsg(i, '判定中…');
   await new Promise((r) => setTimeout(r, 30));
   const ref = refs[i];
-  const r = DJ.judge(samples, ref);
+  const thr = DJ.PASS_THRESHOLDS[i];
+  const r = DJ.judge(samples, ref, thr);
   showMsg(i, '');
   const durTxt = '录音时长：' + (samples.length / 16000).toFixed(1) + ' 秒';
   if (r.verdict === 'silent') {
@@ -263,7 +264,7 @@ async function processRecording(i, cap) {
     const pass = r.verdict === 'pass';
     resEl.innerHTML =
       (pass ? '<span class="pass">✓ 过了</span>' : '<span class="fail">✗ 没过</span>') +
-      '<br><span class="heard">' + durTxt + '｜相似距离：' + r.distance.toFixed(1) + '（≤' + DJ.PASS_THRESHOLD + ' 算过，越小越像）</span>';
+      '<br><span class="heard">' + durTxt + '｜相似距离：' + r.distance.toFixed(1) + '（本句 ≤' + thr + ' 算过，越小越像）</span>';
   }
 }
 

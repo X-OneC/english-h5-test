@@ -202,8 +202,13 @@ function dtwDistance(a, b) {
 // ---- 对外判定 ----
 // ref: analyze() 的参照结果 {feats, speechSec}；testSamples: 用户录音 16k float
 // 返回 {verdict: 'pass'|'fail'|'short'|'silent', distance, ratio}
-const PASS_THRESHOLD = 14.7; // 去静音帧后校准：正样本（含真机慢读）max 13.89 / 负样本 min 15.47 中点（成人声线，待孩子样本再校准）
-function judge(testSamples, ref) {
+// 逐句阈值：每句的「天然距离」不同（跨 3 个声线正确读实测：句2 普遍比句1 远 1 分左右），
+// 用同一把尺时句2 的正确读会被误杀（l 真机 14.9 即此例）。
+// 阈值 = 该句跨声线正确读最大距离 + 3.5（l 本人口音偏移量，句1 实测 ≤2.9）。
+const PASS_THRESHOLDS = [14.5, 15.4, 15.0, 12.5, 13.2];
+const PASS_THRESHOLD = PASS_THRESHOLDS[0];
+function judge(testSamples, ref, threshold) {
+  const thr = typeof threshold === 'number' ? threshold : PASS_THRESHOLD;
   let peak = 0;
   for (let i = 0; i < testSamples.length; i++) { const a = Math.abs(testSamples[i]); if (a > peak) peak = a; }
   if (testSamples.length < 4000 || peak < 0.001) return { verdict: 'silent', distance: null, ratio: 0 };
@@ -211,9 +216,9 @@ function judge(testSamples, ref) {
   const ratio = ref.speechSec > 0 ? a.speechSec / ref.speechSec : 0;
   if (ratio < 0.5) return { verdict: 'short', distance: null, ratio };
   const d = dtwDistance(ref.feats, a.feats);
-  return { verdict: d <= PASS_THRESHOLD ? 'pass' : 'fail', distance: d, ratio };
+  return { verdict: d <= thr ? 'pass' : 'fail', distance: d, ratio };
 }
 
-const DtwJudge = { mfcc, analyze, dtwDistance, judge, trimSilence, PASS_THRESHOLD };
+const DtwJudge = { mfcc, analyze, dtwDistance, judge, trimSilence, PASS_THRESHOLD, PASS_THRESHOLDS };
 if (typeof globalThis !== 'undefined') globalThis.DtwJudge = DtwJudge;
 if (typeof module !== 'undefined' && module.exports) module.exports = DtwJudge;
