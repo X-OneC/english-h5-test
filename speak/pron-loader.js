@@ -3,13 +3,16 @@
 // ②口语页打开先查缓存，有则直接初始化、无则立刻下载并显示进度，下完自动初始化；
 // ③只下一次：模型与语言包都进 Cache Storage（缓存名与 pronunciada 官方
 //   WASM 包 index.mjs 内的 CACHE 常量对齐，createScorer 会直接命中）。
-// 模型源是可切换常量：备案后迁自有 CDN 只改下面两个 URL（缓存按 URL 命中，
-// 换源后会重新下载一次，属预期）。
+// 模型源：同源托管（2026-12-21 l 23:11 紧急修：HF 源国内下不动、真机卡 0%）。
+// 模型文件就放在本脚本同目录的 models/ 下（随仓库走 GitHub Pages 同源）：
+// 页面能打开，模型就能下。源仍是常量：备案后迁自有 CDN 只改下面两行
+//（缓存按 URL 命中，换源后会重新下载一次，属预期）。
 'use strict';
 (function () {
-  var FILES_BASE = 'https://huggingface.co/spaces/kimitonatsu/pronunciada/resolve/main/models/';
-  var MODEL_URL = FILES_BASE + 'model.onnx';            // 约 52MB，全语言共用
-  var BUNDLE_URL = FILES_BASE + 'pronunciada-en.bin';    // 英语语言包
+  var SCRIPT_BASE = (document.currentScript && document.currentScript.src)
+    ? document.currentScript.src.replace(/[^/]*$/, '') : '';
+  var MODEL_URL = SCRIPT_BASE + 'models/model.onnx';            // 约 52MB，全语言共用
+  var BUNDLE_URL = SCRIPT_BASE + 'models/pronunciada-en.bin';    // 英语语言包
   var CACHE_NAME = 'pronunciada-1';                      // 与官方 index.mjs 的 CACHE 对齐，勿改
 
   function urls() { return [MODEL_URL, BUNDLE_URL]; }
@@ -126,7 +129,7 @@
     el.style.display = '';
     el.innerHTML = '';
     var span = document.createElement('span');
-    span.textContent = '评分模型下载失败，正在用备用判定。';
+    span.textContent = '评分模型下载失败，请重试。';
     var btn = document.createElement('button');
     btn.textContent = '重试下载';
     btn.setAttribute('style', 'margin-left:8px;font-size:13px;padding:2px 10px;border-radius:999px;border:0;background:#fff;color:#222;');
