@@ -329,7 +329,11 @@
   function weakChipsHtml(r) {
     const weak = r.words ? r.words.filter(w => w.weak) : [];
     if (!weak.length) return '';
-    return '<br>这几个词再清楚一点：' + weak.map(w =>
+    // 弱词区标题跟标签走（2026-12-21 l 真机定的）：列出的词全部/大部是「漏掉啦」时标题说「没听到」，
+    // 混合或以「没读清楚」为主时才说「再清楚一点」——别满屏漏掉啦还让人再清楚一点，自相矛盾。
+    const missed = weak.filter(w => !w.covered).length;
+    const head = missed * 2 > weak.length ? '这几个词没听到：' : '这几个词再清楚一点：';
+    return '<br>' + head + weak.map(w =>
       '<span class="spk-weakchip" data-word="' + w.word + '">▶ ' + w.word +
       '<span class="spk-tag">' + (w.covered ? '没读清楚' : '漏掉啦') + '</span></span>').join('');
   }
@@ -364,7 +368,9 @@
       setChip(i, '再练一次', 'retry');
       // 最低分档（2026-12-21 l 真机定的）：总分 ≤15（如完整度 0、整句没读出来）不是「差一点」，
       // 标题/正文换成先听词再读的引导；只读现成分数决定文案，不碰判定。warn 中档与 pass 档文案不变。
-      const lowBand = r.score <= 15;
+      // 分档加完整度维度（同日晚 l 真机补）：完整度 ≤20 时不论总分一律走最低分档——
+      // 如总分 51 但完整度 14、满屏「漏掉啦」，说「就差一点/看看标出来的地方」自相矛盾。
+      const lowBand = r.score <= 15 || r.completeness <= 20;
       const mainLine = lowBand ? '别急，点任意一个词先听听，再读一次。'
         : (r.failReason === 'fluency' ? '内容都读对了，就是卡得有点久。' : '看看下面标出来的地方。');
       showFb(i, 'warn',
