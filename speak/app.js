@@ -84,8 +84,17 @@
     micBtn.addEventListener('contextmenu', (ev) => ev.preventDefault()); // 长按不许弹系统菜单
   }
   // 处理函数内再设一道同口径的锁：disabled 已能挡真实点击与 .click()，这里防合成事件直调
-  if (listenBtn) listenBtn.addEventListener('click', () => { if (els && curIdx < els.length && st && st[curIdx].tried && recIdx === -1) playRef(curIdx); });
-  if (mineBtn) mineBtn.addEventListener('click', () => { if (els && curIdx < els.length && st && st[curIdx].lastSamples && recIdx === -1) playMine(curIdx); });
+  // 底栏两键 toggle（2026-12-21 l 真机补）：自己正在播时再点一次 = 停（不是重头播），停下立即恢复常态
+  if (listenBtn) listenBtn.addEventListener('click', () => {
+    if (!(els && curIdx < els.length && st && recIdx === -1)) return;
+    if (barPlay && barPlay.kind === 'ref' && !player.paused) { stopBarPlay(); return; }
+    if (st[curIdx].tried) playRef(curIdx);
+  });
+  if (mineBtn) mineBtn.addEventListener('click', () => {
+    if (!(els && curIdx < els.length && st && recIdx === -1)) return;
+    if (barPlay && barPlay.kind === 'mine' && !player.paused) { stopBarPlay(); return; }
+    if (st[curIdx].lastSamples) playMine(curIdx);
+  });
   if (prevBtn) prevBtn.addEventListener('click', () => goTo(curIdx - 1));
   if (nextBtn) nextBtn.addEventListener('click', () => goTo(curIdx + 1));
   // 顶部插图横幅与跟读页同一张：路径走课文数据（id + illustration 字段），不写死文件名
@@ -287,6 +296,7 @@
     clearSegUi();
     const s = L.sentences[i];
     player.src = L.refFull + '#t=' + s.seg[0] + ',' + s.seg[1];
+    barPlay = { kind: 'ref', endAt: s.seg[1] }; applyBarUi();
     player.play().catch(() => {});
   }
   function playMine(i) {
@@ -294,13 +304,27 @@
     const smp = st[i].lastSamples;
     if (!smp) return;
     player.src = URL.createObjectURL(new Blob([PCM.encodeWav16(smp)], { type: 'audio/wav' }));
-    setMinePlaying(true); // 底栏「听我的」播放态：播完/被其他播放顶替时由 clearSegUi 与 ended 清除
+    barPlay = { kind: 'mine' }; applyBarUi();
     player.play().catch(() => {});
   }
-  // 底栏听我的播放态（与弱词 chip 的 .playing 同语义）：只挂在底栏按钮上，反馈区不再有听我的入口
-  function setMinePlaying(on) {
-    if (mineBtn) mineBtn.classList.toggle('playing', on);
+  /* 底栏两键播放态（2026-12-21 l 真机点名补）：上一轮的「播放态样式」只有听我的挂了个
+     .playing 类——图标是内联 SVG、类里只把米色底轻微加深，真机上等于没切换；播放中再点
+     还是重头播、没有停；听带读干脆没挂任何状态。本轮统一走 barPlay：播放中图标换 ■
+     （与弱词 chip 同款表达）+ .playing 激活样式；状态由 player 的 play/pause/ended 与
+     片段终点检查驱动，抢播走 clearSegUi 清态，点击 toggle 走 stopBarPlay。 */
+  let barPlay = null; // { kind:'mine'|'ref', endAt?:number } endAt 仅听带读（整句文件 #t= 片段）有
+  const ICON_PLAY = 'M8 5v14l11-7z';
+  const ICON_STOP = 'M6 6h12v12H6z';
+  const ICON_SPEAKER = 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z';
+  function setBtnIcon(btn, d) { const p = btn && btn.querySelector('svg path'); if (p) p.setAttribute('d', d); }
+  function applyBarUi() {
+    const mineOn = !!barPlay && barPlay.kind === 'mine';
+    const refOn = !!barPlay && barPlay.kind === 'ref';
+    if (mineBtn) { mineBtn.classList.toggle('playing', mineOn); setBtnIcon(mineBtn, mineOn ? ICON_STOP : ICON_PLAY); }
+    if (listenBtn) { listenBtn.classList.toggle('playing', refOn); setBtnIcon(listenBtn, refOn ? ICON_STOP : ICON_SPEAKER); }
   }
+  function clearBarUi() { if (barPlay) { barPlay = null; applyBarUi(); } }
+  function stopBarPlay() { try { player.pause(); } catch (e) { /* 忽略 */ } clearBarUi(); }
   /* 逐词示范（2026-12-21 l 点名：点弱词 chip 只读这个词，不许播整句）。
      时间戳来源不是判定输出——Pronunciada 适配层逐词只有 {word,pct,weak,covered,phones}，
      raw 结果里的 start/end 是学生录音的时间轴，切老师音频对不上。
@@ -312,11 +336,15 @@
   function setChipPlaying(el, on) {
     if (!el) return;
     el.classList.toggle('playing', on);
+    // 图标住在定宽槽 .spk-pic 里换字形（2026-12-21 l 真机补）：▶/■ 字形宽度不同，
+    // 裸文本节点直接换会把 chip 盒子撑缩、整排跟着跳；槽宽固定后只换字形与颜色。
+    const slot = el.querySelector('.spk-pic');
+    if (slot) { slot.textContent = on ? '■' : '▶'; return; }
     const t = el.childNodes[0];
     if (t && t.nodeType === 3) t.textContent = t.textContent.replace(on ? '▶' : '■', on ? '■' : '▶');
   }
   function clearSegUi() {
-    setMinePlaying(false); // 任何新播放（带读/单词/听我的）接管共用 player 时，旧听我的播放态先清
+    clearBarUi(); // 任何新播放（带读/单词/听我的）接管共用 player 时，底栏两键旧播放态先清
     if (!segPlay) return;
     const el = segPlay.el;
     segPlay = null;
@@ -329,11 +357,15 @@
   }
   player.addEventListener('timeupdate', () => {
     if (segPlay && player.currentTime >= segPlay.endAt) stopSeg();
+    if (barPlay && barPlay.endAt != null && player.currentTime >= barPlay.endAt) stopBarPlay();
   });
-  player.addEventListener('ended', () => { clearSegUi(); setMinePlaying(false); });
-  // 媒体片段播到 end 会自动 pause（不一定触发 ended）：已到段尾的 pause 同样清播放态
+  player.addEventListener('ended', () => { clearSegUi(); });
+  // 底栏播放态跟 player 真实事件走：play 时按 barPlay 补挂（防换源事件时序把状态冲掉），
+  // pause 落在片段终点附近同样清态（媒体片段播完只 pause 不 ended，与 seg 同款口径）
+  player.addEventListener('play', () => { if (barPlay) applyBarUi(); });
   player.addEventListener('pause', () => {
     if (segPlay && player.currentTime >= segPlay.endAt - 0.2) clearSegUi();
+    if (barPlay && barPlay.endAt != null && player.currentTime >= barPlay.endAt - 0.2) clearBarUi();
   });
   function playSeg(src, start, end, el) {
     clearSegUi();
@@ -373,7 +405,7 @@
     const missed = weak.filter(x => !x.w.covered).length;
     const head = missed * 2 > weak.length ? '这几个词没听到：' : '这几个词再清楚一点：';
     return '<br>' + head + weak.map(x =>
-      '<span class="spk-weakchip" data-word="' + x.w.word + '" data-wi="' + x.wi + '">▶ ' + x.w.word +
+      '<span class="spk-weakchip" data-word="' + x.w.word + '" data-wi="' + x.wi + '"><span class="spk-pic">▶</span> ' + x.w.word +
       '<span class="spk-tag">' + (x.w.covered ? '没读清楚' : '漏掉啦') + '</span></span>').join('');
   }
   function fluHtml(r) {
@@ -744,7 +776,7 @@
         if (!w.weak) return;
         const key = i + ':' + w.word;
         if (seenW.has(key)) return; seenW.add(key);
-        weakHtml += '<span class="spk-sumweak" data-word="' + w.word + '" data-sent="' + i + '" data-wi="' + wi + '">▶ <b>' + w.word + '</b>（第' + (i + 1) + '句）<span class="spk-tag">' + (w.covered ? '没读清楚' : '漏掉啦') + '</span></span>';
+        weakHtml += '<span class="spk-sumweak" data-word="' + w.word + '" data-sent="' + i + '" data-wi="' + wi + '"><span class="spk-pic">▶</span> <b>' + w.word + '</b>（第' + (i + 1) + '句）<span class="spk-tag">' + (w.covered ? '没读清楚' : '漏掉啦') + '</span></span>';
       });
       (r.fluencyEvents || []).forEach(ev => {
         const key = i + ':' + ev.type + ':' + ev.word_index;

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>口语训练 · 第 1 课 My Schoolbag</title>
-<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122128">
+<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122129">
 <style>
   /* 全局禁文本选择与长按呼出菜单（2026-12-21 l 真机定的）：孩子长按会弹微信「复制/全选/搜一搜」并出现选区手柄盖住按钮；
      页面无任何文本输入，全局关掉 user-select 与 iOS/微信的 touch-callout，不影响点击与滑动。 */
@@ -64,6 +64,8 @@
   .spk-fbtns button.sysb { background:#8e6cc8; color:#fff; }
   .spk-fbtns button.ghostb { background:#e7e1d2; color:#8a8272; }
   .spk-tag { display:inline-block; background:#fff3e0; color:#9a5b00; border:1px solid #f08c1e; font-size:11px; border-radius:999px; padding:1px 7px; margin-left:5px; vertical-align:middle; }
+  /* chip 播放图标定宽槽：▶/■ 字形宽度不同，槽宽固定、字形居中，换态只变字形与颜色、盒子一像素不动 */
+  .spk-pic { display:inline-block; width:1em; text-align:center; }
   .spk-weakchip { display:inline-block; cursor:pointer; background:#ffd9e8; color:#a4133c; font-weight:700; border-radius:999px; padding:3px 11px; margin:3px 5px 3px 0; font-size:14px; }
   .spk-weakchip.playing { background:#f78fb8; color:#7c0d31; box-shadow:0 0 0 2px #f78fb8 inset; }
   .spk-sumweak.playing { background:#ffe9c9; border-color:#f08c1e; }
@@ -98,9 +100,11 @@
   .spk-sidebtn { flex:1; font-size:15px; padding:8px 10px; min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
   .spk-sidebtn svg { flex:none; }
   #spkListenBtn { background:#8e6cc8; color:#fff; box-shadow:0 4px 14px rgba(142,108,200,.28); }
+  /* 听带读播放态（2026-12-21 l 真机补，与听我的成对）：紫底加深+内圈亮描边，图标换 ■，再点停 */
+  #spkListenBtn.playing { background:#7757ad; box-shadow:0 4px 14px rgba(119,87,173,.32), inset 0 0 0 2px rgba(255,255,255,.65); }
   #spkMineBtn { background:#f1ede2; color:#6b6353; }
-  /* 听我的播放态（2026-12-21 l 定）：深一档米色+内圈描边，播完由 JS 摘除，与弱词 chip 的播放态同语义 */
-  #spkMineBtn.playing { background:#e6dcc0; color:#4a4335; box-shadow:inset 0 0 0 2px #b7a678; }
+  /* 听我的播放态（2026-12-21 l 定，本轮加深）：深一档米色+内圈描边+图标换 ■，播完/被抢播由 JS 摘除，与弱词 chip 的播放态同语义 */
+  #spkMineBtn.playing { background:#e0cfa1; color:#453d2d; box-shadow:inset 0 0 0 2px #9c854a; }
   .spk-micwrap { flex:none; display:flex; flex-direction:column; align-items:center; padding:0 6px; }
   /* 录音瞬时反馈（声波/计时/倒计时/太短提示）一律放反馈区顶部那一行（标语让出的位置），不进底栏：
      底栏只剩纯图标圆键、无键下文字，各状态下高度与行位恒定不跳（2026-12-21 l 定） */
@@ -148,16 +152,16 @@
   </div>
 </div>
 <audio id="spkPlayer" playsinline style="display:none"></audio>
-<script>window.SPK_V="2026122128";</script>
-<script src="vendor/swiper-bundle.min.js?v=2026122128"></script>
-<script src="lesson-p001.js?v=2026122128"></script>
-<script src="pcm.js?v=2026122128"></script>
-<script src="pron-loader.js?v=2026122128"></script>
-<script src="pron-targets-p001.js?v=2026122128"></script>
-<script src="lesson-p002.js?v=2026122128"></script>
-<script src="lesson-p003.js?v=2026122128"></script>
-<script src="pron-targets-p002.js?v=2026122128"></script>
-<script src="pron-targets-p003.js?v=2026122128"></script>
-<script src="app.js?v=2026122128"></script>
+<script>window.SPK_V="2026122129";</script>
+<script src="vendor/swiper-bundle.min.js?v=2026122129"></script>
+<script src="lesson-p001.js?v=2026122129"></script>
+<script src="pcm.js?v=2026122129"></script>
+<script src="pron-loader.js?v=2026122129"></script>
+<script src="pron-targets-p001.js?v=2026122129"></script>
+<script src="lesson-p002.js?v=2026122129"></script>
+<script src="lesson-p003.js?v=2026122129"></script>
+<script src="pron-targets-p002.js?v=2026122129"></script>
+<script src="pron-targets-p003.js?v=2026122129"></script>
+<script src="app.js?v=2026122129"></script>
 </body>
 </html>
