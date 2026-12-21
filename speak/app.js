@@ -1,13 +1,13 @@
 'use strict';
 
-/* ===== 口语训练页（独立产品：中译英 · V2.4 本地判定） =====
+/* ===== 口语训练页（独立产品：中译英 · Pronunciada 唯一判定） =====
    完整版 = 带「说一说」入口的跟读版 + 本口语版的组合（非合并页，2026-12-21 15:33 l 定案）。
    形态：只给中文 → 孩子说英文 → 本地判定 → 结果卡（英文此时才亮出）。
    录音链与 speak-test-zh 同一条已真机验证的链：Web Audio 直采 PCM、采集链常驻、
    等第一帧、滴声后才计入。判定全在本地跑，不依赖服务器。 */
 
 (function () {
-  const DJ = window.DtwJudge, PCM = window.SpeakPCM, WP = window.WORD_PARAMS;
+  const PCM = window.SpeakPCM;
 
   // 课文数据与跟读版同源：由 build-lesson-data.mjs 从 ../<课号>/index.html 的 LESSON
   // 生成 lesson-<课号>.js（window.SPK_LESSON_DATA），本文件不手写课文（2026-12-21 l 定）。
@@ -38,42 +38,10 @@
     illusWrap.hidden = false;
   }
 
-  /* ===== 参照特征（校准同源的老师全句 16k wav，逐句切分算特征） =====
-     参照必须用 judge-ref.wav：用 mp3 解码建参照会让 books 这类临界词的逐词距离
-     漂过阈值、把流利度问题误标成发音弱（2026-12-21 冒烟实测）。 */
-  const refs = L.sentences.map(() => null);
-  let refsReady = false, refsFailed = false, refsLoading = false;
-  function loadRefs() {
-    if (refsReady) return Promise.resolve(true);
-    if (refsLoading) return Promise.resolve(false);
-    refsLoading = true; refsFailed = false;
-    return (async () => {
-      try {
-        const buf = await (await fetch('judge-ref.wav')).arrayBuffer();
-        const AC = window.AudioContext || window.webkitAudioContext;
-        const actx = new AC();
-        const audio = await actx.decodeAudioData(buf);
-        const pcm16 = PCM.resampleTo16k(audio.getChannelData(0), audio.sampleRate);
-        SEG.forEach(([a, b], i) => {
-          refs[i] = DJ.analyze(pcm16.slice(Math.floor(a * 16000), Math.floor(b * 16000)));
-        });
-        try { actx.close(); } catch (e) { /* 忽略 */ }
-        refsReady = true;
-        setStatus('看着中文点「我来读」，听到「滴」一声后说出英文。');
-        return true;
-      } catch (e) {
-        refsFailed = true;
-        setStatus(''); // 同一信息只出现一次：加载失败由每张卡的错误框带「重新加载」承担，顶行不重复
-        return false;
-      } finally {
-        refsLoading = false;
-      }
-    })();
-  }
-
   /* ===== Pronunciada 主判（2026-12-21 l 拍板）：页面打开即初始化——
      缓存有模型则直接就绪，没有则立刻下载（进度走 PronLoader 悬浮条，不等录音才下）；
-     加载失败/环境不支持才退自研 V2.4.1 兜底（judge-v24.js，内容门保留在兜底内）。 ===== */
+     它是唯一判定引擎（l 18:42 定版：取消自研兜底——兜底正是把 123456 判过的
+     那套，两个标准并存等于没有标准）；未就绪/失败时页面只出未就绪态、不出分。 ===== */
   let pronJudge = null, pronState = 'idle', pronWaiters = [];
   function initPron() {
     const PL = window.PronLoader;
@@ -363,29 +331,21 @@
       btnsHtml([{ act: 'again', txt: '🎤 再录一次', cls: 'sysb' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }])); // 减法：听我的录音卡上已有按钮，反馈框不重复
     wireBtns(i, { again: () => toggleRec(i), skip: () => markDone(i, 'unjudged') });
   }
-  function renderError(i, kind) {
-    setChip(i, '待判定', 'sys');
-    if (kind === 'refs') {
-      showFb(i, 'sys',
-        '<span class="spk-ftitle sys-t">☁️ 老师的带读没加载好</span><br>不是你的问题，网络顺了再试。' +
-        btnsHtml([{ act: 'reload', txt: '重新加载', cls: 'sysb' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
-      wireBtns(i, {
-        reload: () => { loadRefs().then(ok => { if (ok) { hideFb(i); if (!st[i].best) setChip(i, '未读', ''); } else renderError(i, 'refs'); }); },
-        skip: () => markDone(i, 'unjudged'),
-      });
-    } else {
-      showFb(i, 'sys',
-        '<span class="spk-ftitle sys-t">☁️ 刚才没判成</span><br>你的录音还在，不用重读。' +
-        btnsHtml([{ act: 'rejudge', txt: '用刚才的录音再判一次', cls: 'sysb' }, { act: 'again', txt: '重新录' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
-      wireBtns(i, {
-        rejudge: () => { if (st[i].lastSamples) judge(i, st[i].lastSamples); },
-        again: () => toggleRec(i),
-        skip: () => markDone(i, 'unjudged'),
-      });
-    }
+  // 判定未就绪态（l 18:42 定版）：Pronunciada 没就绪时只出这个状态——
+  // 明确提示 + 重试入口，不出任何分数、不切任何其他引擎。
+  function renderNotReady(i) {
+    setChip(i, '未就绪', 'sys');
+    showFb(i, 'sys',
+      '<span class="spk-ftitle sys-t">☁️ 评分还没准备好</span><br>评分模型没有加载完成，现在不能判定。你的录音还在，准备好后可以再判一次。' +
+      btnsHtml([{ act: 'retry', txt: '重新加载评分模型', cls: 'sysb' }, { act: 'rejudge', txt: '用刚才的录音再判一次', cls: 'sysb' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
+    wireBtns(i, {
+      retry: () => { pronState = 'idle'; initPron(); hideFb(i); if (!st[i].best) setChip(i, '未读', ''); },
+      rejudge: () => { if (st[i].lastSamples) judge(i, st[i].lastSamples); },
+      skip: () => markDone(i, 'unjudged'),
+    });
   }
 
-  /* ===== 判定（本地同步计算，先让等待态画出来再算） ===== */
+  /* ===== 判定（Pronunciada 唯一引擎；本地同步计算，先让等待态画出来再算） ===== */
   function judge(i, samples) {
     st[i].lastSamples = samples;
     if (pronState === 'loading') {
@@ -395,66 +355,21 @@
       pronWaiters.push([i, samples]);
       return;
     }
-    if (pronState === 'ready' && pronJudge) {
-      let peak = 0;
-      for (let k = 0; k < samples.length; k++) { const a = Math.abs(samples[k]); if (a > peak) peak = a; }
-      if (samples.length < 4000 || peak < 0.001) { renderQuality(i, { verdict: 'silent' }); return; }
-      setChip(i, '老师正在听…', 'sys');
-      showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 老师正在听…</span>');
-      setTimeout(() => {
-        let r;
-        try {
-          r = pronJudge.score(samples, i);
-        } catch (e) {
-          judgeFallback(i, samples);
-          return;
-        }
-        // 内容守卫（承接 V2.4.1 红线）：Pronunciada 评的是发音可接受度、不核对内容，
-        // 实测 TTS 读错句对目标句能给 60–80 分（91 例电池 30 例漏过）——用自研的
-        // 整句证据把关：内容门触发，或间隔 <0（更像另一句）且环境可信时，
-        // 按内容对不上塌缩呈现。孩子正常读间隔恒 >0（kid 五句 0.4–1.5），不误伤；
-        // 自研只把关、不出分，分数口径仍是 Pronunciada 官方。
-        if (refsReady) {
-          try {
-            const dj = DJ.judgeV24(samples, refs, i, WP.bounds[i], WP.thresholds[String(i)]);
-            const snrOk = !dj.quality || dj.quality.snr == null || dj.quality.snr >= 20;
-            if (dj.contentGate || (dj.margin != null && dj.margin < 0 && snrOk)) {
-              r.contentGate = true;
-              r.verdict = 'fail';
-              r.failReason = 'content_mismatch';
-              r.engine = 'pronunciada+dj-guard';
-              const gs = Math.min(15, Math.max(3, Math.round(20 * (r.prob ?? 0))));
-              r.score = Math.min(r.score, gs);
-              r.accuracyScore = Math.min(r.accuracyScore, gs);
-              r.completeness = 0;
-              (r.words || []).forEach(w => { w.weak = true; w.covered = false; w.pct = Math.min(w.pct, 12); });
-              r.weak = (r.words || []).length;
-            }
-          } catch (e) { /* 守卫算不出时以 Pronunciada 结果为准 */ }
-        }
-        st[i].lastResult = r;
-        st[i].best = r;
-        renderResult(i, r);
-      }, 30);
-      return;
-    }
-    judgeFallback(i, samples);
-  }
-  function judgeFallback(i, samples) {
-    if (!refsReady) { renderError(i, 'refs'); return; }
+    if (pronState !== 'ready' || !pronJudge) { renderNotReady(i); return; }
+    let peak = 0;
+    for (let k = 0; k < samples.length; k++) { const a = Math.abs(samples[k]); if (a > peak) peak = a; }
+    if (samples.length < 4000 || peak < 0.001) { renderQuality(i, { verdict: 'silent' }); return; }
     setChip(i, '老师正在听…', 'sys');
     showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 老师正在听…</span>');
     setTimeout(() => {
       let r;
       try {
-        r = DJ.judgeV24(samples, refs, i, WP.bounds[i], WP.thresholds[String(i)]);
+        r = pronJudge.score(samples, i);
       } catch (e) {
-        renderError(i, 'judge');
+        renderNotReady(i);
         return;
       }
       st[i].lastResult = r;
-      if (r.verdict === 'silent' || r.verdict === 'quality') { renderQuality(i, r); return; }
-      if (r.verdict === 'short') { renderShort(i); return; }
       // l 2026-12-21 定：重新读就重新识别判断，最新一次为准（覆盖旧成绩，汇总同步按最新一次）
       st[i].best = r;
       renderResult(i, r);
@@ -586,12 +501,6 @@
       return;
     }
     if (recIdx !== -1) return;
-    if (!refsReady) {
-      if (refsFailed) { renderError(i, 'refs'); return; }
-      if (!refsLoading) loadRefs();
-      showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 老师的带读还在加载</span><br>稍等一下再读。');
-      return;
-    }
     try {
       e.mic.textContent = '⏳ 准备中…';
       hideFb(i);
@@ -673,11 +582,11 @@
       judge(i, s16);
     },
     getState() { return st; },
-    refsReady() { return refsReady; },
+    refsReady() { return pronState === 'ready'; }, // 冒烟钩子旧名，语义已换成 Pronunciada 就绪
+    pronState() { return pronState; },
     swiperIndex() { return swiper ? swiper.activeIndex : -1; },
   };
 
   initState();
-  setStatus('正在准备…');
-  loadRefs();
+  setStatus('看着中文点「我来读」，听到「滴」一声后说出英文。');
 })();

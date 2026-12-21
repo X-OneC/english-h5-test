@@ -70,32 +70,12 @@ console.log('verdict changed vs V2.4.1 (' + changed.length + '):');
 changed.forEach(c => console.log('  ' + c));
 fs.writeFileSync(new URL('./test-pron-results.json', import.meta.url),
   JSON.stringify({ posPass, posTotal, leaks, killed, changed }, null, 1));
-// 混合守卫口径（页面实际行为）：Pron 结果 + 自研内容守卫（contentGate 或 margin<0 且 SNR 可信 → 塌缩）
-import { createRequire } from 'node:module';
-const require2 = createRequire(import.meta.url);
-globalThis.window = globalThis;
-require2('./judge-v24.js');
-require2('./word-params.js');
-const DJ = globalThis.DtwJudge, WP2 = globalThis.WORD_PARAMS;
-const SEG = [[0.30, 1.98], [2.88, 4.64], [5.54, 7.06], [7.96, 9.88], [10.78, 12.62]];
-const teacher = readWav(BASE + 'teacher-full-16k.wav');
-const refs = SEG.map(([a, b]) => DJ.analyze(teacher.slice(Math.floor(a * 16000), Math.floor(b * 16000))));
-function hybrid(samples, idx) {
-  const r = judge.score(samples, idx);
-  const dj = DJ.judgeV24(samples, refs, idx, WP2.bounds[idx], WP2.thresholds[String(idx)]);
-  const snrOk = !dj.quality || dj.quality.snr == null || dj.quality.snr >= 20;
-  if (dj.contentGate || (dj.margin != null && dj.margin < 0 && snrOk)) return { ...r, verdict: 'fail', guarded: true };
-  return { ...r, guarded: false };
-}
-let hPos = 0, hLeaks = [], hKilled = [];
-for (const m of man) {
-  const r = hybrid(readWav(BASE + 'battery91/' + m.file), m.target);
-  if (m.should) { if (r.verdict === 'pass') hPos++; else hKilled.push(m.name); }
-  else if (r.verdict === 'pass') hLeaks.push(m.name);
-}
-console.log(`battery91 under HYBRID (Pron+守卫): pos ${hPos}/${posTotal}, leaks=[${hLeaks.join('；')}], killed=[${hKilled.join('；')}]`);
-fs.writeFileSync(new URL('./test-pron-hybrid.json', import.meta.url),
-  JSON.stringify({ posPass: hPos, posTotal, leaks: hLeaks, killed: hKilled }, null, 1));
+// 唯一引擎静态验收（l 18:42 定版：取消兜底）：产品路径不得引用自研判定，
+// 未就绪必须走 renderNotReady（只提示+重试、不出分）。
+const appSrc = fs.readFileSync(new URL('./app.js', import.meta.url), 'utf8');
+const idxSrc = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+check('产品路径无自研判定引用', !/judgeV24|DtwJudge|judgeFallback|WORD_PARAMS/.test(appSrc) && !idxSrc.includes('judge-v24.js'));
+check('未就绪态存在且不出分', appSrc.includes('renderNotReady') && appSrc.includes('评分还没准备好'));
 
 console.log(fail ? `\n${fail} 条未过` : '\n全部通过');
 process.exit(fail ? 1 : 0);
