@@ -34,6 +34,7 @@ const data = {
   id: LESSON.id,
   title: LESSON.title,
   cnTitle: LESSON.cnTitle,
+  illustration: LESSON.illustration || null,
   refFull: '../' + lessonId + '/' + fullMatch[1],
   sentences: LESSON.sentences.map((s, i) => ({ cn: s.cn, en: s.en, seg: [t.starts[i], t.ends[i]] })),
 };

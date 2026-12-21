@@ -29,6 +29,14 @@
   window.addEventListener('error', (e) => { setStatus('页面出错：' + (e.message || e.type)); });
   const nameEl = document.getElementById('spkKicker');
   if (nameEl) nameEl.textContent = '口语训练 · 第 1 课 · ' + L.title;
+  // 顶部插图横幅与跟读页同一张：路径走课文数据（id + illustration 字段），不写死文件名
+  const illusWrap = document.getElementById('spkIllusWrap');
+  const illusImg = document.getElementById('spkIllus');
+  if (illusWrap && illusImg && L.illustration) {
+    illusImg.src = '../' + L.id + '/' + L.illustration;
+    illusImg.alt = L.title || '';
+    illusWrap.hidden = false;
+  }
 
   /* ===== 参照特征（校准同源的老师全句 16k wav，逐句切分算特征） =====
      参照必须用 judge-ref.wav：用 mp3 解码建参照会让 books 这类临界词的逐词距离

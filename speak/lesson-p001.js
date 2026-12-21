@@ -5,6 +5,7 @@ window.SPK_LESSON_DATA["p001"] = {
   "id": "p001",
   "title": "My Schoolbag",
   "cnTitle": "我的书包",
+  "illustration": "illustration.jpg",
   "refFull": "../p001/audio/full.mp3",
   "sentences": [
     {
