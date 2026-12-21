@@ -1,0 +1,16 @@
+  kid-s1-134612_0_olbl.wav -> pass score=89 acc=89 flu=100 weak=[] events=[] compl=100 dist=11.4 margin=1.5
+PASS | kid s1
+  kid-s2-134710_1_4r42.wav -> pass score=84 acc=84 flu=100 weak=[] events=[] compl=100 dist=13.2 margin=0.4
+PASS | kid s2
+  kid-s3-134812_2_uquo.wav -> pass score=89 acc=89 flu=82 weak=[] events=[books词内卡顿1.33s] compl=100 dist=12.0 margin=1.1
+PASS | kid s3
+  kid-s4-134848_3_6p2h.wav -> fail score=59 acc=59 flu=53 weak=[] events=[in→it停顿1.38s；it→too停顿2.33s] compl=100 dist=11.8 margin=1.0
+PASS | kid s4
+  kid-s5-134919_4_mjuk.wav -> pass score=76 acc=76 flu=100 weak=[] events=[] compl=100 dist=12.1 margin=0.6
+PASS | kid s5
+  case_026.wav -> fail score=59 acc=59 flu=100 weak=[] events=[] compl=100 dist=15.2 margin=0.6
+PASS | 负样本 case_026.wav 不得 pass | fail
+  case_027.wav -> fail score=56 acc=56 flu=100 weak=[] events=[] compl=100 dist=15.5 margin=0.6
+PASS | 负样本 case_027.wav 不得 pass | fail
+
+全部通过
