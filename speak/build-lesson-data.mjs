@@ -29,14 +29,29 @@ function extractJson(source, marker) {
 const LESSON = extractJson(html, 'const LESSON');
 const fullMatch = html.match(/FULL\s*=\s*\{[^}]*normal:\s*"([^"]+)"/);
 if (!fullMatch) throw new Error('找不到 FULL.normal');
+const slowMatch = html.match(/FULL\s*=\s*\{[^}]*slow:\s*"([^"]+)"/);
+if (!slowMatch) throw new Error('找不到 FULL.slow');
 const t = LESSON.timing.normal;
+const wpWords = (LESSON.timing.wp && LESSON.timing.wp.words) || [];
+// 逐词段时间片（现成资产，老师同一声线）：wp 逐词版与整课同源，段数必须与每句词数对齐，对不齐直接报错不许带病生成
+LESSON.sentences.forEach((s, i) => {
+  const nw = s.en.replace(/[.!?]/g, '').split(/\s+/).filter(Boolean).length;
+  if (!wpWords[i] || wpWords[i].length !== nw) {
+    throw new Error(`timing.wp.words[${i}] 段数 ${wpWords[i] ? wpWords[i].length : '无'} 与句词数 ${nw} 不对齐：${s.en}`);
+  }
+});
 const data = {
   id: LESSON.id,
   title: LESSON.title,
   cnTitle: LESSON.cnTitle,
   illustration: LESSON.illustration || null,
   refFull: '../' + lessonId + '/' + fullMatch[1],
-  sentences: LESSON.sentences.map((s, i) => ({ cn: s.cn, en: s.en, seg: [t.starts[i], t.ends[i]] })),
+  // 逐词示范资产（弱词 chip 只读单字用）：refSlow = 逐词停顿版整课音频，wseg[i] = 第 i 句逐词 [start,end]；
+  // refWords + vocabSeg = 生词表音频里每个生词的 [start,end]（键 'w-<词>'）。
+  refSlow: '../' + lessonId + '/' + slowMatch[1],
+  refWords: '../' + lessonId + '/audio/words.mp3',
+  vocabSeg: LESSON.timing.words || {},
+  sentences: LESSON.sentences.map((s, i) => ({ cn: s.cn, en: s.en, seg: [t.starts[i], t.ends[i]], wseg: wpWords[i] })),
 };
 const out =
   '// 自动生成，请勿手改。数据源：../' + lessonId + '/index.html 的 LESSON（与跟读版同源）。\n' +

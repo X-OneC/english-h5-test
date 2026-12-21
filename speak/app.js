@@ -12,7 +12,6 @@
   // 课文数据与跟读版同源：由 build-lesson-data.mjs 从 ../<课号>/index.html 的 LESSON
   // 生成 lesson-<课号>.js（window.SPK_LESSON_DATA），本文件不手写课文（2026-12-21 l 定）。
   const SPK_LESSONS = window.SPK_LESSON_DATA || {};
-  const WORD_AUDIO = { schoolbag: 1, blue: 1, big: 1, put: 1, book: 1, pencil: 1, take: 1, new: 1 };
 
   const qs = new URLSearchParams(location.search);
   const lessonId = SPK_LESSONS[qs.get('lesson')] ? qs.get('lesson') : 'p001';
@@ -228,18 +227,24 @@
     renderCards();
     summaryPlaceholder();
     syncBottomBar();
-    L.sentences.forEach((s, i) => showGuide(i)); // 初始态每句都是未尝试：反馈区顶部先放引导语
+    L.sentences.forEach((s, i) => showGuide(i)); // 初始态每句都是未尝试：空白区先放居中标语
   }
-  // 首屏引导语（2026-12-21 l 定，只加这一行）：未尝试过的句子在反馈区顶部显示，
-  // 一开始录音（hideFb）或出结果（各 render*）即被反馈内容取代；试过的句子回看显示其结果、不再显示。
-  // 文案动作词与长按交互对齐：「按住下面的话筒，说出这句英文」。
+  // 未尝试句子的空白区标语（2026-12-21 l 改定）：原引导语「按住下面的话筒，说出这句英文」
+  // 与句首已有的「把这句说成英文」重复，已删；改为标语「看中文，说英文，练口语」在反馈区
+  // 剩余空间内居中显示（card 挂 spk-tagline-on 后 fb 撑满并居中，见 index.html CSS）。
+  // 状态口径不变：仅未尝试过的句子显示；开始录音/出结果即让位（各 fb 写入路径都清这个类），
+  // 试过的句子回看显示其结果、不再显示标语。
   function showGuide(i) {
     if (!els || !els[i] || st[i].tried) return;
     const fb = els[i].fb;
     fb.className = 'spk-fb';
-    fb.innerHTML = '<span class="spk-guide">按住下面的话筒，说出这句英文</span>';
+    fb.innerHTML = '<span class="spk-tagline">看中文，说英文，练口语</span>';
     fb.style.display = '';
+    els[i].card.classList.add('spk-tagline-on');
     refreshHeight();
+  }
+  function clearTagline(i) {
+    if (els && els[i]) els[i].card.classList.remove('spk-tagline-on');
   }
   // 状态改由底部圆点承担（2026-12-21 l 定，卡内不再有状态 chip）：
   // cls 映射圆点状态色——pass=绿（已过）、retry=橙（再练）、sys=蓝灰（未判定），无 cls=灰（未读）
@@ -252,6 +257,7 @@
     else if (cls === 'sys') d.classList.add('st-sys');
   }
   function showFb(i, cls, html) {
+    clearTagline(i);
     const fb = els[i].fb;
     fb.className = 'spk-fb ' + cls;
     fb.innerHTML = html;
@@ -273,7 +279,7 @@
     fb.style.display = '';
     refreshHeight();
   }
-  function hideFb(i) { els[i].fb.style.display = 'none'; refreshHeight(); }
+  function hideFb(i) { clearTagline(i); els[i].fb.style.display = 'none'; refreshHeight(); }
   function btnsHtml(buttons) {
     return '<div class="spk-fbtns">' + buttons.map(b =>
       '<button data-act="' + b.act + '"' + (b.cls ? ' class="' + b.cls + '"' : '') + '>' + b.txt + '</button>').join('') + '</div>';
@@ -296,26 +302,70 @@
 
   /* ===== 示范播放 ===== */
   function playRef(i) {
+    clearSegUi();
     const s = L.sentences[i];
     player.src = L.refFull + '#t=' + s.seg[0] + ',' + s.seg[1];
     player.play().catch(() => {});
   }
   function playMine(i) {
+    clearSegUi();
     const smp = st[i].lastSamples;
     if (!smp) return;
     player.src = URL.createObjectURL(new Blob([PCM.encodeWav16(smp)], { type: 'audio/wav' }));
     player.play().catch(() => {});
   }
-  function playWordDemo(word, sentIdx) {
+  /* 逐词示范（2026-12-21 l 点名：点弱词 chip 只读这个词，不许播整句）。
+     时间戳来源不是判定输出——Pronunciada 适配层逐词只有 {word,pct,weak,covered,phones}，
+     raw 结果里的 start/end 是学生录音的时间轴，切老师音频对不上。
+     用的是课数据里的现成资产（与跟读版同源、老师同一锁定声线）：
+     生词优先走生词表音频 words.mp3 的段（vocabSeg），其余词走逐词停顿版 full-wp.mp3
+     里该句第 wi 个词的段（wseg，生成时已校验段数与句词数对齐）。
+     旧实现指向不存在的 ../p001/audio/w-<词>.mp3 且非生词一律回退整句，已整段替换。 */
+  let segPlay = null; // { el, endAt }
+  function setChipPlaying(el, on) {
+    if (!el) return;
+    el.classList.toggle('playing', on);
+    const t = el.childNodes[0];
+    if (t && t.nodeType === 3) t.textContent = t.textContent.replace(on ? '▶' : '■', on ? '■' : '▶');
+  }
+  function clearSegUi() {
+    if (!segPlay) return;
+    const el = segPlay.el;
+    segPlay = null;
+    setChipPlaying(el, false);
+  }
+  function stopSeg() {
+    if (!segPlay) return;
+    clearSegUi();
+    try { player.pause(); } catch (e) { /* 忽略 */ }
+  }
+  player.addEventListener('timeupdate', () => {
+    if (segPlay && player.currentTime >= segPlay.endAt) stopSeg();
+  });
+  player.addEventListener('ended', () => { clearSegUi(); });
+  // 媒体片段播到 end 会自动 pause（不一定触发 ended）：已到段尾的 pause 同样清播放态
+  player.addEventListener('pause', () => {
+    if (segPlay && player.currentTime >= segPlay.endAt - 0.2) clearSegUi();
+  });
+  function playSeg(src, start, end, el) {
+    clearSegUi();
+    setChipPlaying(el, true);
+    segPlay = { el, endAt: end };
+    // 与 playRef 同一招：#t= 媒体片段——浏览器先定位到段首再播、到段尾自动停，
+    // 免去手动 seek 在冷加载时抢跑（实测手动 seek 冷启动会先从文件头播出声）。
+    player.src = src + '#t=' + Math.max(0, start).toFixed(3) + ',' + end.toFixed(3);
+    player.play().catch(() => {});
+  }
+  function playWordDemo(word, sentIdx, wordIdx, chipEl) {
     let key = wordKey(word);
     if (key === 'books') key = 'book';
     if (key === 'pencils') key = 'pencil';
-    if (WORD_AUDIO[key]) {
-      player.src = '../p001/audio/w-' + key + '.mp3';
-      player.play().catch(() => {});
-    } else {
-      playRef(sentIdx);
-    }
+    const PAD = 0.06; // 段界放宽 60ms，避免切掉词头词尾（段间本就有停顿，不会串到邻词）
+    const vs = L.vocabSeg && L.vocabSeg['w-' + key];
+    if (vs) { playSeg(L.refWords, vs[0] - PAD, vs[1] + PAD, chipEl); return; }
+    const ws = L.sentences[sentIdx] && L.sentences[sentIdx].wseg && L.sentences[sentIdx].wseg[wordIdx];
+    if (ws) { playSeg(L.refSlow, ws[0] - PAD, ws[1] + PAD, chipEl); return; }
+    playRef(sentIdx); // 数据缺段时的最后兜底（生成器已校验对齐，正常不会走到）
   }
 
   /* ===== 结果渲染（规格第 3 节八态，落在逐句卡片上） ===== */
@@ -327,15 +377,16 @@
     scrollToCard(i + 1);
   }
   function weakChipsHtml(r) {
-    const weak = r.words ? r.words.filter(w => w.weak) : [];
+    // 带上词在句中的序号 wi：判定结果词序与句中词序一致，逐词示范按 wi 取段时间片
+    const weak = r.words ? r.words.map((w, wi) => ({ w, wi })).filter(x => x.w.weak) : [];
     if (!weak.length) return '';
     // 弱词区标题跟标签走（2026-12-21 l 真机定的）：列出的词全部/大部是「漏掉啦」时标题说「没听到」，
     // 混合或以「没读清楚」为主时才说「再清楚一点」——别满屏漏掉啦还让人再清楚一点，自相矛盾。
-    const missed = weak.filter(w => !w.covered).length;
+    const missed = weak.filter(x => !x.w.covered).length;
     const head = missed * 2 > weak.length ? '这几个词没听到：' : '这几个词再清楚一点：';
-    return '<br>' + head + weak.map(w =>
-      '<span class="spk-weakchip" data-word="' + w.word + '">▶ ' + w.word +
-      '<span class="spk-tag">' + (w.covered ? '没读清楚' : '漏掉啦') + '</span></span>').join('');
+    return '<br>' + head + weak.map(x =>
+      '<span class="spk-weakchip" data-word="' + x.w.word + '" data-wi="' + x.wi + '">▶ ' + x.w.word +
+      '<span class="spk-tag">' + (x.w.covered ? '没读清楚' : '漏掉啦') + '</span></span>').join('');
   }
   function fluHtml(r) {
     return (r.fluencyEvents && r.fluencyEvents.length)
@@ -380,7 +431,7 @@
     }
     syncBottomBar(); // 出结果后底部麦克风文案切「再读一次」（有 best 时）
     els[i].fb.querySelectorAll('.spk-weakchip').forEach(ch => {
-      ch.addEventListener('click', () => playWordDemo(ch.dataset.word, i));
+      ch.addEventListener('click', () => playWordDemo(ch.dataset.word, i, Number(ch.dataset.wi), ch));
     });
   }
   function renderShort(i) {
@@ -565,8 +616,9 @@
     els.forEach(x => x.card.classList.remove('dim'));
     syncBottomBar(); // 录音收尾统一重算底部条（含辅助键的录音中锁定解除/按 tried 解锁）
   }
-  // 录音实时行：占反馈区顶部（引导语那一行），录音开始时引导语让位给它，结束后被结果/恢复内容取代
+  // 录音实时行：占反馈区顶部，录音开始时标语让位给它，结束后被结果/恢复内容取代
   function showLiveRow(i) {
+    clearTagline(i);
     const fb = els[i].fb;
     fb.className = 'spk-fb';
     fb.innerHTML = '<span class="spk-live"><span class="spk-livewave">' + '<i></i>'.repeat(5) +
@@ -578,8 +630,9 @@
     refreshHeight();
   }
   // 太短闪提示（微信话术感）：在反馈区顶部闪一行，不送判、不出结果、不算尝试（不解锁两键）；
-  // 闪完恢复该句应有内容：有旧成绩回旧结果、未判定回没听清态、没试过回引导语
+  // 闪完恢复该句应有内容：有旧成绩回旧结果、未判定回没听清态、没试过回标语
   function flashTooShort(i) {
+    clearTagline(i);
     const fb = els[i].fb;
     fb.className = 'spk-fb';
     fb.innerHTML = '<span class="spk-tooshort">说话时间太短</span>';
@@ -593,7 +646,7 @@
       else showGuide(i);
     }, 1600);
   }
-  // 备录阶段被松手打断：录音从未真正开始，按下时长 <0.4s 算误触闪提示，否则静默复位（引导语按 tried 状态决定去留）
+  // 备录阶段被松手打断：录音从未真正开始，按下时长 <0.4s 算误触闪提示，否则静默复位（标语按 tried 状态决定去留）
   function abortPrep(i) {
     const dur = Date.now() - pressAt;
     resetHoldUI(i);
@@ -603,7 +656,7 @@
   async function startRec(i) {
     const e = els[i];
     try {
-      hideFb(i); // 引导语/旧反馈先让位：录音一开始引导语即消失（备录的短暂等待不另出文案）
+      hideFb(i); // 标语/旧反馈先让位：录音一开始标语即消失（备录的短暂等待不另出文案）
       await ensureMic();
       await ensureCapture();
       if (!holdActive) { abortPrep(i); return; }
@@ -674,10 +727,11 @@
     st.forEach((s, i) => {
       const r = s.best || s.lastResult;
       if (!r || !r.words) return;
-      r.words.filter(w => w.weak).forEach(w => {
+      r.words.forEach((w, wi) => {
+        if (!w.weak) return;
         const key = i + ':' + w.word;
         if (seenW.has(key)) return; seenW.add(key);
-        weakHtml += '<span class="spk-sumweak" data-word="' + w.word + '" data-sent="' + i + '">▶ <b>' + w.word + '</b>（第' + (i + 1) + '句）<span class="spk-tag">' + (w.covered ? '没读清楚' : '漏掉啦') + '</span></span>';
+        weakHtml += '<span class="spk-sumweak" data-word="' + w.word + '" data-sent="' + i + '" data-wi="' + wi + '">▶ <b>' + w.word + '</b>（第' + (i + 1) + '句）<span class="spk-tag">' + (w.covered ? '没读清楚' : '漏掉啦') + '</span></span>';
       });
       (r.fluencyEvents || []).forEach(ev => {
         const key = i + ':' + ev.type + ':' + ev.word_index;
@@ -696,7 +750,7 @@
     refreshHeight();
     summaryEl.querySelector('#spkRestart').addEventListener('click', () => { initState(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     summaryEl.querySelectorAll('.spk-sumweak[data-word]').forEach(ch => {
-      ch.addEventListener('click', () => playWordDemo(ch.dataset.word, Number(ch.dataset.sent)));
+      ch.addEventListener('click', () => playWordDemo(ch.dataset.word, Number(ch.dataset.sent), Number(ch.dataset.wi), ch));
     });
   }
 

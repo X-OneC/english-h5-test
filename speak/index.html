@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>口语训练 · 第 1 课 My Schoolbag</title>
-<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122125">
+<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122126">
 <style>
   /* 全局禁文本选择与长按呼出菜单（2026-12-21 l 真机定的）：孩子长按会弹微信「复制/全选/搜一搜」并出现选区手柄盖住按钮；
      页面无任何文本输入，全局关掉 user-select 与 iOS/微信的 touch-callout，不影响点击与滑动。 */
@@ -49,9 +49,12 @@
   .spk-fheadleft { display:flex; align-items:center; flex-wrap:wrap; column-gap:8px; row-gap:2px; min-width:0; }
   /* 反馈不用盒子：结论行+分数行+弱词+流利度顺流展开，靠间距分层 */
   .spk-fb { margin-top:14px; font-size:15px; line-height:1.65; background:transparent; border:none; padding:0; }
-  /* 首屏引导语（2026-12-21 l 定，只加这一行）：未尝试句子的初始态显示在反馈区顶部，
-     灰色小字左对齐、无卡片无底色；一录音/出结果即被反馈内容取代 */
-  .spk-guide { font-size:13px; color:#8a8272; }
+  /* 未尝试句子的空白区标语（2026-12-21 l 改定，原引导语与句首「把这句说成英文」重复已删）：
+     标语在反馈区剩余空间内居中——card 挂 spk-tagline-on 时转 flex 纵列撑满 slide、fb 占满剩余高度并双向居中；
+     无卡片无底色，灰字 16px。录音/出结果时 JS 清掉该类，版面回到顺流布局 */
+  .spk-card.spk-tagline-on { display:flex; flex-direction:column; min-height:100%; box-sizing:border-box; }
+  .spk-card.spk-tagline-on .spk-fb { flex:1 1 auto; display:flex; align-items:center; justify-content:center; }
+  .spk-tagline { font-size:16px; color:#8a8272; letter-spacing:3px; text-align:center; }
   .spk-ftitle { font-weight:800; font-size:17px; }
   .spk-ftitle.ok-t { color:#14604c; }
   .spk-ftitle.warn-t { color:#a85f00; }
@@ -64,6 +67,8 @@
   .spk-fbtns button.ghostb { background:#e7e1d2; color:#8a8272; }
   .spk-tag { display:inline-block; background:#fff3e0; color:#9a5b00; border:1px solid #f08c1e; font-size:11px; border-radius:999px; padding:1px 7px; margin-left:5px; vertical-align:middle; }
   .spk-weakchip { display:inline-block; cursor:pointer; background:#ffd9e8; color:#a4133c; font-weight:700; border-radius:999px; padding:3px 11px; margin:3px 5px 3px 0; font-size:14px; }
+  .spk-weakchip.playing { background:#f78fb8; color:#7c0d31; box-shadow:0 0 0 2px #f78fb8 inset; }
+  .spk-sumweak.playing { background:#ffe9c9; border-color:#f08c1e; }
   /* 汇总（最后一张，无卡片化） */
   #spkSummary { padding:10px 0 0; }
   .spk-sumtitle { font-size:22px; font-weight:800; }
@@ -97,7 +102,7 @@
   #spkListenBtn { background:#8e6cc8; color:#fff; box-shadow:0 4px 14px rgba(142,108,200,.28); }
   #spkAnswerBtn { background:#f1ede2; color:#6b6353; }
   .spk-micwrap { flex:none; display:flex; flex-direction:column; align-items:center; padding:0 6px; }
-  /* 录音瞬时反馈（声波/计时/倒计时/太短提示）一律放反馈区顶部那一行（引导语的位置），不进底栏：
+  /* 录音瞬时反馈（声波/计时/倒计时/太短提示）一律放反馈区顶部那一行（标语让出的位置），不进底栏：
      底栏只剩纯图标圆键、无键下文字，各状态下高度与行位恒定不跳（2026-12-21 l 定） */
   .spk-live { display:flex; align-items:center; gap:8px; }
   .spk-livewave { display:flex; gap:2.5px; align-items:center; height:14px; }
@@ -143,16 +148,16 @@
   </div>
 </div>
 <audio id="spkPlayer" playsinline style="display:none"></audio>
-<script>window.SPK_V="2026122125";</script>
-<script src="vendor/swiper-bundle.min.js?v=2026122125"></script>
-<script src="lesson-p001.js?v=2026122125"></script>
-<script src="pcm.js?v=2026122125"></script>
-<script src="pron-loader.js?v=2026122125"></script>
-<script src="pron-targets-p001.js?v=2026122125"></script>
-<script src="lesson-p002.js?v=2026122125"></script>
-<script src="lesson-p003.js?v=2026122125"></script>
-<script src="pron-targets-p002.js?v=2026122125"></script>
-<script src="pron-targets-p003.js?v=2026122125"></script>
-<script src="app.js?v=2026122125"></script>
+<script>window.SPK_V="2026122126";</script>
+<script src="vendor/swiper-bundle.min.js?v=2026122126"></script>
+<script src="lesson-p001.js?v=2026122126"></script>
+<script src="pcm.js?v=2026122126"></script>
+<script src="pron-loader.js?v=2026122126"></script>
+<script src="pron-targets-p001.js?v=2026122126"></script>
+<script src="lesson-p002.js?v=2026122126"></script>
+<script src="lesson-p003.js?v=2026122126"></script>
+<script src="pron-targets-p002.js?v=2026122126"></script>
+<script src="pron-targets-p003.js?v=2026122126"></script>
+<script src="app.js?v=2026122126"></script>
 </body>
 </html>
