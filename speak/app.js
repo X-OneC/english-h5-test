@@ -341,24 +341,23 @@
      生词优先走生词表音频 words.mp3 的段（vocabSeg），其余词走逐词停顿版 full-wp.mp3
      里该句第 wi 个词的段（wseg，生成时已校验段数与句词数对齐）。
      旧实现指向不存在的 ../p001/audio/w-<词>.mp3 且非生词一律回退整句，已整段替换。 */
-  let segPlay = null; // { el, endAt, chip } chip=true 时走 WebAudio 切片、与 player 时间轴无关
-  /* 单词切片播放改走 WebAudio（2026-12-21 l 真机 schoolbag 头音 /s/ 丢失后定）：
-     原 #t= 媒体片段靠播放器 seek 到段首——桌面 Chrome 捕获实测无损，但移动 WebView
-     对远程 MP3 的片段 seek 落点与解码预卷不稳，词头可被吃掉上百毫秒；而三课 113 段
-     全量 onset 审计（-48dBFS 持续 20ms 口径）显示数据层无一段截断，但 wseg 段是构建时
-     -45dB 裁剪的贴身段，数据前垫仅 9–15ms，vocab 段 schoolbag 也只有 135ms，
-     现行 60ms 前垫扛不住移动端 seek 损耗。改法：整文件 fetch+decode 一次缓存，
-     点词用 AudioBufferSourceNode 按样本精确切片（seek 误差=0），前后垫加大到
-     250ms（段间静音最短也有 350ms，不会串到邻词）；WebAudio 不可用/解码失败时
-     回退旧 #t= 路径（同用 250ms 垫）。判定零改动，只动播放层。 */
-  const CHIP_PAD = 0.25;
-  let chipCtx = null, chipSrc = null;
-  const chipBufs = {};
-  function stopChipAudio() {
-    if (!chipSrc) return;
-    const s = chipSrc; chipSrc = null; s.onended = null;
-    try { s.stop(); } catch (e) { /* 忽略 */ }
-  }
+  let segPlay = null; // { el, endAt, chip } chip=true 时走 SegPlayer、与 player 时间轴无关
+  /* 单词播放 = 公共组件 SegPlayer（迁移第一步试点，2026-12-21 l 拍板「方向对，按这个迁移」；
+     设计依据 edu-products h5-template《公共组件设计-2026-12-21》§3.1 / §4 第 1 步）：
+     组件机制以跟读版 p001-flow 正本为基（精灵图专用元素预加载 + seek 落段前静音
+     间隙 + 50ms 轮询段尾停），pad=0.2 与跟读版 LEAD 同口径——垫量定版数只有一个，
+     不许两页各写一个。speak 此前三轮私有修法（指向不存在的独立词文件 → #t= 冷 seek
+     被移动 WebView 吃词头 → WebAudio 点击时冷解码真机仍差一截）全部收敛到组件，
+     不再并存。本页只保留自己的仲裁：stopAllPlayback/clearSegUi 经 stopChipAudio()
+     调 SegPlayer.stop()，录音独占与 barPlay 状态机不动。判定零改动。 */
+  const chipEls = {}; // SegPlayer 的 key -> chip 元素（onState 回调据此切播放态）
+  let chipSeq = 0;
+  const segPlayer = window.SegPlayer ? window.SegPlayer.create({
+    pad: 0.2,
+    onState: (key, on) => { const el = chipEls[key]; if (el) setChipPlaying(el, on); if (!on) delete chipEls[key]; },
+  }) : null;
+  if (segPlayer) { segPlayer.preload(L.refWords); segPlayer.preload(L.refSlow); }
+  function stopChipAudio() { if (segPlayer) segPlayer.stop(); }
   function setChipPlaying(el, on) {
     if (!el) return;
     el.classList.toggle('playing', on);
@@ -371,7 +370,7 @@
   }
   function clearSegUi() {
     clearBarUi(); // 任何新播放（带读/单词/听我的）接管共用 player 时，底栏两键旧播放态先清
-    stopChipAudio(); // WebAudio 切片是独立声源，仲裁口径一致：任何新播放/停播都先掐掉它
+    stopChipAudio(); // 单词专用元素是独立声源，仲裁口径一致：任何新播放/停播都先掐掉它并作废在途 seek
     if (!segPlay) return;
     const el = segPlay.el;
     segPlay = null;
@@ -396,50 +395,23 @@
   });
   function playSeg(src, start, end, el) {
     clearSegUi();
-    try { player.pause(); } catch (e) { /* 忽略 */ } // 切片走独立声源，底栏 player 必须先停（单出口仲裁）
-    setChipPlaying(el, true);
+    try { player.pause(); } catch (e) { /* 忽略 */ } // 单词走 SegPlayer 独立声源，底栏 player 必须先停（单出口仲裁）
+    if (!segPlayer) return;
     segPlay = { el, endAt: end, chip: true };
-    playChipSlice(src, start, end, el);
-  }
-  async function playChipSlice(src, start, end, el) {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) throw new Error('no AudioContext');
-      if (!chipCtx) chipCtx = new AC();
-      if (chipCtx.state === 'suspended') { try { await chipCtx.resume(); } catch (e) { /* 手势内恢复 */ } }
-      let buf = chipBufs[src];
-      if (!buf) {
-        const resp = await fetch(src);
-        if (!resp.ok) throw new Error('fetch ' + resp.status);
-        buf = await chipCtx.decodeAudioData(await resp.arrayBuffer());
-        chipBufs[src] = buf;
-      }
-      if (!segPlay || segPlay.el !== el) return; // 等待解码期间已被抢播/停掉，弃播
-      const s = chipCtx.createBufferSource();
-      chipSrc = s;
-      s.buffer = buf;
-      s.connect(chipCtx.destination);
-      s.onended = () => { if (chipSrc === s) { chipSrc = null; if (segPlay && segPlay.el === el) clearSegUi(); } };
-      const from = Math.max(0, start);
-      s.start(0, from, Math.max(0.05, end - from)); // 样本级精确切片：起点分毫不差，不经 seek
-    } catch (e) {
-      if (!segPlay || segPlay.el !== el) return;
-      // 回退旧 #t= 媒体片段路径（同用 250ms 垫）：浏览器先定位到段首再播、到段尾自动停
-      segPlay.chip = false;
-      player.src = src + '#t=' + Math.max(0, start).toFixed(3) + ',' + end.toFixed(3);
-      player.play().catch(() => {});
-    }
+    const key = 'chip' + (++chipSeq);
+    chipEls[key] = el;
+    segPlayer.play(key, src, start, end); // 播放态由 onState 回调切（组件起播/停播都通知）
   }
   function playWordDemo(word, sentIdx, wordIdx, chipEl) {
     if (recIdx !== -1 || holdActive) return; // 备录/录音中不许起播（音频仲裁：录音独占）
     let key = wordKey(word);
     if (key === 'books') key = 'book';
     if (key === 'pencils') key = 'pencil';
-    const PAD = CHIP_PAD; // 前后各放宽 250ms（原 60ms 扛不住移动端 seek 损耗，见 playSeg 上方注释；段间静音 ≥350ms 不串词）
+    // 段起止原样传给 playSeg，词头前垫由 SegPlayer 在 seek 时按 pad 处理（与跟读版同口径）
     const vs = L.vocabSeg && L.vocabSeg['w-' + key];
-    if (vs) { playSeg(L.refWords, vs[0] - PAD, vs[1] + PAD, chipEl); return; }
+    if (vs) { playSeg(L.refWords, vs[0], vs[1], chipEl); return; }
     const ws = L.sentences[sentIdx] && L.sentences[sentIdx].wseg && L.sentences[sentIdx].wseg[wordIdx];
-    if (ws) { playSeg(L.refSlow, ws[0] - PAD, ws[1] + PAD, chipEl); return; }
+    if (ws) { playSeg(L.refSlow, ws[0], ws[1], chipEl); return; }
     playRef(sentIdx); // 数据缺段时的最后兜底（生成器已校验对齐，正常不会走到）
   }
 
