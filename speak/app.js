@@ -231,6 +231,21 @@
     const fb = els[i].fb;
     fb.className = 'spk-fb ' + cls;
     fb.innerHTML = html;
+    // 「听我的」做反馈块的动作角（2026-12-21 l 定）：结论标题（+分数）居左成组、小 pill 居右同排垂直居中，
+    // 不再独占一行吊在弱词 chips 下面。fb 每次重写 innerHTML 都会摘掉旧节点，这里把常驻 mine 按钮统一挂回标题行；
+    // 可见性仍由原有逻辑管（有录音才在 toggleRec 里点亮，无录音保持 display:none）。
+    const title = fb.querySelector('.spk-ftitle');
+    const mine = els[i] && els[i].mine;
+    if (title && mine) {
+      const row = document.createElement('div'); row.className = 'spk-fhead';
+      const left = document.createElement('div'); left.className = 'spk-fheadleft';
+      title.parentNode.insertBefore(row, title);
+      left.appendChild(title);
+      const meta = fb.querySelector('.spk-fmeta');
+      if (meta) left.appendChild(meta);
+      row.appendChild(left);
+      row.appendChild(mine);
+    }
     fb.style.display = '';
     refreshHeight();
   }
@@ -323,9 +338,13 @@
         weakHtml + flu); // 录音入口全局唯一：反馈区只给信息，重读走底部条（出结果后麦克风自动变「再读一次」）
     } else {
       setChip(i, '再练一次', 'retry');
-      const mainLine = r.failReason === 'fluency' ? '内容都读对了，就是卡得有点久。' : '看看下面标出来的地方。';
+      // 最低分档（2026-12-21 l 真机定的）：总分 ≤15（如完整度 0、整句没读出来）不是「差一点」，
+      // 标题/正文换成先听词再读的引导；只读现成分数决定文案，不碰判定。warn 中档与 pass 档文案不变。
+      const lowBand = r.score <= 15;
+      const mainLine = lowBand ? '别急，点任意一个词先听听，再读一次。'
+        : (r.failReason === 'fluency' ? '内容都读对了，就是卡得有点久。' : '看看下面标出来的地方。');
       showFb(i, 'warn',
-        '<span class="spk-ftitle warn-t">再试一次，就差一点</span>' +
+        '<span class="spk-ftitle warn-t">' + (lowBand ? '这句还没读出来' : '再试一次，就差一点') + '</span>' +
         ' <span class="spk-fmeta">总分 ' + r.score + '｜准确 ' + r.accuracyScore + '｜完整度 ' + r.completeness + '</span>' +
         '<br>' + mainLine + weakHtml + flu);
     }
