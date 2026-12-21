@@ -341,7 +341,24 @@
      生词优先走生词表音频 words.mp3 的段（vocabSeg），其余词走逐词停顿版 full-wp.mp3
      里该句第 wi 个词的段（wseg，生成时已校验段数与句词数对齐）。
      旧实现指向不存在的 ../p001/audio/w-<词>.mp3 且非生词一律回退整句，已整段替换。 */
-  let segPlay = null; // { el, endAt }
+  let segPlay = null; // { el, endAt, chip } chip=true 时走 WebAudio 切片、与 player 时间轴无关
+  /* 单词切片播放改走 WebAudio（2026-12-21 l 真机 schoolbag 头音 /s/ 丢失后定）：
+     原 #t= 媒体片段靠播放器 seek 到段首——桌面 Chrome 捕获实测无损，但移动 WebView
+     对远程 MP3 的片段 seek 落点与解码预卷不稳，词头可被吃掉上百毫秒；而三课 113 段
+     全量 onset 审计（-48dBFS 持续 20ms 口径）显示数据层无一段截断，但 wseg 段是构建时
+     -45dB 裁剪的贴身段，数据前垫仅 9–15ms，vocab 段 schoolbag 也只有 135ms，
+     现行 60ms 前垫扛不住移动端 seek 损耗。改法：整文件 fetch+decode 一次缓存，
+     点词用 AudioBufferSourceNode 按样本精确切片（seek 误差=0），前后垫加大到
+     250ms（段间静音最短也有 350ms，不会串到邻词）；WebAudio 不可用/解码失败时
+     回退旧 #t= 路径（同用 250ms 垫）。判定零改动，只动播放层。 */
+  const CHIP_PAD = 0.25;
+  let chipCtx = null, chipSrc = null;
+  const chipBufs = {};
+  function stopChipAudio() {
+    if (!chipSrc) return;
+    const s = chipSrc; chipSrc = null; s.onended = null;
+    try { s.stop(); } catch (e) { /* 忽略 */ }
+  }
   function setChipPlaying(el, on) {
     if (!el) return;
     el.classList.toggle('playing', on);
@@ -354,6 +371,7 @@
   }
   function clearSegUi() {
     clearBarUi(); // 任何新播放（带读/单词/听我的）接管共用 player 时，底栏两键旧播放态先清
+    stopChipAudio(); // WebAudio 切片是独立声源，仲裁口径一致：任何新播放/停播都先掐掉它
     if (!segPlay) return;
     const el = segPlay.el;
     segPlay = null;
@@ -365,7 +383,7 @@
     try { player.pause(); } catch (e) { /* 忽略 */ }
   }
   player.addEventListener('timeupdate', () => {
-    if (segPlay && player.currentTime >= segPlay.endAt) stopSeg();
+    if (segPlay && !segPlay.chip && player.currentTime >= segPlay.endAt) stopSeg();
     if (barPlay && barPlay.endAt != null && player.currentTime >= barPlay.endAt) stopBarPlay();
   });
   player.addEventListener('ended', () => { clearSegUi(); });
@@ -373,24 +391,51 @@
   // pause 落在片段终点附近同样清态（媒体片段播完只 pause 不 ended，与 seg 同款口径）
   player.addEventListener('play', () => { if (barPlay) applyBarUi(); });
   player.addEventListener('pause', () => {
-    if (segPlay && player.currentTime >= segPlay.endAt - 0.2) clearSegUi();
+    if (segPlay && !segPlay.chip && player.currentTime >= segPlay.endAt - 0.2) clearSegUi();
     if (barPlay && barPlay.endAt != null && player.currentTime >= barPlay.endAt - 0.2) clearBarUi();
   });
   function playSeg(src, start, end, el) {
     clearSegUi();
+    try { player.pause(); } catch (e) { /* 忽略 */ } // 切片走独立声源，底栏 player 必须先停（单出口仲裁）
     setChipPlaying(el, true);
-    segPlay = { el, endAt: end };
-    // 与 playRef 同一招：#t= 媒体片段——浏览器先定位到段首再播、到段尾自动停，
-    // 免去手动 seek 在冷加载时抢跑（实测手动 seek 冷启动会先从文件头播出声）。
-    player.src = src + '#t=' + Math.max(0, start).toFixed(3) + ',' + end.toFixed(3);
-    player.play().catch(() => {});
+    segPlay = { el, endAt: end, chip: true };
+    playChipSlice(src, start, end, el);
+  }
+  async function playChipSlice(src, start, end, el) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error('no AudioContext');
+      if (!chipCtx) chipCtx = new AC();
+      if (chipCtx.state === 'suspended') { try { await chipCtx.resume(); } catch (e) { /* 手势内恢复 */ } }
+      let buf = chipBufs[src];
+      if (!buf) {
+        const resp = await fetch(src);
+        if (!resp.ok) throw new Error('fetch ' + resp.status);
+        buf = await chipCtx.decodeAudioData(await resp.arrayBuffer());
+        chipBufs[src] = buf;
+      }
+      if (!segPlay || segPlay.el !== el) return; // 等待解码期间已被抢播/停掉，弃播
+      const s = chipCtx.createBufferSource();
+      chipSrc = s;
+      s.buffer = buf;
+      s.connect(chipCtx.destination);
+      s.onended = () => { if (chipSrc === s) { chipSrc = null; if (segPlay && segPlay.el === el) clearSegUi(); } };
+      const from = Math.max(0, start);
+      s.start(0, from, Math.max(0.05, end - from)); // 样本级精确切片：起点分毫不差，不经 seek
+    } catch (e) {
+      if (!segPlay || segPlay.el !== el) return;
+      // 回退旧 #t= 媒体片段路径（同用 250ms 垫）：浏览器先定位到段首再播、到段尾自动停
+      segPlay.chip = false;
+      player.src = src + '#t=' + Math.max(0, start).toFixed(3) + ',' + end.toFixed(3);
+      player.play().catch(() => {});
+    }
   }
   function playWordDemo(word, sentIdx, wordIdx, chipEl) {
     if (recIdx !== -1 || holdActive) return; // 备录/录音中不许起播（音频仲裁：录音独占）
     let key = wordKey(word);
     if (key === 'books') key = 'book';
     if (key === 'pencils') key = 'pencil';
-    const PAD = 0.06; // 段界放宽 60ms，避免切掉词头词尾（段间本就有停顿，不会串到邻词）
+    const PAD = CHIP_PAD; // 前后各放宽 250ms（原 60ms 扛不住移动端 seek 损耗，见 playSeg 上方注释；段间静音 ≥350ms 不串词）
     const vs = L.vocabSeg && L.vocabSeg['w-' + key];
     if (vs) { playSeg(L.refWords, vs[0] - PAD, vs[1] + PAD, chipEl); return; }
     const ws = L.sentences[sentIdx] && L.sentences[sentIdx].wseg && L.sentences[sentIdx].wseg[wordIdx];
