@@ -373,8 +373,7 @@
       st[i].lastResult = r;
       if (r.verdict === 'silent' || r.verdict === 'quality') { renderQuality(i, r); return; }
       if (r.verdict === 'short') { renderShort(i); return; }
-      // 成绩留最好的一次：新结果不优于已有最好成绩时，保留原呈现
-      if (st[i].best && st[i].best.score >= r.score) { renderResult(i, st[i].best); return; }
+      // l 2026-12-21 定：重新读就重新识别判断，最新一次为准（覆盖旧成绩，汇总同步按最新一次）
       st[i].best = r;
       renderResult(i, r);
     }, 30);
