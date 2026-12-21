@@ -223,7 +223,7 @@
     initSwiper();
   }
   function initState() {
-    st = L.sentences.map(() => ({ done: false, unjudged: false, best: null, lastSamples: null, lastResult: null, tried: false }));
+    st = L.sentences.map(() => ({ done: false, unjudged: false, best: null, lastSamples: null, lastResult: null, tried: false, noScoreTouch: false }));
     curIdx = 0;
     renderCards();
     summaryPlaceholder();
@@ -425,12 +425,21 @@
     els[i].fb.querySelectorAll('.spk-weakchip').forEach(ch => {
       ch.addEventListener('click', () => playWordDemo(ch.dataset.word, i, Number(ch.dataset.wi), ch));
     });
+    // 出分即完成（2026-12-21 l 真机撞出的 bug 修复）：此前 renderResult 从不置 done，
+    // done 只有「先跳过」能置——正经读完五句的人小结永远是占位。这里只置标记+刷小结，
+    // 不走 markDone 的自动切句（出分后停在原句看结果是既有口径）。
+    st[i].done = true;
+    maybeSummary();
   }
   function renderShort(i) {
     setChip(i, '再练一次', 'retry');
     showFb(i, 'warn',
       '<span class="spk-ftitle warn-t">再试一次，就差一点</span><br>好像没读完整句，再完整读一遍。');
     syncBottomBar();
+    // 没读完整句也是一个结果出口：同样置完成（无分结果在小结里按未判定计），刷小结
+    st[i].done = true;
+    st[i].unjudged = true;
+    maybeSummary();
   }
   function renderQuality(i, r) {
     st[i].tried = true; // 「没听清」也算尝试过（本函数还有一条不经 judge 的直达路径：录音链拿不到帧时）
@@ -444,6 +453,7 @@
       btnsHtml([{ act: 'skip', txt: '先跳过 →', cls: 'ghostb' }])); // 录音入口全局唯一：反馈只留状态决策「先跳过」，重读走底部条
     wireBtns(i, { skip: () => markDone(i, 'unjudged') });
     syncBottomBar();
+    maybeSummary(); // 结果出口全覆盖：没听清（未判定）一出，小结计数即时刷新（不点跳过切走也算未判定）
   }
   // 判定未就绪态（l 18:42 定版）：Pronunciada 没就绪时只出这个状态——
   // 明确提示 + 重试入口，不出任何分数、不切任何其他引擎。
@@ -458,6 +468,7 @@
       skip: () => markDone(i, 'unjudged'),
     });
     syncBottomBar(); // 未就绪也算一次尝试：辅助键随 tried 立即解锁（此前漏了这处同步，要切句才刷新）
+    maybeSummary(); // 结果出口全覆盖：未就绪（未判定）一出，小结计数即时刷新
   }
 
   /* ===== 判定（Pronunciada 唯一引擎；本地同步计算，先让等待态画出来再算） ===== */
@@ -470,6 +481,7 @@
       showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 评分模型马上就好，好了会自动判定这句，不用重录。</span>');
       pronWaiters.push([i, samples]);
       syncBottomBar();
+      maybeSummary(); // 结果出口全覆盖：等模型期间该句先按未判定计，出分后由 renderResult 覆盖
       return;
     }
     if (pronState !== 'ready' || !pronJudge) { renderNotReady(i); return; }
@@ -624,6 +636,10 @@
   // 太短闪提示（微信话术感）：在反馈区顶部闪一行，不送判、不出结果、不算尝试（不解锁两键）；
   // 闪完恢复该句应有内容：有旧成绩回旧结果、未判定回没听清态、没试过回标语
   function flashTooShort(i) {
+    // 太短在小结里按未判定计（l 定计数口径）：单设 noScoreTouch 标记，不动 tried——
+    // 「太短不算尝试、不解锁辅助键」的既有口径不许被小结计数顺手改掉
+    st[i].noScoreTouch = true;
+    maybeSummary();
     clearTagline(i);
     const fb = els[i].fb;
     fb.className = 'spk-fb';
@@ -705,13 +721,20 @@
     judge(i, samples);
   }
 
-  /* ===== 课末汇总（S7） ===== */
+  /* ===== 课末汇总（S7）：有多少显示多少（2026-12-21 l 拍板，取代全有全无） =====
+     计数口径：已读 = 有出分结果（best）；未判定 = 尝试过但无分数（没听清/未就绪/太短/跳过，
+     含没点跳过就切走的）；还没读 = 从未尝试。一句都没尝试 → 占位；全部 done → 全量版式；
+     其余 → 部分版式（🏁 本课小结 + 按实情拼的计数行，为 0 的段不显示）。
+     调用点覆盖全部结果出口：renderResult/renderShort 置 done 后、renderQuality/
+     renderNotReady、judge 等模型分支、flashTooShort、markDone（跳过）。 */
   function maybeSummary() {
-    if (!st.every(s => s.done)) { summaryPlaceholder(); refreshHeight(); return; }
+    const nScored = st.filter(s => s.best).length;
+    const nUnjudged = st.filter(s => !s.best && (s.tried || s.unjudged || s.noScoreTouch)).length;
+    const nUntouched = st.length - nScored - nUnjudged;
+    if (!nScored && !nUnjudged) { summaryPlaceholder(); refreshHeight(); return; }
     const totalStars = st.reduce((a, s) => a + (s.best ? starsOf(s.best.score) : 0), 0);
     const nPass = st.filter(s => s.best && s.best.verdict === 'pass').length;
     const nFail = st.filter(s => s.best && s.best.verdict === 'fail').length;
-    const nUnj = st.filter(s => s.unjudged && !s.best).length;
     let weakHtml = '', fluHtml = '';
     const seenW = new Set(), seenF = new Set();
     st.forEach((s, i) => {
@@ -729,14 +752,40 @@
         fluHtml += '<span class="spk-sumweak">' + fluText(ev) + '<span class="spk-tag">卡顿</span></span>';
       });
     });
-    summaryEl.innerHTML =
-      '<div class="spk-sumtitle">🎉 今天读完啦</div>' +
-      '<div class="spk-sumstars">' + '⭐'.repeat(Math.max(totalStars, 0)) + '</div>' +
-      '<div class="spk-sumline">总星数 ' + totalStars + ' · 读过 ' + nPass + ' 句 · 再练 ' + nFail + ' 句' +
-      (nUnj ? ' · 未判定 ' + nUnj + ' 句' : '') + '</div>' +
-      (weakHtml ? '<div class="spk-sumsec">本课弱词清单（点词听示范）</div>' + weakHtml : '<div class="spk-sumsec">本课没有弱词，每个词都读清楚了 👍</div>') +
-      (fluHtml ? '<div class="spk-sumsec">流利度小提醒</div>' + fluHtml : '') +
-      '<button class="spk-restart" id="spkRestart">再来一遍</button>';
+    // 弱词区：全量版式维持旧口径（无弱词就报「没有弱词」）；部分版式只在真有出分时才敢报这句，
+    // 一句都没出分（只有未判定）时整段不显示——没读出分不能说人家词都读清楚了
+    const weakSecFull = weakHtml ? '<div class="spk-sumsec">本课弱词清单（点词听示范）</div>' + weakHtml
+      : '<div class="spk-sumsec">本课没有弱词，每个词都读清楚了 👍</div>';
+    const weakSec = weakHtml ? weakSecFull
+      : (nScored ? '<div class="spk-sumsec">本课没有弱词，每个词都读清楚了 👍</div>' : '');
+    const fluSec = fluHtml ? '<div class="spk-sumsec">流利度小提醒</div>' + fluHtml : '';
+    const restartBtn = '<button class="spk-restart" id="spkRestart">再来一遍</button>';
+    if (st.every(s => s.done)) {
+      // 全部完成：维持原全量版式（未判定只数走了「先跳过」的，与旧口径一致）
+      const nUnj = st.filter(s => s.unjudged && !s.best).length;
+      summaryEl.innerHTML =
+        '<div class="spk-sumtitle">🎉 今天读完啦</div>' +
+        '<div class="spk-sumstars">' + '⭐'.repeat(Math.max(totalStars, 0)) + '</div>' +
+        '<div class="spk-sumline">总星数 ' + totalStars + ' · 读过 ' + nPass + ' 句 · 再练 ' + nFail + ' 句' +
+        (nUnj ? ' · 未判定 ' + nUnj + ' 句' : '') + '</div>' +
+        weakSecFull + fluSec + restartBtn;
+    } else {
+      // 部分完成：计数行按实情拼，为 0 的段不显示
+      const segs = ['总星数 ' + totalStars];
+      if (nScored) {
+        const sub = [];
+        if (nPass) sub.push('读过 ' + nPass);
+        if (nFail) sub.push('再练 ' + nFail);
+        segs.push('已读 ' + nScored + ' 句' + (sub.length ? '（' + sub.join(' · ') + '）' : ''));
+      }
+      if (nUnjudged) segs.push('未判定 ' + nUnjudged + ' 句');
+      if (nUntouched) segs.push('还没读 ' + nUntouched + ' 句');
+      summaryEl.innerHTML =
+        '<div class="spk-sumtitle">🏁 本课小结</div>' +
+        '<div class="spk-sumstars">' + '⭐'.repeat(Math.max(totalStars, 0)) + '</div>' +
+        '<div class="spk-sumline">' + segs.join(' · ') + '</div>' +
+        weakSec + fluSec + restartBtn;
+    }
     refreshHeight();
     summaryEl.querySelector('#spkRestart').addEventListener('click', () => { initState(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     summaryEl.querySelectorAll('.spk-sumweak[data-word]').forEach(ch => {
