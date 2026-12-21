@@ -132,7 +132,6 @@
       const div = document.createElement('div');
       div.className = 'swiper-slide spk-card'; div.id = 'spkcard' + i;
       div.innerHTML =
-        '<div class="spk-cardhead"><span class="spk-no">第 ' + (i + 1) + ' 句</span><span class="spk-chip">未读</span></div>' +
         '<div class="spk-task">把这句说成英文 👇</div>' +
         '<div class="spk-cn">' + s.cn + '</div>' +
         '<div class="spk-hint">英文先藏起来 · 点「看答案」才显示</div>' +
@@ -153,7 +152,7 @@
         '</div>';
       cardsEl.appendChild(div);
       const e = {
-        card: div, chip: div.querySelector('.spk-chip'),
+        card: div,
         mic: div.querySelector('.spk-mic'), listen: div.querySelector('.spk-listen'),
         mine: div.querySelector('.spk-mine'), wave: div.querySelector('.spk-wavewrap'),
         answer: div.querySelector('.spk-answer'),
@@ -198,10 +197,15 @@
     const where = curIdx >= st.length ? '本课小结' : '第 <b>' + (curIdx + 1) + '/' + st.length + '</b> 句';
     progEl.innerHTML = where + ' · 已完成 <b>' + doneN + '/' + st.length + '</b> 句 · 已得 <b>' + stars + '</b> 颗星';
   }
+  // 状态改由底部圆点承担（2026-12-21 l 定，卡内不再有状态 chip）：
+  // cls 映射圆点状态色——pass=绿（已过）、retry=橙（再练）、sys=蓝灰（未判定），无 cls=灰（未读）
   function setChip(i, txt, cls) {
-    const c = els[i].chip;
-    c.textContent = txt;
-    c.className = 'spk-chip' + (cls ? ' ' + cls : '');
+    const d = dotsEl && dotsEl.children[i];
+    if (!d) return;
+    d.classList.remove('st-pass', 'st-retry', 'st-sys');
+    if (cls === 'pass') d.classList.add('st-pass');
+    else if (cls === 'retry') d.classList.add('st-retry');
+    else if (cls === 'sys') d.classList.add('st-sys');
   }
   function showFb(i, cls, html) {
     const fb = els[i].fb;
