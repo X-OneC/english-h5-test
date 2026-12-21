@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>判定交互样张 · 假数据</title>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body { background: #eef1f6; color: #26303e; padding: 14px 10px 30px; }
+  .demo-bar { max-width: 430px; margin: 0 auto 10px; background: #fff; border: 1px dashed #9db2cc; border-radius: 12px; padding: 10px 12px; }
+  .demo-bar p { font-size: 12px; color: #5a6b82; margin-bottom: 8px; }
+  .demo-bar .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .demo-bar button { border: 1px solid #c4d2e6; background: #f4f8ff; border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .demo-bar button.on { background: #4a7dc9; color: #fff; border-color: #4a7dc9; }
+  .phone { max-width: 430px; margin: 0 auto; background: #fffdf8; border-radius: 22px; box-shadow: 0 8px 30px rgba(30,50,90,.16); padding: 18px 18px 22px; min-height: 600px; display: flex; flex-direction: column; }
+  .prog { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #7a8798; margin-bottom: 12px; }
+  .stars-top { color: #f2b01e; font-size: 16px; letter-spacing: 2px; }
+  .sent { font-size: 27px; line-height: 1.5; font-weight: 700; text-align: center; margin: 16px 0 4px; }
+  .sent .w { padding: 2px 4px; border-radius: 8px; }
+  .sent .dim { color: #b9c2cf; font-weight: 400; }
+  .cn { text-align: center; color: #8a96a6; font-size: 14px; margin-bottom: 18px; }
+  .w.good { background: #e2f4e4; color: #237a35; }
+  .w.mid { background: #fdf3d3; color: #8a6d00; }
+  .w.weak { background: #fde3e3; color: #b02a2a; }
+  .w.stuck { box-shadow: inset 0 0 0 2px #f08c1e; background: #fff3e0; color: #9a5b00; }
+  .bigbtn { display: block; width: 100%; border: none; border-radius: 999px; padding: 17px; font-size: 19px; font-weight: 700; cursor: pointer; margin-top: auto; }
+  .primary { background: #ff7d9c; color: #fff; }
+  .rec { background: #e23b3b; color: #fff; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .72; } }
+  .ghost { background: #eef2f8; color: #40536e; }
+  .subbtn { display: block; width: 100%; background: none; border: none; color: #7a8798; font-size: 14px; padding: 12px; cursor: pointer; }
+  .hint { text-align: center; color: #8a96a6; font-size: 13px; margin-top: 10px; }
+  .wave { display: flex; gap: 4px; justify-content: center; align-items: flex-end; height: 44px; margin: 22px 0 6px; }
+  .wave i { width: 7px; background: #e23b3b; border-radius: 4px; animation: wv 0.9s infinite ease-in-out; }
+  .wave i:nth-child(2n) { animation-delay: .15s; } .wave i:nth-child(3n) { animation-delay: .3s; }
+  @keyframes wv { 0%,100% { height: 12px; } 50% { height: 40px; } }
+  .timer { text-align: center; font-size: 14px; color: #b02a2a; }
+  .wait-anim { font-size: 64px; text-align: center; margin: 34px 0 8px; animation: pulse 1.4s infinite; }
+  .big-title { text-align: center; font-size: 24px; font-weight: 800; margin: 10px 0 6px; }
+  .sub { text-align: center; color: #7a8798; font-size: 14px; line-height: 1.6; }
+  .score { text-align: center; font-size: 52px; font-weight: 900; color: #26303e; margin: 6px 0 0; }
+  .score small { font-size: 16px; color: #8a96a6; font-weight: 400; }
+  .parent-line { text-align: center; font-size: 12px; color: #9aa7b8; margin: 4px 0 14px; }
+  .star-pop { text-align: center; font-size: 40px; letter-spacing: 6px; color: #f2b01e; margin-top: 14px; }
+  .tag { display: inline-block; background: #fff3e0; color: #9a5b00; border: 1px solid #f08c1e; font-size: 12px; border-radius: 999px; padding: 3px 10px; margin-left: 6px; vertical-align: middle; }
+  .note { background: #f6f9ff; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.7; margin: 12px 0; }
+  .sys { background: #eef4fb; border: 1px solid #c9dcf2; }
+  .icon-big { font-size: 64px; text-align: center; margin: 30px 0 6px; }
+  .weaklist { margin: 10px 0; }
+  .weaklist .item { display: flex; justify-content: space-between; align-items: center; background: #fff8ee; border: 1px solid #f3ddba; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-size: 16px; }
+  .weaklist .item button { border: none; background: #ffb84d; color: #fff; border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+  .state { display: none; flex-direction: column; flex: 1; }
+  .state.on { display: flex; }
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #26303e; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; display: none; }
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <p>演示切换条（正式课页没有这一条）· 假数据：p001 第 3 句，books 卡顿样本。点页面里的按钮也能按流程走。</p>
+  <div class="row" id="tabs"></div>
+</div>
+
+<div class="phone">
+  <div class="prog"><span>第 3 句 / 共 5 句</span><span class="stars-top">★★☆</span></div>
+
+  <!-- S0 初始 -->
+  <section class="state" data-s="s0">
+    <div class="sent">I put my <span class="w">books</span> in it.</div>
+    <div class="cn">我把书放进书包里。</div>
+    <button class="bigbtn ghost" onclick="toast('播放带读（假数据）')">▶ 听一听</button>
+    <button class="bigbtn primary" onclick="go('s1')">🎤 点我读一读</button>
+    <div class="hint">点单词也能听发音</div>
+  </section>
+
+  <!-- S1 录音中 -->
+  <section class="state" data-s="s1">
+    <div class="sent">I put my books in it.</div>
+    <div class="cn">我把书放进书包里。</div>
+    <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="timer">正在录音 00:07</div>
+    <button class="bigbtn rec" onclick="go('s2')">● 读完了，点这里</button>
+    <div class="hint">慢慢读，停一停没关系</div>
+    <button class="subbtn" onclick="go('s0')">不读了</button>
+  </section>
+
+  <!-- S2 等待 -->
+  <section class="state" data-s="s2">
+    <div class="wait-anim">👂</div>
+    <div class="big-title">老师正在听…</div>
+    <div class="sub">还在听，别急</div>
+    <button class="subbtn" onclick="go('s0')">取消等待（录音不会丢）</button>
+  </section>
+
+  <!-- S3 过 -->
+  <section class="state" data-s="s3">
+    <div class="star-pop">★★★</div>
+    <div class="score">89<small> 分</small></div>
+    <div class="parent-line">准确 90 · 完整度 100（给家长看的小字）</div>
+    <div class="sent" style="font-size:23px"><span class="w good">I</span> <span class="w good">put</span> <span class="w good">my</span> <span class="w mid">books</span> <span class="w good">in</span> <span class="w good">it</span>.</div>
+    <div class="note">books 读得慢了一点，点它听一听，不拦你往下读。</div>
+    <button class="bigbtn primary" onclick="go('s7')">下一句 →</button>
+    <button class="subbtn" onclick="go('s1')">再读一次</button>
+  </section>
+
+  <!-- S4 再练一次 -->
+  <section class="state" data-s="s4">
+    <div class="big-title" style="color:#d97a06">再试一次，就差一点</div>
+    <div class="sent" style="font-size:23px"><span class="w good">I</span> <span class="w good">put</span> <span class="w good">my</span> <span class="w stuck">books</span> <span class="w good">in</span> <span class="w good">it</span>.</div>
+    <div class="note"><b>books</b><span class="tag">卡了一下</span><br>这个词读了很久。点它先听一听，再读整句。</div>
+    <button class="bigbtn ghost" onclick="toast('播放 books 示范（假数据）')">▶ 点 books 听示范</button>
+    <button class="bigbtn primary" onclick="go('s1')">🎤 再录一次</button>
+    <button class="subbtn" onclick="go('s7')">先跳过 →（books 会记进课末清单）</button>
+  </section>
+
+  <!-- S5 没听清 -->
+  <section class="state" data-s="s5">
+    <div class="icon-big">👂❔</div>
+    <div class="big-title" style="color:#4a7dc9">老师没听清</div>
+    <div class="sub">不是你读错了。<br>换个安静点的地方试试。</div>
+    <div class="note sys">这一态不出分、不标红、不算一次。</div>
+    <button class="bigbtn primary" onclick="go('s1')">🎤 再录一次</button>
+    <button class="subbtn" onclick="toast('回放你的录音（假数据）')">▶ 听听我的录音</button>
+    <button class="subbtn" onclick="go('s7')">先跳过 →</button>
+  </section>
+
+  <!-- S6 网络失败 -->
+  <section class="state" data-s="s6">
+    <div class="icon-big">☁️</div>
+    <div class="big-title" style="color:#4a7dc9">网络开小差了</div>
+    <div class="sub">你的录音还在，不用重读。</div>
+    <div class="note sys">系统问题永远长这样：蓝灰色，不出分、不标红。</div>
+    <button class="bigbtn primary" onclick="go('s2')">用刚才的录音再送一次</button>
+    <button class="subbtn" onclick="go('s1')">重新录</button>
+    <button class="subbtn" onclick="go('s7')">先往下读（这句先挂着，回来再判）</button>
+  </section>
+
+  <!-- S7 课末汇总 -->
+  <section class="state" data-s="s7">
+    <div class="big-title">今天读完啦</div>
+    <div class="star-pop" style="font-size:32px">★★★★★★★★★☆</div>
+    <div class="parent-line">5 句：读过 4 · 跳过 1 · 未判定 0（逐句分数点开看）</div>
+    <div style="font-weight:700;margin:8px 0 4px">本课弱词清单</div>
+    <div class="weaklist">
+      <div class="item"><span><b>books</b> <span class="tag">卡了一下</span></span><button onclick="toast('播放 books 示范（假数据）')">▶ 听一听</button></div>
+      <div class="item"><span><b>pencils</b> <span class="tag">没读清楚</span></span><button onclick="toast('播放 pencils 示范（假数据）')">▶ 听一听</button></div>
+    </div>
+    <div class="note">流利度小提醒（和弱词分开放）：books、pencils 这两个长词容易卡，多听两遍就顺了。</div>
+    <button class="bigbtn primary" onclick="toast('弱词练习轮（待拍板）')">练一练弱词</button>
+    <button class="subbtn" onclick="go('s0')">再读一遍全课</button>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+  const names = { s0:'S0 初始', s1:'S1 录音中', s2:'S2 等待', s3:'S3 过', s4:'S4 再练一次', s5:'S5 没听清', s6:'S6 网络失败', s7:'S7 课末汇总' };
+  const tabs = document.getElementById('tabs');
+  Object.keys(names).forEach(k => {
+    const b = document.createElement('button');
+    b.textContent = names[k]; b.dataset.k = k;
+    b.onclick = () => go(k);
+    tabs.appendChild(b);
+  });
+  let waitTimer = null;
+  function go(k) {
+    document.querySelectorAll('.state').forEach(s => s.classList.toggle('on', s.dataset.s === k));
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+    clearTimeout(waitTimer);
+    if (k === 's2') waitTimer = setTimeout(() => go('s4'), 2000); // 本样本是 books 卡顿 → 落再练一次
+  }
+  function toast(t) {
+    const el = document.getElementById('toast');
+    el.textContent = t; el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 1600);
+  }
+  go('s0');
+</script>
+</body>
+</html>
