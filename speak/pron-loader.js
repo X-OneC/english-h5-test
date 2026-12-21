@@ -74,9 +74,27 @@
     return cached();
   }
 
-  // 预加载（跟读页用）：低优先级、静默失败；省流模式/2G 直接跳过
+  // 页面有没有口语版入口（l 2026-12-21 定）：有入口才预下载——完整版跟读页带
+  // 入口、用户大概率会点进去；拆卖的纯跟读版没有入口，不白耗用户 52MB 流量。
+  // 判断读页面本身：指向口语页的链接（href 含 speak/）或显式标记
+  // [data-spk-entry] / window.SPK_ENTRY，不写死页面名单。
+  function hasSpeakEntry() {
+    try {
+      if (window.SPK_ENTRY) return true;
+      if (document.querySelector('[data-spk-entry]')) return true;
+      var links = document.querySelectorAll('a[href]');
+      for (var i = 0; i < links.length; i++) {
+        var h = links[i].getAttribute('href') || '';
+        if (/(^|\/)speak\/?($|\?)/.test(h)) return true;
+      }
+      return false;
+    } catch (e) { return false; }
+  }
+
+  // 预加载（跟读页用）：无口语入口直接不下；低优先级、静默失败；省流模式/2G 跳过
   function preload() {
     try {
+      if (!hasSpeakEntry()) return;
       var conn = navigator.connection || {};
       if (conn.saveData) return;
       if (/2g/.test(conn.effectiveType || '')) return;
@@ -118,7 +136,7 @@
 
   window.PronLoader = {
     MODEL_URL: MODEL_URL, BUNDLE_URL: BUNDLE_URL, CACHE_NAME: CACHE_NAME,
-    cached: cached, ensureCached: ensureCached, preload: preload,
+    cached: cached, ensureCached: ensureCached, preload: preload, hasSpeakEntry: hasSpeakEntry,
     pillShow: pillShow, pillHide: pillHide, pillError: pillError,
   };
 })();
