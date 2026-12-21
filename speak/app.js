@@ -27,8 +27,8 @@
   const player = document.getElementById('spkPlayer');
   function setStatus(s) { if (statusEl) statusEl.textContent = s; }
   window.addEventListener('error', (e) => { setStatus('页面出错：' + (e.message || e.type)); });
-  const nameEl = document.getElementById('spkLessonName');
-  if (nameEl) nameEl.textContent = L.title + ' · ' + L.cnTitle;
+  const nameEl = document.getElementById('spkKicker');
+  if (nameEl) nameEl.textContent = '口语训练 · 第 1 课 · ' + L.title;
 
   /* ===== 参照特征（校准同源的老师全句 16k wav，逐句切分算特征） =====
      参照必须用 judge-ref.wav：用 mp3 解码建参照会让 books 这类临界词的逐词距离
@@ -51,7 +51,7 @@
         });
         try { actx.close(); } catch (e) { /* 忽略 */ }
         refsReady = true;
-        setStatus('准备好了。看着中文点「我来读」，听到「滴」一声后说出英文。');
+        setStatus('看着中文点「我来读」，听到「滴」一声后说出英文。');
         return true;
       } catch (e) {
         refsFailed = true;

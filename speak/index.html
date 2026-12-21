@@ -8,12 +8,12 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#f2f4f7; color:#222; padding:16px 14px 44px; }
-  .spk-head { max-width:640px; margin:0 auto 12px; text-align:center; }
+  .spk-head { max-width:640px; margin:0 auto 8px; text-align:center; }
   .spk-kicker { color:#8a94a6; font-size:14.5px; letter-spacing:2px; margin-bottom:6px; }
   .spk-head h1 { font-size:24px; margin-bottom:6px; }
   .spk-wavewrap { justify-content:center; margin-top:10px; }
   .spk-head .spk-sub { font-size:14px; color:#555; line-height:1.6; }
-  #spkStatus { max-width:640px; margin:0 auto 10px; background:#fff7e0; border:1px solid #eed88a; border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.5; }
+  #spkStatus { max-width:640px; margin:0 auto 10px; background:#fff7e0; border:1px solid #eed88a; border-radius:10px; padding:8px 12px; font-size:13.5px; line-height:1.45; text-align:center; }
   #spkProg { max-width:640px; margin:0 auto 12px; font-size:14px; color:#7a7263; }
   #spkProg b { color:#e2547a; }
   .spk-swiperwrap { max-width:640px; margin:0 auto; }
@@ -80,9 +80,8 @@
 </head>
 <body>
 <div class="spk-head">
-  <div class="spk-kicker">口语训练 · 第 1 课</div>
+  <div class="spk-kicker" id="spkKicker">口语训练 · 第 1 课</div>
   <h1>看中文，说英文</h1>
-  <div class="spk-sub"><span id="spkLessonName"></span></div>
 </div>
 <div id="spkStatus">正在准备…</div>
 <div id="spkProg"></div>
@@ -93,7 +92,6 @@
   <div class="spk-dots" id="spkDots"></div>
 </div>
 <div id="spkSummary" hidden></div>
-<div class="spk-foot">说明：逐词判定来自声学对齐，短词（a / it / is 这类）本身不稳定，标弱仅作提示、以整句结果为准。</div>
 <audio id="spkPlayer" playsinline style="display:none"></audio>
 <script src="vendor/swiper-bundle.min.js"></script>
 <script src="lesson-p001.js"></script>
