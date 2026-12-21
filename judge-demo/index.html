@@ -3,176 +3,194 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>判定交互样张 · 假数据</title>
+<title>判定交互样张 v2 · 嵌进现有课页（假数据）</title>
 <style>
   * { box-sizing: border-box; margin: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
-  body { background: #eef1f6; color: #26303e; padding: 14px 10px 30px; }
-  .demo-bar { max-width: 430px; margin: 0 auto 10px; background: #fff; border: 1px dashed #9db2cc; border-radius: 12px; padding: 10px 12px; }
-  .demo-bar p { font-size: 12px; color: #5a6b82; margin-bottom: 8px; }
-  .demo-bar .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  body { background: #f3efe7; color: #26303e; padding: 12px 10px 40px; }
+  .demo-bar { max-width: 430px; margin: 0 auto 10px; background: #fff; border: 1px dashed #9db2cc; border-radius: 12px; padding: 10px 12px; font-size: 12px; color: #5a6b82; line-height: 1.6; }
+  .demo-bar .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .demo-bar button { border: 1px solid #c4d2e6; background: #f4f8ff; border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
-  .demo-bar button.on { background: #4a7dc9; color: #fff; border-color: #4a7dc9; }
-  .phone { max-width: 430px; margin: 0 auto; background: #fffdf8; border-radius: 22px; box-shadow: 0 8px 30px rgba(30,50,90,.16); padding: 18px 18px 22px; min-height: 600px; display: flex; flex-direction: column; }
-  .prog { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #7a8798; margin-bottom: 12px; }
-  .stars-top { color: #f2b01e; font-size: 16px; letter-spacing: 2px; }
-  .sent { font-size: 27px; line-height: 1.5; font-weight: 700; text-align: center; margin: 16px 0 4px; }
-  .sent .w { padding: 2px 4px; border-radius: 8px; }
-  .sent .dim { color: #b9c2cf; font-weight: 400; }
-  .cn { text-align: center; color: #8a96a6; font-size: 14px; margin-bottom: 18px; }
+  .sheet { max-width: 430px; margin: 0 auto; background: #fff; border-radius: 18px; box-shadow: 0 6px 24px rgba(60,50,20,.14); padding: 16px 18px 20px; }
+  .illus { width: 100%; border-radius: 14px; display: block; }
+  h1 { text-align: center; font-size: 30px; margin: 16px 0 12px; }
+  .sent-row { padding: 7px 8px; border-radius: 12px; margin: 0 -8px; }
+  .sent-row.active { background: #fff8ee; box-shadow: inset 0 0 0 1.5px #f5c66b; }
+  .sent-row.dim { opacity: .45; }
+  .sent { font-size: 21px; line-height: 1.55; }
+  .sent .w { padding: 1px 3px; border-radius: 6px; }
   .w.good { background: #e2f4e4; color: #237a35; }
   .w.mid { background: #fdf3d3; color: #8a6d00; }
   .w.weak { background: #fde3e3; color: #b02a2a; }
   .w.stuck { box-shadow: inset 0 0 0 2px #f08c1e; background: #fff3e0; color: #9a5b00; }
-  .bigbtn { display: block; width: 100%; border: none; border-radius: 999px; padding: 17px; font-size: 19px; font-weight: 700; cursor: pointer; margin-top: auto; }
-  .primary { background: #ff7d9c; color: #fff; }
-  .rec { background: #e23b3b; color: #fff; animation: pulse 1.2s infinite; }
-  @keyframes pulse { 50% { opacity: .72; } }
-  .ghost { background: #eef2f8; color: #40536e; }
-  .subbtn { display: block; width: 100%; background: none; border: none; color: #7a8798; font-size: 14px; padding: 12px; cursor: pointer; }
-  .hint { text-align: center; color: #8a96a6; font-size: 13px; margin-top: 10px; }
-  .wave { display: flex; gap: 4px; justify-content: center; align-items: flex-end; height: 44px; margin: 22px 0 6px; }
-  .wave i { width: 7px; background: #e23b3b; border-radius: 4px; animation: wv 0.9s infinite ease-in-out; }
+  .chip { display: inline-block; font-size: 12px; border-radius: 999px; padding: 2px 9px; margin-left: 8px; vertical-align: middle; white-space: nowrap; }
+  .chip.pass { background: #e2f4e4; color: #237a35; }
+  .chip.retry { background: #fff3e0; color: #9a5b00; }
+  .chip.idle { background: #eef2f8; color: #7a8798; }
+  .chip.sys { background: #e8f0fb; color: #4a7dc9; }
+  .ctl { display: none; margin: 6px 0 2px; }
+  body.follow .ctl { display: block; }
+  .ctl .mic { border: none; border-radius: 999px; padding: 10px 18px; font-size: 15px; font-weight: 700; cursor: pointer; background: #ff7d9c; color: #fff; }
+  .ctl .mini { border: none; background: #eef2f8; color: #40536e; border-radius: 999px; padding: 10px 14px; font-size: 13px; cursor: pointer; margin-left: 6px; }
+  .feedback { display: none; font-size: 14px; line-height: 1.65; border-radius: 10px; padding: 9px 12px; margin: 6px 0 2px; }
+  .feedback.show { display: block; }
+  .feedback.warn { background: #fff8ee; border: 1px solid #f3ddba; }
+  .feedback.sys { background: #eef4fb; border: 1px solid #c9dcf2; color: #33506e; }
+  .feedback button { border: none; border-radius: 999px; padding: 6px 13px; font-size: 13px; cursor: pointer; margin: 6px 6px 0 0; background: #ffb84d; color: #fff; }
+  .feedback.sys button { background: #4a7dc9; }
+  .wave { display: none; gap: 4px; align-items: flex-end; height: 30px; margin: 6px 0; }
+  .wave.show { display: flex; }
+  .wave i { width: 6px; background: #e23b3b; border-radius: 4px; animation: wv .9s infinite ease-in-out; }
   .wave i:nth-child(2n) { animation-delay: .15s; } .wave i:nth-child(3n) { animation-delay: .3s; }
-  @keyframes wv { 0%,100% { height: 12px; } 50% { height: 40px; } }
-  .timer { text-align: center; font-size: 14px; color: #b02a2a; }
-  .wait-anim { font-size: 64px; text-align: center; margin: 34px 0 8px; animation: pulse 1.4s infinite; }
-  .big-title { text-align: center; font-size: 24px; font-weight: 800; margin: 10px 0 6px; }
-  .sub { text-align: center; color: #7a8798; font-size: 14px; line-height: 1.6; }
-  .score { text-align: center; font-size: 52px; font-weight: 900; color: #26303e; margin: 6px 0 0; }
-  .score small { font-size: 16px; color: #8a96a6; font-weight: 400; }
-  .parent-line { text-align: center; font-size: 12px; color: #9aa7b8; margin: 4px 0 14px; }
-  .star-pop { text-align: center; font-size: 40px; letter-spacing: 6px; color: #f2b01e; margin-top: 14px; }
-  .tag { display: inline-block; background: #fff3e0; color: #9a5b00; border: 1px solid #f08c1e; font-size: 12px; border-radius: 999px; padding: 3px 10px; margin-left: 6px; vertical-align: middle; }
-  .note { background: #f6f9ff; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.7; margin: 12px 0; }
-  .sys { background: #eef4fb; border: 1px solid #c9dcf2; }
-  .icon-big { font-size: 64px; text-align: center; margin: 30px 0 6px; }
-  .weaklist { margin: 10px 0; }
-  .weaklist .item { display: flex; justify-content: space-between; align-items: center; background: #fff8ee; border: 1px solid #f3ddba; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-size: 16px; }
-  .weaklist .item button { border: none; background: #ffb84d; color: #fff; border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
-  .state { display: none; flex-direction: column; flex: 1; }
-  .state.on { display: flex; }
-  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #26303e; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; display: none; }
+  @keyframes wv { 0%,100% { height: 9px; } 50% { height: 28px; } }
+  .tag { display: inline-block; background: #fff3e0; color: #9a5b00; border: 1px solid #f08c1e; font-size: 11px; border-radius: 999px; padding: 2px 8px; margin-left: 5px; }
+  .sec-title { display: inline-block; background: #1f8a70; color: #fff; font-weight: 700; font-size: 14px; padding: 5px 12px; border-radius: 7px; margin: 18px 0 10px; }
+  .words { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 12px; font-size: 12.5px; line-height: 1.5; color: #333; }
+  .trans { font-size: 14px; line-height: 1.8; color: #5a5a5a; }
+  .trans b { color: #26303e; display: block; text-align: center; font-size: 16px; margin-bottom: 4px; }
+  .controls { display: flex; gap: 8px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  .controls button { border: none; border-radius: 999px; padding: 13px 18px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .play-all { background: #8e6cc8; color: #fff; }
+  .slow { background: #f1ead9; color: #8a7a4d; }
+  .follow-btn { background: #ff7d9c; color: #fff; }
+  .follow-btn.on { background: #e2547a; }
+  .progress { display: none; position: sticky; top: 8px; z-index: 5; background: #26303e; color: #fff; border-radius: 999px; padding: 8px 16px; font-size: 13px; text-align: center; margin-bottom: 10px; }
+  body.follow .progress { display: block; }
+  .summary { display: none; margin-top: 22px; border-top: 2px dashed #e6ddc8; padding-top: 6px; }
+  .summary.show { display: block; }
+  .weakitem { display: flex; justify-content: space-between; align-items: center; background: #fff8ee; border: 1px solid #f3ddba; border-radius: 10px; padding: 9px 12px; margin-bottom: 7px; font-size: 15px; }
+  .weakitem button { border: none; background: #ffb84d; color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #26303e; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; display: none; z-index: 9; white-space: nowrap; }
 </style>
 </head>
 <body>
 <div class="demo-bar">
-  <p>演示切换条（正式课页没有这一条）· 假数据：p001 第 3 句，books 卡顿样本。点页面里的按钮也能按流程走。</p>
-  <div class="row" id="tabs"></div>
+  样张 v2（假数据）：判定**嵌进扫码落地的这张课页**，不另开页。先点底部「🎤 跟读打分」进跟读模式，再点第 3 句的麦克风走一遍：录音→等待→行内出结果。
+  <div class="row">
+    <button onclick="previewSys('s5')">预览 S5 没听清（第3句行内）</button>
+    <button onclick="previewSys('s6')">预览 S6 网络失败（第3句行内）</button>
+    <button onclick="document.getElementById('summary').classList.toggle('show')">预览课末小结（页底）</button>
+  </div>
 </div>
 
-<div class="phone">
-  <div class="prog"><span>第 3 句 / 共 5 句</span><span class="stars-top">★★☆</span></div>
+<div class="sheet">
+  <div class="progress">跟读中 · 已读 2/5 · ⭐⭐⭐⭐⭐⭐</div>
+  <img class="illus" src="../p001/illustration.jpg" alt="">
+  <h1>My Schoolbag</h1>
 
-  <!-- S0 初始 -->
-  <section class="state" data-s="s0">
-    <div class="sent">I put my <span class="w">books</span> in it.</div>
-    <div class="cn">我把书放进书包里。</div>
-    <button class="bigbtn ghost" onclick="toast('播放带读（假数据）')">▶ 听一听</button>
-    <button class="bigbtn primary" onclick="go('s1')">🎤 点我读一读</button>
-    <div class="hint">点单词也能听发音</div>
-  </section>
+  <div class="sent-row" id="row1">
+    <span class="sent"><span class="w good">I</span> <span class="w good">have</span> <span class="w good">a</span> <span class="w good">new</span> <span class="w good">schoolbag</span>.</span><span class="chip pass">⭐ 89</span>
+    <div class="ctl"><button class="mic" onclick="toast('第1句已读过，可重点再录（演示略）')">🎤 再读一次</button></div>
+  </div>
 
-  <!-- S1 录音中 -->
-  <section class="state" data-s="s1">
-    <div class="sent">I put my books in it.</div>
-    <div class="cn">我把书放进书包里。</div>
-    <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="timer">正在录音 00:07</div>
-    <button class="bigbtn rec" onclick="go('s2')">● 读完了，点这里</button>
-    <div class="hint">慢慢读，停一停没关系</div>
-    <button class="subbtn" onclick="go('s0')">不读了</button>
-  </section>
+  <div class="sent-row" id="row2">
+    <span class="sent"><span class="w good">It</span> <span class="w good">is</span> <span class="w good">blue</span> <span class="w good">and</span> <span class="w good">big</span>.</span><span class="chip pass">⭐ 84</span>
+    <div class="ctl"><button class="mic" onclick="toast('第2句已读过，可重点再录（演示略）')">🎤 再读一次</button></div>
+  </div>
 
-  <!-- S2 等待 -->
-  <section class="state" data-s="s2">
-    <div class="wait-anim">👂</div>
-    <div class="big-title">老师正在听…</div>
-    <div class="sub">还在听，别急</div>
-    <button class="subbtn" onclick="go('s0')">取消等待（录音不会丢）</button>
-  </section>
-
-  <!-- S3 过 -->
-  <section class="state" data-s="s3">
-    <div class="star-pop">★★★</div>
-    <div class="score">89<small> 分</small></div>
-    <div class="parent-line">准确 90 · 完整度 100（给家长看的小字）</div>
-    <div class="sent" style="font-size:23px"><span class="w good">I</span> <span class="w good">put</span> <span class="w good">my</span> <span class="w mid">books</span> <span class="w good">in</span> <span class="w good">it</span>.</div>
-    <div class="note">books 读得慢了一点，点它听一听，不拦你往下读。</div>
-    <button class="bigbtn primary" onclick="go('s7')">下一句 →</button>
-    <button class="subbtn" onclick="go('s1')">再读一次</button>
-  </section>
-
-  <!-- S4 再练一次 -->
-  <section class="state" data-s="s4">
-    <div class="big-title" style="color:#d97a06">再试一次，就差一点</div>
-    <div class="sent" style="font-size:23px"><span class="w good">I</span> <span class="w good">put</span> <span class="w good">my</span> <span class="w stuck">books</span> <span class="w good">in</span> <span class="w good">it</span>.</div>
-    <div class="note"><b>books</b><span class="tag">卡了一下</span><br>这个词读了很久。点它先听一听，再读整句。</div>
-    <button class="bigbtn ghost" onclick="toast('播放 books 示范（假数据）')">▶ 点 books 听示范</button>
-    <button class="bigbtn primary" onclick="go('s1')">🎤 再录一次</button>
-    <button class="subbtn" onclick="go('s7')">先跳过 →（books 会记进课末清单）</button>
-  </section>
-
-  <!-- S5 没听清 -->
-  <section class="state" data-s="s5">
-    <div class="icon-big">👂❔</div>
-    <div class="big-title" style="color:#4a7dc9">老师没听清</div>
-    <div class="sub">不是你读错了。<br>换个安静点的地方试试。</div>
-    <div class="note sys">这一态不出分、不标红、不算一次。</div>
-    <button class="bigbtn primary" onclick="go('s1')">🎤 再录一次</button>
-    <button class="subbtn" onclick="toast('回放你的录音（假数据）')">▶ 听听我的录音</button>
-    <button class="subbtn" onclick="go('s7')">先跳过 →</button>
-  </section>
-
-  <!-- S6 网络失败 -->
-  <section class="state" data-s="s6">
-    <div class="icon-big">☁️</div>
-    <div class="big-title" style="color:#4a7dc9">网络开小差了</div>
-    <div class="sub">你的录音还在，不用重读。</div>
-    <div class="note sys">系统问题永远长这样：蓝灰色，不出分、不标红。</div>
-    <button class="bigbtn primary" onclick="go('s2')">用刚才的录音再送一次</button>
-    <button class="subbtn" onclick="go('s1')">重新录</button>
-    <button class="subbtn" onclick="go('s7')">先往下读（这句先挂着，回来再判）</button>
-  </section>
-
-  <!-- S7 课末汇总 -->
-  <section class="state" data-s="s7">
-    <div class="big-title">今天读完啦</div>
-    <div class="star-pop" style="font-size:32px">★★★★★★★★★☆</div>
-    <div class="parent-line">5 句：读过 4 · 跳过 1 · 未判定 0（逐句分数点开看）</div>
-    <div style="font-weight:700;margin:8px 0 4px">本课弱词清单</div>
-    <div class="weaklist">
-      <div class="item"><span><b>books</b> <span class="tag">卡了一下</span></span><button onclick="toast('播放 books 示范（假数据）')">▶ 听一听</button></div>
-      <div class="item"><span><b>pencils</b> <span class="tag">没读清楚</span></span><button onclick="toast('播放 pencils 示范（假数据）')">▶ 听一听</button></div>
+  <div class="sent-row" id="row3">
+    <span class="sent" id="s3text">I put my books in it.</span><span class="chip idle" id="s3chip">未读</span>
+    <div class="ctl" id="s3ctl">
+      <button class="mic" id="s3mic" onclick="s3Record()">🎤 我来读</button>
+      <button class="mini" onclick="toast('播放带读（假数据）')">▶ 听一听</button>
+      <div class="wave" id="s3wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
-    <div class="note">流利度小提醒（和弱词分开放）：books、pencils 这两个长词容易卡，多听两遍就顺了。</div>
-    <button class="bigbtn primary" onclick="toast('弱词练习轮（待拍板）')">练一练弱词</button>
-    <button class="subbtn" onclick="go('s0')">再读一遍全课</button>
-  </section>
+    <div class="feedback warn" id="s3fail">
+      <b>books</b><span class="tag">卡了一下</span> 再试一次，就差一点——这个词读了很久，点它先听一听。
+      <br><button onclick="toast('播放 books 示范（假数据）')">▶ 听 books</button><button onclick="s3Record()" style="background:#ff7d9c">🎤 再录一次</button><button onclick="skipS3()" style="background:#aab6c4">先跳过 →</button>
+    </div>
+    <div class="feedback sys" id="s3s5">
+      <b>老师没听清</b>——不是你读错了，换个安静点的地方试试。（不出分、不标红、不算一次）
+      <br><button onclick="s3Record()">🎤 再录一次</button><button onclick="toast('回放你的录音（假数据）')">▶ 听听我的录音</button>
+    </div>
+    <div class="feedback sys" id="s3s6">
+      <b>网络开小差了</b>——你的录音还在，不用重读。
+      <br><button onclick="s3Wait()">用刚才的录音再送一次</button><button onclick="skipS3()">先往下读</button>
+    </div>
+  </div>
+
+  <div class="sent-row" id="row4">
+    <span class="sent">I put my pencils in it too.</span><span class="chip idle">未读</span>
+    <div class="ctl"><button class="mic" onclick="toast('演示只做第3句，这句同理')">🎤 我来读</button><button class="mini" onclick="toast('播放带读（假数据）')">▶ 听一听</button></div>
+  </div>
+
+  <div class="sent-row" id="row5">
+    <span class="sent">I take it to school every day.</span><span class="chip idle">未读</span>
+    <div class="ctl"><button class="mic" onclick="toast('演示只做第3句，这句同理')">🎤 我来读</button><button class="mini" onclick="toast('播放带读（假数据）')">▶ 听一听</button></div>
+  </div>
+
+  <div><span class="sec-title">重点单词</span></div>
+  <div class="words">
+    <span>schoolbag /ˈskuːlbæɡ/ 书包</span><span>blue /bluː/ 蓝色的</span><span>big /bɪɡ/ 大的</span>
+    <span>put /pʊt/ 放</span><span>book /bʊk/ 书</span><span>pencil /ˈpensl/ 铅笔</span>
+    <span>take /teɪk/ 带</span><span>every day 每天</span><span>new /njuː/ 新的</span>
+  </div>
+
+  <div><span class="sec-title">中文译文</span></div>
+  <div class="trans"><b>我的书包</b>我有一个新书包。它是蓝色的，很大。我把书放进书包里。我也把铅笔放进去。我每天带它去上学。</div>
+
+  <div class="summary" id="summary">
+    <div><span class="sec-title" style="background:#e2547a">本课小结</span></div>
+    <p style="font-size:15px;line-height:1.7">总星数 ⭐×9 · 5 句：读过 4 · 跳过 1 · 未判定 0</p>
+    <p style="font-weight:700;margin:10px 0 6px">本课要多练的词（和重点单词分开放）</p>
+    <div class="weakitem"><span><b>books</b><span class="tag">卡了一下</span></span><button onclick="toast('播放 books 示范（假数据）')">▶ 听一听</button></div>
+    <div class="weakitem"><span><b>pencils</b><span class="tag">没读清楚</span></span><button onclick="toast('播放 pencils 示范（假数据）')">▶ 听一听</button></div>
+    <p style="font-size:13px;color:#7a8798;line-height:1.6">流利度小提醒：books、pencils 这两个长词容易卡，多听两遍就顺了。</p>
+  </div>
+
+  <div class="controls">
+    <button class="play-all" onclick="toast('全部播放（假数据）')">▶ 全部播放</button>
+    <button class="slow" onclick="toast('慢速逐词（假数据）')">慢速·逐词</button>
+    <button class="follow-btn" id="followBtn" onclick="toggleFollow()">🎤 跟读打分</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
 <script>
-  const names = { s0:'S0 初始', s1:'S1 录音中', s2:'S2 等待', s3:'S3 过', s4:'S4 再练一次', s5:'S5 没听清', s6:'S6 网络失败', s7:'S7 课末汇总' };
-  const tabs = document.getElementById('tabs');
-  Object.keys(names).forEach(k => {
-    const b = document.createElement('button');
-    b.textContent = names[k]; b.dataset.k = k;
-    b.onclick = () => go(k);
-    tabs.appendChild(b);
-  });
-  let waitTimer = null;
-  function go(k) {
-    document.querySelectorAll('.state').forEach(s => s.classList.toggle('on', s.dataset.s === k));
-    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-    clearTimeout(waitTimer);
-    if (k === 's2') waitTimer = setTimeout(() => go('s4'), 2000); // 本样本是 books 卡顿 → 落再练一次
+  function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; setTimeout(()=>el.style.display='none',1700); }
+  function toggleFollow(){
+    document.body.classList.toggle('follow');
+    const on=document.body.classList.contains('follow');
+    document.getElementById('followBtn').classList.toggle('on',on);
+    document.getElementById('followBtn').textContent = on ? '🎤 跟读中…' : '🎤 跟读打分';
+    if(on) document.getElementById('row3').scrollIntoView({behavior:'smooth',block:'center'});
   }
-  function toast(t) {
-    const el = document.getElementById('toast');
-    el.textContent = t; el.style.display = 'block';
-    setTimeout(() => el.style.display = 'none', 1600);
+  function hideFeedback(){ ['s3fail','s3s5','s3s6'].forEach(id=>document.getElementById(id).classList.remove('show')); }
+  function s3Record(){
+    hideFeedback();
+    if(!document.body.classList.contains('follow')) toggleFollow();
+    const mic=document.getElementById('s3mic'), wave=document.getElementById('s3wave'), chip=document.getElementById('s3chip');
+    document.getElementById('row3').classList.add('active');
+    wave.classList.add('show'); chip.className='chip retry'; chip.textContent='录音中…';
+    mic.textContent='● 读完了，点这里'; mic.style.background='#e23b3b';
+    mic.onclick=s3Wait;
+    toast('录音中（假数据）——慢慢读，停一停没关系');
   }
-  go('s0');
+  function s3Wait(){
+    const mic=document.getElementById('s3mic'), wave=document.getElementById('s3wave'), chip=document.getElementById('s3chip');
+    wave.classList.remove('show'); chip.className='chip sys'; chip.textContent='老师正在听…';
+    mic.textContent='🎤 我来读'; mic.style.background='#ff7d9c'; mic.onclick=s3Record;
+    setTimeout(s3Result, 1800);
+  }
+  function s3Result(){
+    const chip=document.getElementById('s3chip');
+    chip.className='chip retry'; chip.textContent='再练一次';
+    document.getElementById('s3text').innerHTML='<span class="w good">I</span> <span class="w good">put</span> <span class="w good">my</span> <span class="w stuck">books</span> <span class="w good">in</span> <span class="w good">it</span>.';
+    document.getElementById('s3fail').classList.add('show');
+    document.getElementById('row3').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  function skipS3(){
+    hideFeedback();
+    const chip=document.getElementById('s3chip'); chip.className='chip idle'; chip.textContent='已跳过 · books 记入小结';
+    document.getElementById('summary').classList.add('show');
+    document.getElementById('summary').scrollIntoView({behavior:'smooth'});
+  }
+  function previewSys(which){
+    if(!document.body.classList.contains('follow')) toggleFollow();
+    hideFeedback();
+    document.getElementById(which==='s5'?'s3s5':'s3s6').classList.add('show');
+    const chip=document.getElementById('s3chip'); chip.className='chip sys'; chip.textContent= which==='s5' ? '没听清' : '待判定';
+    document.getElementById('row3').scrollIntoView({behavior:'smooth',block:'center'});
+  }
 </script>
 </body>
 </html>
