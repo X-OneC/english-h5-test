@@ -573,7 +573,7 @@ function flRenderResult(i, r) {
       '<span class="fb-title warn-t">再试一次，就差一点</span>' +
       ' <span class="fb-meta">总分 ' + r.score + '｜准确 ' + r.accuracyScore + '｜完整度 ' + r.completeness + '</span>' +
       '<br>' + mainLine + weakHtml + fluHtml +
-      flBtns([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }, { act: 'listen', txt: '▶ 听整句' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
+      flBtns([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }, { act: 'listen', txt: '▶ 听整句' }, { act: 'next', txt: '下一句 →', cls: 'ghostb' }]));
   }
   flWireBtns(i, {
     next: () => flMarkDone(i, 'done'),
@@ -590,8 +590,8 @@ function flRenderShort(i, r) {
   flSetChip(i, '再练一次', 'retry');
   flShowFb(i, 'warn',
     '<span class="fb-title warn-t">再试一次，就差一点</span><br>好像没读完整句，再完整读一遍。' +
-    flBtns([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }, { act: 'listen', txt: '▶ 听整句' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
-  flWireBtns(i, { again: () => flToggleRec(i), listen: () => playSeg(i), skip: () => flMarkDone(i, 'skip') });
+    flBtns([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }, { act: 'listen', txt: '▶ 听整句' }, { act: 'next', txt: '下一句 →', cls: 'ghostb' }]));
+  flWireBtns(i, { again: () => flToggleRec(i), listen: () => playSeg(i), next: () => flMarkDone(i, 'done'), skip: () => flMarkDone(i, 'skip') });
 }
 function flRenderQuality(i, r) {
   const why = { too_noisy: '周围太吵了', too_quiet: '声音太小、听不清', mostly_silence: '没录到什么声音', clipped: '声音爆了（离麦太近）' };
