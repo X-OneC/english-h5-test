@@ -70,14 +70,13 @@ console.log('verdict changed vs V2.4.1 (' + changed.length + '):');
 changed.forEach(c => console.log('  ' + c));
 fs.writeFileSync(new URL('./test-pron-results.json', import.meta.url),
   JSON.stringify({ posPass, posTotal, leaks, killed, changed }, null, 1));
-// 临时模式静态验收（l 18:43 修订）：自研只许出现在 judgeTemp 内（下载进行中
-// 且参照就绪才调用）；失败态必须走 renderNotReady（只提示+重试、不出分）。
+// 终局静态验收（l 18:58 定版：自研移除、不再折腾）：产品路径不得引用自研
+// 判定（代码只存归档分支 archive/selfjudge-v241）；未就绪必须走
+// renderNotReady（只提示+重试、不出分）。
 const appSrc = fs.readFileSync(new URL('./app.js', import.meta.url), 'utf8');
-const djCalls = appSrc.split('DJ.judgeV24').length - 1;
-const tempBody = appSrc.slice(appSrc.indexOf('function judgeTemp'), appSrc.indexOf('function judgeTemp') + 1200);
-check('自研判定只在临时模式内', djCalls === 1 && tempBody.includes('DJ.judgeV24'));
+const idxSrc = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+check('产品路径无自研判定引用', !/judgeV24|DtwJudge|judgeTemp|WORD_PARAMS/.test(appSrc) && !idxSrc.includes('judge-v24.js'));
 check('未就绪态存在且不出分', appSrc.includes('renderNotReady') && appSrc.includes('评分还没准备好'));
-check('临时模式入口在下载中分支', appSrc.includes("pronState === 'loading'") && appSrc.includes('judgeTemp(i, samples)'));
 
 console.log(fail ? `\n${fail} 条未过` : '\n全部通过');
 process.exit(fail ? 1 : 0);

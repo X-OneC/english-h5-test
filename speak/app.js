@@ -7,7 +7,7 @@
    等第一帧、滴声后才计入。判定全在本地跑，不依赖服务器。 */
 
 (function () {
-  const DJ = window.DtwJudge, PCM = window.SpeakPCM, WP = window.WORD_PARAMS;
+  const PCM = window.SpeakPCM;
 
   // 课文数据与跟读版同源：由 build-lesson-data.mjs 从 ../<课号>/index.html 的 LESSON
   // 生成 lesson-<课号>.js（window.SPK_LESSON_DATA），本文件不手写课文（2026-12-21 l 定）。
@@ -73,41 +73,10 @@
     illusWrap.hidden = false;
   }
 
-  /* ===== 临时模式参照（自研 V2.4.1，只在 Pronunciada 下载进行中顶上）：
-     参照必须用 judge-ref.wav 建（mp3 解码建参照会让临界词逐词距离漂移）。 ===== */
-  const refs = L.sentences.map(() => null);
-  let refsReady = false, refsLoading = false;
-  function loadRefs() {
-    if (refsReady || refsLoading) return;
-    refsLoading = true;
-    (async () => {
-      try {
-        const buf = await (await fetch('judge-ref.wav')).arrayBuffer();
-        const AC = window.AudioContext || window.webkitAudioContext;
-        const actx = new AC();
-        const audio = await actx.decodeAudioData(buf);
-        const pcm16 = PCM.resampleTo16k(audio.getChannelData(0), audio.sampleRate);
-        SEG.forEach(([a, b], i) => {
-          refs[i] = DJ.analyze(pcm16.slice(Math.floor(a * 16000), Math.floor(b * 16000)));
-        });
-        try { actx.close(); } catch (e) { /* 忽略 */ }
-        refsReady = true;
-        if (pronState === 'loading') {
-          const w = pronWaiters; pronWaiters = [];
-          w.forEach(([i, s]) => judge(i, s));
-        }
-      } catch (e) { /* 参照没建好：临时模式不可用，等 Pronunciada 就绪或走未就绪态 */ }
-      finally { refsLoading = false; }
-    })();
-  }
-  loadRefs();
-
-  /* ===== Pronunciada 主判（2026-12-21 l 拍板）：页面打开即初始化——
+  /* ===== Pronunciada 主判（2026-12-21 l 拍板，18:58 定版收尾）：页面打开即初始化——
      缓存有模型则直接就绪，没有则立刻下载（进度走 PronLoader 悬浮条，不等录音才下）。
-     临时模式（l 18:43 修订，三条边界缺一不可）：①只限下载进行中，下载/初始化
-     失败进未就绪态、不判；②临时判走自研 V2.4.1 且带内容门（拦 123456 的硬门
-     在 judge-v24.js 内）；③Pronunciada 就绪即切换为唯一标准，临时分不回溯改。
-     下载窗口之外自研不出分。 ===== */
+     它是唯一判定引擎：自研引擎已移除（只存归档分支 archive/selfjudge-v241，
+     主线零存在）；下载中录音先存、就绪后自动判；失败/抛错只进未就绪态、不出分。 ===== */
   let pronJudge = null, pronState = 'idle', pronWaiters = [];
   function initPron() {
     const PL = window.PronLoader;
@@ -388,13 +357,11 @@
     });
   }
 
-  /* ===== 判定（先让等待态画出来再算） ===== */
+  /* ===== 判定（Pronunciada 唯一引擎；本地同步计算，先让等待态画出来再算） ===== */
   function judge(i, samples) {
     st[i].lastSamples = samples;
     if (pronState === 'loading') {
-      // 临时模式（l 18:43 修订）：只限下载进行中。参照已好 → 自研 V2.4.1
-      // （带内容门）先判；参照还没好 → 录音先存下，任一先就绪就判。
-      if (refsReady) { judgeTemp(i, samples); return; }
+      // 模型还在下载（页面打开时已开始）：录音先存下，就绪后自动判定，不让孩子干等重录
       setChip(i, '老师正在准备…', 'sys');
       showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 评分模型马上就好，好了会自动判定这句，不用重录。</span>');
       pronWaiters.push([i, samples]);
@@ -420,28 +387,6 @@
       renderResult(i, r);
     }, 30);
   }
-  // 临时模式判定（自研 V2.4.1 + 内容门）：只在 Pronunciada 下载进行中被调用；
-  // Pronunciada 就绪后不再走这里，已出的临时分不回溯改。
-  function judgeTemp(i, samples) {
-    setChip(i, '老师正在听…', 'sys');
-    showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 老师正在听…</span>');
-    setTimeout(() => {
-      let r;
-      try {
-        r = DJ.judgeV24(samples, refs, i, WP.bounds[i], WP.thresholds[String(i)]);
-      } catch (e) {
-        renderNotReady(i);
-        return;
-      }
-      r.engine = 'selfjudge-temp';
-      st[i].lastResult = r;
-      if (r.verdict === 'silent' || r.verdict === 'quality') { renderQuality(i, r); return; }
-      if (r.verdict === 'short') { renderShort(i); return; }
-      st[i].best = r;
-      renderResult(i, r);
-    }, 30);
-  }
-
   /* ===== 录音链（与 speak-test-zh 同款已真机验证链） ===== */
   let micStream = null, capture = null, collecting = false, chunks = null;
   let recIdx = -1, waiters = [], lastLevelAt = 0, recTimer = null, recStartAt = 0;
