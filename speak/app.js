@@ -71,6 +71,35 @@
     })();
   }
 
+  /* ===== Pronunciada 主判（2026-12-21 l 拍板）：页面打开即初始化——
+     缓存有模型则直接就绪，没有则立刻下载（进度走 PronLoader 悬浮条，不等录音才下）；
+     加载失败/环境不支持才退自研 V2.4.1 兜底（judge-v24.js，内容门保留在兜底内）。 ===== */
+  let pronJudge = null, pronState = 'idle', pronWaiters = [];
+  function initPron() {
+    const PL = window.PronLoader;
+    const targets = window.PRON_TARGETS_P001;
+    if (!PL || !targets || lessonId !== 'p001') { pronState = 'failed'; return; }
+    pronState = 'loading';
+    PL.cached().then(has => { if (!has && pronState === 'loading') PL.pillShow('正在下载评分模型… 0%'); });
+    import('./pron-judge.mjs?v=2026122120').then(m => m.createPronJudge({
+      targets,
+      modelUrl: PL.MODEL_URL, bundleUrl: PL.BUNDLE_URL,
+      onProgress: (p) => {
+        if (p.total) PL.pillShow('正在下载评分模型（' + String(p.url).split('/').pop() + '）… ' + Math.round(100 * p.loaded / p.total) + '%');
+      },
+    })).then(j => {
+      pronJudge = j; pronState = 'ready'; PL.pillHide();
+      const w = pronWaiters; pronWaiters = [];
+      w.forEach(([i, s]) => judge(i, s));
+    }).catch(() => {
+      pronState = 'failed';
+      PL.pillError(() => { pronState = 'idle'; initPron(); });
+      const w = pronWaiters; pronWaiters = [];
+      w.forEach(([i, s]) => judge(i, s));
+    });
+  }
+  initPron();
+
   /* ===== 滑动轨道（Swiper 11，vendored；参数全用其成熟默认值，见 vendor/LICENSE） =====
      跟手 followFinger+touchRatio 1（1:1）、threshold 5px、touchAngle 45°（纵向让给页面滚动）、
      resistanceRatio 0.85（边缘回弹）、longSwipesRatio 0.5、speed 300——均为 Swiper 文档默认值。 */
@@ -358,6 +387,60 @@
 
   /* ===== 判定（本地同步计算，先让等待态画出来再算） ===== */
   function judge(i, samples) {
+    st[i].lastSamples = samples;
+    if (pronState === 'loading') {
+      // 模型还在下载（页面打开时已开始）：录音先存下，就绪后自动判定，不让孩子干等重录
+      setChip(i, '老师正在准备…', 'sys');
+      showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 评分模型马上就好，好了会自动判定这句，不用重录。</span>');
+      pronWaiters.push([i, samples]);
+      return;
+    }
+    if (pronState === 'ready' && pronJudge) {
+      let peak = 0;
+      for (let k = 0; k < samples.length; k++) { const a = Math.abs(samples[k]); if (a > peak) peak = a; }
+      if (samples.length < 4000 || peak < 0.001) { renderQuality(i, { verdict: 'silent' }); return; }
+      setChip(i, '老师正在听…', 'sys');
+      showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 老师正在听…</span>');
+      setTimeout(() => {
+        let r;
+        try {
+          r = pronJudge.score(samples, i);
+        } catch (e) {
+          judgeFallback(i, samples);
+          return;
+        }
+        // 内容守卫（承接 V2.4.1 红线）：Pronunciada 评的是发音可接受度、不核对内容，
+        // 实测 TTS 读错句对目标句能给 60–80 分（91 例电池 30 例漏过）——用自研的
+        // 整句证据把关：内容门触发，或间隔 <0（更像另一句）且环境可信时，
+        // 按内容对不上塌缩呈现。孩子正常读间隔恒 >0（kid 五句 0.4–1.5），不误伤；
+        // 自研只把关、不出分，分数口径仍是 Pronunciada 官方。
+        if (refsReady) {
+          try {
+            const dj = DJ.judgeV24(samples, refs, i, WP.bounds[i], WP.thresholds[String(i)]);
+            const snrOk = !dj.quality || dj.quality.snr == null || dj.quality.snr >= 20;
+            if (dj.contentGate || (dj.margin != null && dj.margin < 0 && snrOk)) {
+              r.contentGate = true;
+              r.verdict = 'fail';
+              r.failReason = 'content_mismatch';
+              r.engine = 'pronunciada+dj-guard';
+              const gs = Math.min(15, Math.max(3, Math.round(20 * (r.prob ?? 0))));
+              r.score = Math.min(r.score, gs);
+              r.accuracyScore = Math.min(r.accuracyScore, gs);
+              r.completeness = 0;
+              (r.words || []).forEach(w => { w.weak = true; w.covered = false; w.pct = Math.min(w.pct, 12); });
+              r.weak = (r.words || []).length;
+            }
+          } catch (e) { /* 守卫算不出时以 Pronunciada 结果为准 */ }
+        }
+        st[i].lastResult = r;
+        st[i].best = r;
+        renderResult(i, r);
+      }, 30);
+      return;
+    }
+    judgeFallback(i, samples);
+  }
+  function judgeFallback(i, samples) {
     if (!refsReady) { renderError(i, 'refs'); return; }
     setChip(i, '老师正在听…', 'sys');
     showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 老师正在听…</span>');
