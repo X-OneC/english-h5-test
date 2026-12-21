@@ -111,8 +111,9 @@
   let pronJudge = null, pronState = 'idle', pronWaiters = [];
   function initPron() {
     const PL = window.PronLoader;
-    const targets = window.PRON_TARGETS_P001;
-    if (!PL || !targets || lessonId !== 'p001') { pronState = 'failed'; return; }
+    const targets = window['PRON_TARGETS_' + String(lessonId).toUpperCase()];
+    // 缺 target 的课直接落未就绪（failed → renderNotReady），绝不用别的方式出分（l 18:56 定）
+    if (!PL || !targets) { pronState = 'failed'; return; }
     pronState = 'loading';
     PL.cached().then(has => { if (!has && pronState === 'loading') PL.pillShow('正在下载评分模型… 0%'); });
     import('./pron-judge.mjs?v=2026122120').then(m => m.createPronJudge({
