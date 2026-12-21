@@ -33,7 +33,7 @@
   const illusWrap = document.getElementById('spkIllusWrap');
   const illusImg = document.getElementById('spkIllus');
   if (illusWrap && illusImg && L.illustration) {
-    illusImg.src = '../' + L.id + '/' + L.illustration;
+    illusImg.src = '../' + L.id + '/' + L.illustration + '?v=' + (window.SPK_V || '1');
     illusImg.alt = L.title || '';
     illusWrap.hidden = false;
   }
