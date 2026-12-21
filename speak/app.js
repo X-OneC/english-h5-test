@@ -54,16 +54,22 @@
       nextBtn.classList.toggle('off', onSummary);
       nextBtn.textContent = (!onSummary && curIdx === els.length - 1) ? '看小结 →' : '下一句 →';
     }
-    if (answerBtn && !onSummary) {
-      answerBtn.disabled = els[curIdx].en.style.display !== 'none';
+    if (!onSummary) {
+      // 先试后帮（2026-12-21 l 定）：每句没尝试过之前，听带读/看答案都锁住（置灰+真禁用），
+      // 录音进行中也保持锁定；该句出过任何结果（pass/warn/short/没听清/未判定）后两键同时解锁，
+      // 按句记忆（st[].tried），切句按新句状态重算。看答案另有原有行为：答案已展开时置灰。
+      const locked = !st[curIdx].tried || recIdx !== -1;
+      if (listenBtn) listenBtn.disabled = locked;
+      if (answerBtn) answerBtn.disabled = locked || els[curIdx].en.style.display !== 'none';
     }
     if (micBtn && recIdx === -1 && !onSummary) {
       setMicFace('🎤', st[curIdx].best ? '再读一次' : '我来读');
     }
   }
   if (micBtn) micBtn.addEventListener('click', () => { if (els && curIdx < els.length) toggleRec(curIdx); });
-  if (listenBtn) listenBtn.addEventListener('click', () => { if (els && curIdx < els.length) playRef(curIdx); });
-  if (answerBtn) answerBtn.addEventListener('click', () => { if (els && curIdx < els.length) peekAnswer(curIdx); });
+  // 处理函数内再设一道同口径的锁：disabled 已能挡真实点击与 .click()，这里防合成事件直调
+  if (listenBtn) listenBtn.addEventListener('click', () => { if (els && curIdx < els.length && st && st[curIdx].tried && recIdx === -1) playRef(curIdx); });
+  if (answerBtn) answerBtn.addEventListener('click', () => { if (els && curIdx < els.length && st && st[curIdx].tried && recIdx === -1) peekAnswer(curIdx); });
   if (cancelBtn) cancelBtn.addEventListener('click', () => cancelRec());
   if (prevBtn) prevBtn.addEventListener('click', () => goTo(curIdx - 1));
   if (nextBtn) nextBtn.addEventListener('click', () => goTo(curIdx + 1));
@@ -205,7 +211,7 @@
     initSwiper();
   }
   function initState() {
-    st = L.sentences.map(() => ({ done: false, unjudged: false, best: null, lastSamples: null, lastResult: null }));
+    st = L.sentences.map(() => ({ done: false, unjudged: false, best: null, lastSamples: null, lastResult: null, tried: false }));
     curIdx = 0;
     renderCards();
     summaryPlaceholder();
@@ -335,6 +341,7 @@
     syncBottomBar();
   }
   function renderQuality(i, r) {
+    st[i].tried = true; // 「没听清」也算尝试过（本函数还有一条不经 judge 的直达路径：录音链拿不到帧时）
     const why = { too_noisy: '周围太吵了', too_quiet: '声音太小、听不清', mostly_silence: '没录到什么声音', clipped: '声音爆了（离麦太近）' };
     let line = '不是你读得不好，换个安静点的地方、离手机近一点再试试。';
     if (r.verdict === 'silent') { line = '没录到声音，看看麦克风有没有打开。'; }
@@ -358,16 +365,19 @@
       rejudge: () => { if (st[i].lastSamples) judge(i, st[i].lastSamples); },
       skip: () => markDone(i, 'unjudged'),
     });
+    syncBottomBar(); // 未就绪也算一次尝试：辅助键随 tried 立即解锁（此前漏了这处同步，要切句才刷新）
   }
 
   /* ===== 判定（Pronunciada 唯一引擎；本地同步计算，先让等待态画出来再算） ===== */
   function judge(i, samples) {
     st[i].lastSamples = samples;
+    st[i].tried = true; // 走到判定这一步即算「尝试过」：此后任何出口（出分/没听清/未就绪/等模型）都解锁辅助键
     if (pronState === 'loading') {
       // 模型还在下载（页面打开时已开始）：录音先存下，就绪后自动判定，不让孩子干等重录
       setChip(i, '老师正在准备…', 'sys');
       showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 评分模型马上就好，好了会自动判定这句，不用重录。</span>');
       pronWaiters.push([i, samples]);
+      syncBottomBar();
       return;
     }
     if (pronState !== 'ready' || !pronJudge) { renderNotReady(i); return; }
@@ -487,6 +497,7 @@
     if (dotsEl) dotsEl.style.display = ''; // 录音结束/取消：圆点回导航行中间
     e.rechint.style.display = 'none';
     els.forEach(x => x.card.classList.remove('dim'));
+    syncBottomBar(); // 录音收尾统一重算底部条（含辅助键的录音中锁定解除/按 tried 解锁）
   }
   function cancelRec() {
     if (recIdx < 0) return;
@@ -539,6 +550,7 @@
       if (dotsEl) dotsEl.style.display = 'none'; // 录音中：导航行中间由「不读了」占位，圆点让位
       e.rechint.style.display = '';
       e.rechint.textContent = '孩子正在说英文';
+      syncBottomBar(); // 录音开始：辅助键进入锁定态（recIdx 已置位）
       recStartAt = Date.now();
       recTimer = setInterval(() => {
         const sec = Math.floor((Date.now() - recStartAt) / 1000);
@@ -546,8 +558,10 @@
       }, 500);
     } catch (err) {
       resetCardUI(i);
+      st[i].tried = true; // 点了录音但没启动也算一次尝试（与「没听清」同口径），别把孩子锁死在这一句
       showFb(i, 'sys', '<span class="spk-ftitle sys-t">🎤 录音没启动</span><br>' +
         (err && err.message ? err.message : err) + '。若是权限被拒，请在浏览器设置里允许麦克风后重试。');
+      syncBottomBar();
     }
   }
 
