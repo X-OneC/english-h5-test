@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>口语训练 · 第 1 课 My Schoolbag</title>
-<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122120">
+<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122121">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   /* 整页满高布局（2026-12-21 l 定）：100dvh 纵向 flex——头部（插图/标题/副题/状态）在上、
@@ -23,8 +23,6 @@
   /* 标题对齐跟读页实测：居中、字号 min(7.4cqw,4.4dvh)=26.3px（@390×844）、字重 700、色 #222、行高 1.15；
      插图→标题间距实测 24.9px（跟读页 flex 分布值，本页以 margin-top:25px 复现）；副题随标题居中成组、上距 3px（跟读页 .title-cn 的 .8cqw≈2.8px）。 */
   .spk-title { flex:none; text-align:center; font-size:min(6.73vw, 4.4dvh); font-weight:700; color:#222; line-height:1.15; margin-top:25px; }
-  .spk-subtitle { flex:none; text-align:center; font-size:13px; color:#8a8272; margin-top:3px; }
-  #spkStatus { flex:none; text-align:center; font-size:12.5px; color:#8a8272; line-height:1.5; margin-top:6px; }
   /* 滑动区：flex 填满头部与底部条之间的全部剩余高度 */
   .spk-swiperwrap { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; margin-top:12px; }
   .spk-swiper { flex:1 1 auto; min-height:0; width:100%; }
@@ -82,22 +80,26 @@
   .spk-dot.st-retry { background:#ef9f27; }
   .spk-dot.st-sys { background:#a8bfb2; }
   .spk-cancelbtn { background:none; border:none; cursor:pointer; font-size:13.5px; color:#a39a86; padding:8px 4px; }
-  .spk-actrow { display:flex; gap:8px; align-items:stretch; }
+  /* 主按钮行三段式（2026-12-21 l 定）：左听带读 pill / 中间圆形录音键 / 右看答案 pill，左右等宽、圆键居中 */
+  .spk-actrow { display:flex; gap:8px; align-items:center; }
   .spk-actbtn { border:none; cursor:pointer; border-radius:999px; font-weight:700; }
   .spk-actbtn:disabled { opacity:.45; cursor:default; }
-  #spkMicBtn { flex:1.5; font-size:16.5px; min-height:56px; padding:13px 18px; background:#1f8a70; color:#fff; box-shadow:0 4px 14px rgba(31,138,112,.32); }
-  #spkMicBtn.recording { background:#ffb3d1; color:#8c1d40; animation:spkpulse 1.2s infinite; }
+  .spk-sidebtn { flex:1; font-size:15px; padding:11px 12px; min-height:48px; }
+  #spkListenBtn { background:#8e6cc8; color:#fff; box-shadow:0 4px 14px rgba(142,108,200,.28); }
+  #spkAnswerBtn { background:#f1ede2; color:#6b6353; }
+  .spk-micwrap { flex:none; display:flex; flex-direction:column; align-items:center; padding:0 6px; }
+  #spkMicBtn { width:64px; height:64px; border-radius:50%; border:none; cursor:pointer; background:#1f8a70; color:#fff; box-shadow:0 4px 14px rgba(31,138,112,.32); display:flex; align-items:center; justify-content:center; padding:0; }
+  #spkMicBtn .spk-micicon { font-size:27px; line-height:1; display:flex; align-items:center; justify-content:center; }
+  #spkMicBtn.recording { background:#ffb3d1; animation:spkpulse 1.2s infinite; }
+  #spkMicBtn:disabled { background:#cfc9ba; box-shadow:none; cursor:default; }
   @keyframes spkpulse { 50% { opacity:.7; } }
-  #spkListenBtn { flex:1; font-size:15px; padding:11px 12px; background:#8e6cc8; color:#fff; box-shadow:0 4px 14px rgba(142,108,200,.28); }
-  #spkAnswerBtn { flex:1; font-size:15px; padding:11px 12px; background:#f1ede2; color:#6b6353; }
+  .spk-miccap { margin-top:4px; font-size:12px; color:#8a8272; line-height:1.2; white-space:nowrap; }
 </style>
 </head>
 <body>
 <div class="spk-page">
   <div class="spk-illuswrap" id="spkIllusWrap" hidden><img class="spk-illus" id="spkIllus" alt=""></div>
   <h1 class="spk-title" id="spkTitle"></h1>
-  <div class="spk-subtitle" id="spkSubtitle"></div>
-  <div id="spkStatus">正在准备…</div>
   <div class="spk-swiperwrap">
     <div class="swiper spk-swiper">
       <div class="swiper-wrapper" id="spkCards"></div>
@@ -116,23 +118,26 @@
       <button class="spk-navbtn" id="spkNextBtn">下一句 →</button>
     </div>
     <div class="spk-actrow" id="spkActRow">
-      <button class="spk-actbtn" id="spkMicBtn">🎤 我来读</button>
-      <button class="spk-actbtn" id="spkListenBtn">▶ 听带读</button>
-      <button class="spk-actbtn" id="spkAnswerBtn">看答案</button>
+      <button class="spk-actbtn spk-sidebtn" id="spkListenBtn">▶ 听带读</button>
+      <div class="spk-micwrap">
+        <button id="spkMicBtn" aria-label="我来读"><span class="spk-micicon" id="spkMicIcon">🎤</span></button>
+        <div class="spk-miccap" id="spkMicCap">我来读</div>
+      </div>
+      <button class="spk-actbtn spk-sidebtn" id="spkAnswerBtn">看答案</button>
     </div>
   </div>
 </div>
 <audio id="spkPlayer" playsinline style="display:none"></audio>
-<script>window.SPK_V="2026122120";</script>
-<script src="vendor/swiper-bundle.min.js?v=2026122120"></script>
-<script src="lesson-p001.js?v=2026122120"></script>
-<script src="pcm.js?v=2026122120"></script>
-<script src="pron-loader.js?v=2026122120"></script>
-<script src="pron-targets-p001.js?v=2026122120"></script>
+<script>window.SPK_V="2026122121";</script>
+<script src="vendor/swiper-bundle.min.js?v=2026122121"></script>
+<script src="lesson-p001.js?v=2026122121"></script>
+<script src="pcm.js?v=2026122121"></script>
+<script src="pron-loader.js?v=2026122121"></script>
+<script src="pron-targets-p001.js?v=2026122121"></script>
 <script src="lesson-p002.js?v=2026122121"></script>
 <script src="lesson-p003.js?v=2026122121"></script>
 <script src="pron-targets-p002.js?v=2026122121"></script>
 <script src="pron-targets-p003.js?v=2026122121"></script>
-<script src="app.js?v=2026122120"></script>
+<script src="app.js?v=2026122121"></script>
 </body>
 </html>

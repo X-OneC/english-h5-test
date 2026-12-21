@@ -19,23 +19,26 @@
   const L = SPK_LESSONS[lessonId];
   const SEG = L.sentences.map(s => s.seg);
 
-  const statusEl = document.getElementById('spkStatus');
   const cardsEl = document.getElementById('spkCards');
   const dotsEl = document.getElementById('spkDots');
   const summaryEl = document.getElementById('spkSummary');
   const player = document.getElementById('spkPlayer');
-  let interacted = false; // 减法：操作说明只在第一次录音前显示，之后让位（错误提示照常）
-  function setStatus(s) { if (statusEl) { statusEl.textContent = s; statusEl.style.display = s ? '' : 'none'; } }
-  window.addEventListener('error', (e) => { setStatus('页面出错：' + (e.message || e.type)); });
-  // 标题区走数据（大标题=课名，副题=模式+课次；排版对齐跟读页，见 index.html）
+  // 标题区走数据（大标题=课名；标题下无副题/说明行，2026-12-21 l 定减法，模式说明靠句子区任务标签）
   const titleEl = document.getElementById('spkTitle');
   if (titleEl) titleEl.textContent = L.title;
-  const subEl = document.getElementById('spkSubtitle');
-  if (subEl) subEl.textContent = '看中文，说英文 · 第 ' + (parseInt(String(lessonId).replace(/\D/g, ''), 10) || 1) + ' 课';
   // 底部条是唯一操作面（我来读/听带读/看答案/上下句/不读了），作用于当前句；
   // els[i].mic 等引用统一指向条上按钮，录音链的文案/状态切换因此自动落在条上。
   // 录音入口全局唯一（2026-12-21 l 定）：反馈区不再放再录/再读按钮，重读只走这里。
   const micBtn = document.getElementById('spkMicBtn');
+  const micIcon = document.getElementById('spkMicIcon');
+  const micCap = document.getElementById('spkMicCap');
+  // 圆键呈现（2026-12-21 l 定：圆形居中键）：键面只放图标，文案走键下 caption 小字
+  const MIC_STOP_SVG = '<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="#8c1d40"/></svg>';
+  function setMicFace(iconHtml, cap) {
+    if (micIcon) micIcon.innerHTML = iconHtml;
+    if (micCap && cap != null) micCap.textContent = cap;
+    if (micBtn && cap != null) micBtn.setAttribute('aria-label', cap);
+  }
   const listenBtn = document.getElementById('spkListenBtn');
   const answerBtn = document.getElementById('spkAnswerBtn');
   const cancelBtn = document.getElementById('spkCancelBtn');
@@ -55,7 +58,7 @@
       answerBtn.disabled = els[curIdx].en.style.display !== 'none';
     }
     if (micBtn && recIdx === -1 && !onSummary) {
-      micBtn.textContent = st[curIdx].best ? '🎤 再读一次' : '🎤 我来读';
+      setMicFace('🎤', st[curIdx].best ? '再读一次' : '我来读');
     }
   }
   if (micBtn) micBtn.addEventListener('click', () => { if (els && curIdx < els.length) toggleRec(curIdx); });
@@ -478,7 +481,7 @@
     const e = els[i];
     e.card.classList.remove('active');
     e.mic.classList.remove('recording');
-    e.mic.textContent = st[i].best ? '🎤 再读一次' : '🎤 我来读';
+    setMicFace('🎤', st[i].best ? '再读一次' : '我来读');
     e.wave.style.display = 'none';
     e.cancel.style.display = 'none';
     if (dotsEl) dotsEl.style.display = ''; // 录音结束/取消：圆点回导航行中间
@@ -514,7 +517,7 @@
     }
     if (recIdx !== -1) return;
     try {
-      e.mic.textContent = '⏳ 准备中…';
+      setMicFace('⏳', '准备中…');
       hideFb(i);
       await ensureMic();
       await ensureCapture();
@@ -523,7 +526,6 @@
       chunks = [];
       collecting = true;
       recIdx = i;
-      if (!interacted) { interacted = true; if (statusEl && statusEl.textContent.indexOf('看着中文') === 0) setStatus(''); }
       await new Promise(r => setTimeout(r, 350));
       chunks = [];
       beep();
@@ -531,7 +533,7 @@
       e.card.classList.add('active');
       els.forEach((x, k) => { if (k !== i) x.card.classList.add('dim'); });
       e.mic.classList.add('recording');
-      e.mic.textContent = '● 录音中... 点这里结束';
+      setMicFace(MIC_STOP_SVG, '录音中…');
       e.wave.style.display = 'flex';
       e.cancel.style.display = '';
       if (dotsEl) dotsEl.style.display = 'none'; // 录音中：导航行中间由「不读了」占位，圆点让位
@@ -601,5 +603,4 @@
   };
 
   initState();
-  setStatus('看着中文点「我来读」，听到「滴」一声后说出英文。');
 })();
