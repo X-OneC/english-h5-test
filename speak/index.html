@@ -11,13 +11,16 @@
   .spk-kicker { color:#8a94a6; font-size:14.5px; letter-spacing:2px; margin-bottom:6px; }
   .spk-head h1 { font-size:24px; margin-bottom:6px; }
   .spk-wavewrap { justify-content:center; margin-top:10px; }
+  .spk-playwrap { text-align:center; margin-top:12px; }
+  .spk-bigplay { width:84px; height:84px; border-radius:50%; border:none; background:#3a3f47; color:#fff; font-size:29px; cursor:pointer; box-shadow:0 8px 20px rgba(30,35,45,.25); padding-left:7px; }
+  .spk-bigplay:active { transform:scale(.96); }
   .spk-head .spk-sub { font-size:14px; color:#555; line-height:1.6; }
   #spkStatus { max-width:640px; margin:0 auto 10px; background:#fff7e0; border:1px solid #eed88a; border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.5; }
   #spkProg { max-width:640px; margin:0 auto 12px; font-size:14px; color:#7a7263; }
   #spkProg b { color:#e2547a; }
   #spkCards, #spkSummary { max-width:640px; margin:0 auto; }
-  .spk-card { background:transparent; padding:12px 0; border-bottom:1px solid #e3e7ee; transition:opacity .2s; }
-  .spk-card.active { background:#fffaf2; }
+  .spk-card { background:#fff; border-radius:14px; padding:15px; margin-bottom:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); transition:opacity .2s; }
+  .spk-card.active { background:#fffaf2; box-shadow:inset 0 0 0 2px #f5c66b; }
   .spk-card.dim { opacity:.45; }
   .spk-cardhead { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
   .spk-no { font-size:13px; color:#8a96a6; font-weight:700; }
@@ -58,7 +61,7 @@
   .spk-fbtns button.ghostb { background:#aab6c4; }
   .spk-tag { display:inline-block; background:#fff3e0; color:#9a5b00; border:1px solid #f08c1e; font-size:11px; border-radius:999px; padding:1px 7px; margin-left:5px; vertical-align:middle; }
   .spk-weakchip { display:inline-block; cursor:pointer; background:#fde3e3; color:#b02a2a; font-weight:700; border-radius:999px; padding:3px 11px; margin:3px 5px 3px 0; font-size:14px; }
-  #spkSummary { background:transparent; padding:17px 0; margin-top:4px; border-top:3px dashed #e6ddc8; }
+  #spkSummary { background:#fff; border-radius:14px; padding:17px 15px; margin-top:4px; box-shadow:0 1px 4px rgba(0,0,0,.06); border-top:3px dashed #e6ddc8; }
   .spk-sumtitle { font-size:21px; font-weight:800; }
   .spk-sumstars { font-size:24px; color:#f2b01e; letter-spacing:4px; margin:7px 0; }
   .spk-sumline { font-size:14px; color:#5a5a5a; line-height:1.7; }

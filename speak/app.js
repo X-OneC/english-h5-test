@@ -89,6 +89,7 @@
         '</div>' +
         '<div class="spk-wavewrap" style="display:none"><span class="spk-wave">' + '<i></i>'.repeat(10) + '</span></div>' +
         '<div class="spk-rechint" style="display:none">孩子正在说英文</div>' +
+        '<div class="spk-playwrap"><button class="spk-bigplay" aria-label="听示范">▶</button></div>' +
         '<div class="spk-en" style="display:none"></div>' +
         '<div class="spk-fb" style="display:none"></div>';
       cardsEl.appendChild(div);
@@ -96,7 +97,7 @@
         card: div, chip: div.querySelector('.spk-chip'),
         mic: div.querySelector('.spk-mic'), listen: div.querySelector('.spk-listen'),
         mine: div.querySelector('.spk-mine'), wave: div.querySelector('.spk-wavewrap'),
-        answer: div.querySelector('.spk-answer'),
+        answer: div.querySelector('.spk-answer'), bigplay: div.querySelector('.spk-bigplay'),
         cancel: div.querySelector('.spk-cancel'), rechint: div.querySelector('.spk-rechint'),
         en: div.querySelector('.spk-en'), fb: div.querySelector('.spk-fb'),
       };
@@ -105,6 +106,7 @@
       e.listen.addEventListener('click', () => playRef(i));
       e.mine.addEventListener('click', () => playMine(i));
       e.answer.addEventListener('click', () => peekAnswer(i));
+      e.bigplay.addEventListener('click', () => playRef(i));
       return e;
     });
   }
