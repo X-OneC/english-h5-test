@@ -25,7 +25,7 @@
   // 标题区走数据（大标题=课名；标题下无副题/说明行，2026-12-21 l 定减法，模式说明靠句子区任务标签）
   const titleEl = document.getElementById('spkTitle');
   if (titleEl) titleEl.textContent = L.title;
-  // 底部条是唯一操作面（我来读/听带读/看答案/上下句），作用于当前句；
+  // 底部条是唯一操作面（我来读/听带读/听我的/上下句），作用于当前句；
   // els[i].mic 等引用统一指向条上按钮，录音链的文案/状态切换因此自动落在条上。
   // 录音入口全局唯一（2026-12-21 l 定）：反馈区不再放再录/再读按钮，重读只走这里。
   const micBtn = document.getElementById('spkMicBtn');
@@ -33,7 +33,7 @@
   // 图标用 Material "mic" 竖直实心字形（HTML 里内联，JS 全程不换图标——录音态也不换停止方块，
   // 状态变化交给反馈区顶部的实时行：声波+计时+状态文案）。
   const listenBtn = document.getElementById('spkListenBtn');
-  const answerBtn = document.getElementById('spkAnswerBtn');
+  const mineBtn = document.getElementById('spkMineBtn');
   const prevBtn = document.getElementById('spkPrevBtn');
   const nextBtn = document.getElementById('spkNextBtn');
   const actRow = document.getElementById('spkActRow');
@@ -47,12 +47,16 @@
       nextBtn.textContent = (!onSummary && curIdx === els.length - 1) ? '看小结 →' : '下一句 →';
     }
     if (!onSummary) {
-      // 先试后帮（2026-12-21 l 定）：每句没尝试过之前，听带读/看答案都锁住（置灰+真禁用），
-      // 录音进行中也保持锁定；该句出过任何结果（pass/warn/short/没听清/未判定）后两键同时解锁，
-      // 按句记忆（st[].tried），切句按新句状态重算。看答案另有原有行为：答案已展开时置灰。
+      // 先试后帮（2026-12-21 l 定）：每句没尝试过之前，听带读锁住（置灰+真禁用），
+      // 录音进行中也保持锁定；该句出过任何结果（pass/warn/short/没听清/未判定）后解锁，
+      // 按句记忆（st[].tried），切句按新句状态重算。
       const locked = !st[curIdx].tried || recIdx !== -1;
       if (listenBtn) listenBtn.disabled = locked;
-      if (answerBtn) answerBtn.disabled = locked || els[curIdx].en.style.display !== 'none';
+      // 听我的（2026-12-21 l 定，取代原「看答案」）：不套先试后帮的 tried 锁——它本身就是
+      // 尝试的产物，可用性只看本句有没有录音（含未就绪流程里先存下的 lastSamples），
+      // 再读一次后 lastSamples 已覆盖为最新录音、自动指向最新；录音进行中置灰（新录音还没落盘）。
+      // 切句按 st[].lastSamples 逐句重算。
+      if (mineBtn) mineBtn.disabled = recIdx !== -1 || !st[curIdx].lastSamples;
     }
   }
   // 录音键交互（2026-12-21 l 定，微信语音式）：按住录音、松手停止并送判，没有任何取消路径
@@ -81,7 +85,7 @@
   }
   // 处理函数内再设一道同口径的锁：disabled 已能挡真实点击与 .click()，这里防合成事件直调
   if (listenBtn) listenBtn.addEventListener('click', () => { if (els && curIdx < els.length && st && st[curIdx].tried && recIdx === -1) playRef(curIdx); });
-  if (answerBtn) answerBtn.addEventListener('click', () => { if (els && curIdx < els.length && st && st[curIdx].tried && recIdx === -1) peekAnswer(curIdx); });
+  if (mineBtn) mineBtn.addEventListener('click', () => { if (els && curIdx < els.length && st && st[curIdx].lastSamples && recIdx === -1) playMine(curIdx); });
   if (prevBtn) prevBtn.addEventListener('click', () => goTo(curIdx - 1));
   if (nextBtn) nextBtn.addEventListener('click', () => goTo(curIdx + 1));
   // 顶部插图横幅与跟读页同一张：路径走课文数据（id + illustration 字段），不写死文件名
@@ -197,18 +201,15 @@
         '<div class="spk-wavewrap" style="display:none"><span class="spk-wave">' + '<i></i>'.repeat(10) + '</span></div>' +
         '<div class="spk-rechint" style="display:none">孩子正在说英文</div>' +
         '<div class="spk-en" style="display:none"></div>' +
-        '<div class="spk-fb" style="display:none"></div>' +
-        '<button class="spk-mine" style="display:none">▶ 听我的</button>';
+        '<div class="spk-fb" style="display:none"></div>';
       cardsEl.appendChild(div);
       const e = {
         card: div,
         mic: micBtn, listen: listenBtn,
-        mine: div.querySelector('.spk-mine'), wave: div.querySelector('.spk-wavewrap'),
-        answer: answerBtn,
+        wave: div.querySelector('.spk-wavewrap'),
         rechint: div.querySelector('.spk-rechint'),
         en: div.querySelector('.spk-en'), fb: div.querySelector('.spk-fb'),
       };
-      e.mine.addEventListener('click', () => playMine(i));
       return e;
     });
     // 第 6 张：课末汇总卡（未完成时是占位说明，完成后由 maybeSummary 填真内容）
@@ -261,21 +262,9 @@
     const fb = els[i].fb;
     fb.className = 'spk-fb ' + cls;
     fb.innerHTML = html;
-    // 「听我的」做反馈块的动作角（2026-12-21 l 定）：结论标题（+分数）居左成组、小 pill 居右同排垂直居中，
-    // 不再独占一行吊在弱词 chips 下面。fb 每次重写 innerHTML 都会摘掉旧节点，这里把常驻 mine 按钮统一挂回标题行；
-    // 可见性仍由原有逻辑管（有录音才在 stopRec 里点亮，无录音保持 display:none）。
-    const title = fb.querySelector('.spk-ftitle');
-    const mine = els[i] && els[i].mine;
-    if (title && mine) {
-      const row = document.createElement('div'); row.className = 'spk-fhead';
-      const left = document.createElement('div'); left.className = 'spk-fheadleft';
-      title.parentNode.insertBefore(row, title);
-      left.appendChild(title);
-      const meta = fb.querySelector('.spk-fmeta');
-      if (meta) left.appendChild(meta);
-      row.appendChild(left);
-      row.appendChild(mine);
-    }
+    // 结论标题行就是标题+分数行的行内流（2026-12-21 l 定）：原挂在标题行右端的「听我的」
+    // 小 pill 已删除（听我的统一收回底栏右键，全页只此一处）；为 pill 套的 flex 居中包裹
+    // 一并摘除——大标题与小字分数行回归 inline 同行，基线天然对齐（居中对齐时小字是浮着的）。
     fb.style.display = '';
     refreshHeight();
   }
@@ -291,16 +280,9 @@
   }
   function scrollToCard(i) { goTo(i); } // 滑动版：切句统一走 Swiper（i=句数 时滑到汇总卡）
 
-  /* ===== 看答案（默认藏英文，点了才展开；判定后由 renderEn 接管染色呈现） ===== */
-  function peekAnswer(i) {
-    const e = els[i];
-    e.en.textContent = L.sentences[i].en;
-    e.en.style.display = '';
-    syncBottomBar(); // 答案按钮在底部条共享，按当前句状态置灰，不隐藏
-    refreshHeight();
-  }
-
-  /* ===== 示范播放 ===== */
+  /* ===== 播放（示范/听我的共用同一 player，互斥切换） =====
+     英文显隐口径不变（2026-12-21 l 只批了换按钮）：出分由 renderEn 亮出染色英文，
+     没听清保持隐藏；原「看答案」按钮及其 peekAnswer 已随按钮删除一并摘除。 */
   function playRef(i) {
     clearSegUi();
     const s = L.sentences[i];
@@ -312,7 +294,12 @@
     const smp = st[i].lastSamples;
     if (!smp) return;
     player.src = URL.createObjectURL(new Blob([PCM.encodeWav16(smp)], { type: 'audio/wav' }));
+    setMinePlaying(true); // 底栏「听我的」播放态：播完/被其他播放顶替时由 clearSegUi 与 ended 清除
     player.play().catch(() => {});
+  }
+  // 底栏听我的播放态（与弱词 chip 的 .playing 同语义）：只挂在底栏按钮上，反馈区不再有听我的入口
+  function setMinePlaying(on) {
+    if (mineBtn) mineBtn.classList.toggle('playing', on);
   }
   /* 逐词示范（2026-12-21 l 点名：点弱词 chip 只读这个词，不许播整句）。
      时间戳来源不是判定输出——Pronunciada 适配层逐词只有 {word,pct,weak,covered,phones}，
@@ -329,6 +316,7 @@
     if (t && t.nodeType === 3) t.textContent = t.textContent.replace(on ? '▶' : '■', on ? '■' : '▶');
   }
   function clearSegUi() {
+    setMinePlaying(false); // 任何新播放（带读/单词/听我的）接管共用 player 时，旧听我的播放态先清
     if (!segPlay) return;
     const el = segPlay.el;
     segPlay = null;
@@ -342,7 +330,7 @@
   player.addEventListener('timeupdate', () => {
     if (segPlay && player.currentTime >= segPlay.endAt) stopSeg();
   });
-  player.addEventListener('ended', () => { clearSegUi(); });
+  player.addEventListener('ended', () => { clearSegUi(); setMinePlaying(false); });
   // 媒体片段播到 end 会自动 pause（不一定触发 ended）：已到段尾的 pause 同样清播放态
   player.addEventListener('pause', () => {
     if (segPlay && player.currentTime >= segPlay.endAt - 0.2) clearSegUi();
@@ -420,14 +408,18 @@
       // 最低分档（2026-12-21 l 真机定的）：总分 ≤15（如完整度 0、整句没读出来）不是「差一点」，
       // 标题/正文换成先听词再读的引导；只读现成分数决定文案，不碰判定。warn 中档与 pass 档文案不变。
       // 分档加完整度维度（同日晚 l 真机补）：完整度 ≤20 时不论总分一律走最低分档——
-      // 如总分 51 但完整度 14、满屏「漏掉啦」，说「就差一点/看看标出来的地方」自相矛盾。
+      // 如总分 51 但完整度 14、满屏「漏掉啦」，说「就差一点」自相矛盾。
+      // 废话全档删除（同日晚 l 点名）：原中档正文那句空话在所有分支一律摘除、不补文案；
+      // 中档无正文时 bodyHtml 为空串——正文根本不渲染，标题行后由 weakHtml 自带的 <br> 直接接
+      // 弱词区，间距收回正常行距量级（此前隔着废话行，标题行→弱词区实测 55.5px）。低分档的
+      // 动作指引与 fluency 分支的正文是有效信息，保留且节奏不动。
       const lowBand = r.score <= 15 || r.completeness <= 20;
-      const mainLine = lowBand ? '别急，点任意一个词先听听，再读一次。'
-        : (r.failReason === 'fluency' ? '内容都读对了，就是卡得有点久。' : '看看下面标出来的地方。');
+      const bodyHtml = lowBand ? '<br>别急，点任意一个词先听听，再读一次。'
+        : (r.failReason === 'fluency' ? '<br>内容都读对了，就是卡得有点久。' : '');
       showFb(i, 'warn',
         '<span class="spk-ftitle warn-t">' + (lowBand ? '这句还没读出来' : '再试一次，就差一点') + '</span>' +
         ' <span class="spk-fmeta">总分 ' + r.score + '｜准确 ' + r.accuracyScore + '｜完整度 ' + r.completeness + '</span>' +
-        '<br>' + mainLine + weakHtml + flu);
+        bodyHtml + weakHtml + flu);
     }
     syncBottomBar(); // 出结果后底部麦克风文案切「再读一次」（有 best 时）
     els[i].fb.querySelectorAll('.spk-weakchip').forEach(ch => {
@@ -709,9 +701,7 @@
     if (dur < 400) { flashTooShort(i); return; }
     const samples = PCM.resampleTo16k(PCM.concat(ch), sampleRate);
     st[i].lastSamples = samples;
-    let peak = 0;
-    for (let k = 0; k < samples.length; k++) { const a = Math.abs(samples[k]); if (a > peak) peak = a; }
-    if (samples.length >= 4000 && peak >= 0.001) els[i].mine.style.display = '';
+    syncBottomBar(); // 本句录音已落盘：底栏「听我的」按 lastSamples 立即点亮（取代旧卡内 pill 的点亮逻辑）
     judge(i, samples);
   }
 

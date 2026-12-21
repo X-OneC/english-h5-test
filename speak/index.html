@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>口语训练 · 第 1 课 My Schoolbag</title>
-<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122126">
+<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122127">
 <style>
   /* 全局禁文本选择与长按呼出菜单（2026-12-21 l 真机定的）：孩子长按会弹微信「复制/全选/搜一搜」并出现选区手柄盖住按钮；
      页面无任何文本输入，全局关掉 user-select 与 iOS/微信的 touch-callout，不影响点击与滑动。 */
@@ -43,10 +43,8 @@
   .spk-en .spk-w.mid { background:#fdf3d3; color:#8a6d00; }
   .spk-en .spk-w.weak { background:#ffd9e8; color:#a4133c; font-weight:600; }
   .spk-en .spk-w.stuck { box-shadow:inset 0 0 0 2px #f08c1e; background:#fff3e0; color:#9a5b00; }
-  /* 「听我的」是反馈块的动作角（2026-12-21 l 定）：小号米色 pill，挂在结论标题行右侧，不再独占一行 */
-  .spk-mine { border:none; cursor:pointer; font-size:13px; font-weight:600; padding:6px 12px; border-radius:999px; background:#f1ede2; color:#6b6353; flex:none; }
-  .spk-fhead { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .spk-fheadleft { display:flex; align-items:center; flex-wrap:wrap; column-gap:8px; row-gap:2px; min-width:0; }
+  /* 结论标题行（2026-12-21 l 定）：大标题与右侧小字分数行同行 inline 流、天然基线对齐；
+     原先为挂「听我的」pill 套的 flex 居中包裹（.spk-fhead）已随 pill 删除一并摘除——居中对齐会让小字浮在半空，基线对齐才齐平 */
   /* 反馈不用盒子：结论行+分数行+弱词+流利度顺流展开，靠间距分层 */
   .spk-fb { margin-top:14px; font-size:15px; line-height:1.65; background:transparent; border:none; padding:0; }
   /* 未尝试句子的空白区标语（2026-12-21 l 改定，原引导语与句首「把这句说成英文」重复已删）：
@@ -92,7 +90,7 @@
   .spk-dot.st-pass { background:#1f8a70; }
   .spk-dot.st-retry { background:#ef9f27; }
   .spk-dot.st-sys { background:#a8bfb2; }
-  /* 主按钮行三段式（2026-12-21 l 定）：左听带读 pill / 中间圆形录音键 / 右看答案 pill，左右等宽、圆键居中 */
+  /* 主按钮行三段式（2026-12-21 l 定）：左听带读 pill / 中间圆形录音键 / 右听我的 pill，左右等宽、圆键居中 */
   .spk-actrow { display:flex; gap:8px; align-items:center; }
   .spk-actbtn { border:none; cursor:pointer; border-radius:999px; font-weight:700; }
   .spk-actbtn:disabled { opacity:.45; cursor:default; }
@@ -100,7 +98,9 @@
   .spk-sidebtn { flex:1; font-size:15px; padding:8px 10px; min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
   .spk-sidebtn svg { flex:none; }
   #spkListenBtn { background:#8e6cc8; color:#fff; box-shadow:0 4px 14px rgba(142,108,200,.28); }
-  #spkAnswerBtn { background:#f1ede2; color:#6b6353; }
+  #spkMineBtn { background:#f1ede2; color:#6b6353; }
+  /* 听我的播放态（2026-12-21 l 定）：深一档米色+内圈描边，播完由 JS 摘除，与弱词 chip 的播放态同语义 */
+  #spkMineBtn.playing { background:#e6dcc0; color:#4a4335; box-shadow:inset 0 0 0 2px #b7a678; }
   .spk-micwrap { flex:none; display:flex; flex-direction:column; align-items:center; padding:0 6px; }
   /* 录音瞬时反馈（声波/计时/倒计时/太短提示）一律放反馈区顶部那一行（标语让出的位置），不进底栏：
      底栏只剩纯图标圆键、无键下文字，各状态下高度与行位恒定不跳（2026-12-21 l 定） */
@@ -143,21 +143,21 @@
       <div class="spk-micwrap">
         <button id="spkMicBtn" aria-label="按住录音"><span class="spk-micicon" id="spkMicIcon"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15A1.006 1.006 0 0 0 6.09 11c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg></span></button>
       </div>
-      <button class="spk-actbtn spk-sidebtn" id="spkAnswerBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>看答案</button>
+      <button class="spk-actbtn spk-sidebtn" id="spkMineBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>听我的</button>
     </div>
   </div>
 </div>
 <audio id="spkPlayer" playsinline style="display:none"></audio>
-<script>window.SPK_V="2026122126";</script>
-<script src="vendor/swiper-bundle.min.js?v=2026122126"></script>
-<script src="lesson-p001.js?v=2026122126"></script>
-<script src="pcm.js?v=2026122126"></script>
-<script src="pron-loader.js?v=2026122126"></script>
-<script src="pron-targets-p001.js?v=2026122126"></script>
-<script src="lesson-p002.js?v=2026122126"></script>
-<script src="lesson-p003.js?v=2026122126"></script>
-<script src="pron-targets-p002.js?v=2026122126"></script>
-<script src="pron-targets-p003.js?v=2026122126"></script>
-<script src="app.js?v=2026122126"></script>
+<script>window.SPK_V="2026122127";</script>
+<script src="vendor/swiper-bundle.min.js?v=2026122127"></script>
+<script src="lesson-p001.js?v=2026122127"></script>
+<script src="pcm.js?v=2026122127"></script>
+<script src="pron-loader.js?v=2026122127"></script>
+<script src="pron-targets-p001.js?v=2026122127"></script>
+<script src="lesson-p002.js?v=2026122127"></script>
+<script src="lesson-p003.js?v=2026122127"></script>
+<script src="pron-targets-p002.js?v=2026122127"></script>
+<script src="pron-targets-p003.js?v=2026122127"></script>
+<script src="app.js?v=2026122127"></script>
 </body>
 </html>
