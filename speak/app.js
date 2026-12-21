@@ -26,22 +26,15 @@
   // 标题区走数据（大标题=课名；标题下无副题/说明行，2026-12-21 l 定减法，模式说明靠句子区任务标签）
   const titleEl = document.getElementById('spkTitle');
   if (titleEl) titleEl.textContent = L.title;
-  // 底部条是唯一操作面（我来读/听带读/看答案/上下句/不读了），作用于当前句；
+  // 底部条是唯一操作面（我来读/听带读/看答案/上下句），作用于当前句；
   // els[i].mic 等引用统一指向条上按钮，录音链的文案/状态切换因此自动落在条上。
   // 录音入口全局唯一（2026-12-21 l 定）：反馈区不再放再录/再读按钮，重读只走这里。
   const micBtn = document.getElementById('spkMicBtn');
-  const micIcon = document.getElementById('spkMicIcon');
-  const micCap = document.getElementById('spkMicCap');
-  // 圆键呈现（2026-12-21 l 定：圆形居中键）：键面只放图标，文案走键下 caption 小字
-  const MIC_STOP_SVG = '<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="#8c1d40"/></svg>';
-  function setMicFace(iconHtml, cap) {
-    if (micIcon) micIcon.innerHTML = iconHtml;
-    if (micCap && cap != null) micCap.textContent = cap;
-    if (micBtn && cap != null) micBtn.setAttribute('aria-label', cap);
-  }
+  // 圆键回归纯图标（2026-12-21 l 定）：键下 caption 整行删除，所有状态下按钮下方无字；
+  // 图标用 Material "mic" 竖直实心字形（HTML 里内联，JS 全程不换图标——录音态也不换停止方块，
+  // 状态变化交给反馈区顶部的实时行：声波+计时+状态文案）。
   const listenBtn = document.getElementById('spkListenBtn');
   const answerBtn = document.getElementById('spkAnswerBtn');
-  const cancelBtn = document.getElementById('spkCancelBtn');
   const prevBtn = document.getElementById('spkPrevBtn');
   const nextBtn = document.getElementById('spkNextBtn');
   const actRow = document.getElementById('spkActRow');
@@ -62,15 +55,34 @@
       if (listenBtn) listenBtn.disabled = locked;
       if (answerBtn) answerBtn.disabled = locked || els[curIdx].en.style.display !== 'none';
     }
-    if (micBtn && recIdx === -1 && !onSummary) {
-      setMicFace('🎤', st[curIdx].best ? '再读一次' : '我来读');
-    }
   }
-  if (micBtn) micBtn.addEventListener('click', () => { if (els && curIdx < els.length) toggleRec(curIdx); });
+  // 录音键交互（2026-12-21 l 定，微信语音式）：按住录音、松手停止并送判，没有任何取消路径
+  // （上滑取消已砍、「不读了」已删；录坏了就重读一次）。原点按 click 触发路径摘除干净。
+  // Pointer Events + setPointerCapture 保底：手指滑出按钮再松手，pointerup 仍回到按钮上收尾。
+  if (micBtn) {
+    micBtn.addEventListener('pointerdown', (ev) => {
+      if (!els || curIdx >= els.length) return;
+      if (recIdx !== -1 || holdActive) return;
+      ev.preventDefault();
+      try { micBtn.setPointerCapture(ev.pointerId); } catch (e) { /* 不支持捕获时靠按钮自身事件兜底 */ }
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* iOS 不支持震动，静默跳过 */ }
+      pressAt = Date.now();
+      holdActive = true; holdReady = false;
+      startRec(curIdx);
+    });
+    const releaseHold = () => {
+      if (!holdActive) return;
+      holdActive = false;
+      if (holdReady && recIdx !== -1) stopRec();
+      // 未就绪就松手：startRec 在每个等待点检查 holdActive，自行走中止/太短路径
+    };
+    micBtn.addEventListener('pointerup', releaseHold);
+    micBtn.addEventListener('pointercancel', releaseHold);
+    micBtn.addEventListener('contextmenu', (ev) => ev.preventDefault()); // 长按不许弹系统菜单
+  }
   // 处理函数内再设一道同口径的锁：disabled 已能挡真实点击与 .click()，这里防合成事件直调
   if (listenBtn) listenBtn.addEventListener('click', () => { if (els && curIdx < els.length && st && st[curIdx].tried && recIdx === -1) playRef(curIdx); });
   if (answerBtn) answerBtn.addEventListener('click', () => { if (els && curIdx < els.length && st && st[curIdx].tried && recIdx === -1) peekAnswer(curIdx); });
-  if (cancelBtn) cancelBtn.addEventListener('click', () => cancelRec());
   if (prevBtn) prevBtn.addEventListener('click', () => goTo(curIdx - 1));
   if (nextBtn) nextBtn.addEventListener('click', () => goTo(curIdx + 1));
   // 顶部插图横幅与跟读页同一张：路径走课文数据（id + illustration 字段），不写死文件名
@@ -194,7 +206,7 @@
         mic: micBtn, listen: listenBtn,
         mine: div.querySelector('.spk-mine'), wave: div.querySelector('.spk-wavewrap'),
         answer: answerBtn,
-        cancel: cancelBtn, rechint: div.querySelector('.spk-rechint'),
+        rechint: div.querySelector('.spk-rechint'),
         en: div.querySelector('.spk-en'), fb: div.querySelector('.spk-fb'),
       };
       e.mine.addEventListener('click', () => playMine(i));
@@ -216,6 +228,18 @@
     renderCards();
     summaryPlaceholder();
     syncBottomBar();
+    L.sentences.forEach((s, i) => showGuide(i)); // 初始态每句都是未尝试：反馈区顶部先放引导语
+  }
+  // 首屏引导语（2026-12-21 l 定，只加这一行）：未尝试过的句子在反馈区顶部显示，
+  // 一开始录音（hideFb）或出结果（各 render*）即被反馈内容取代；试过的句子回看显示其结果、不再显示。
+  // 文案动作词与长按交互对齐：「按住下面的话筒，说出这句英文」。
+  function showGuide(i) {
+    if (!els || !els[i] || st[i].tried) return;
+    const fb = els[i].fb;
+    fb.className = 'spk-fb';
+    fb.innerHTML = '<span class="spk-guide">按住下面的话筒，说出这句英文</span>';
+    fb.style.display = '';
+    refreshHeight();
   }
   // 状态改由底部圆点承担（2026-12-21 l 定，卡内不再有状态 chip）：
   // cls 映射圆点状态色——pass=绿（已过）、retry=橙（再练）、sys=蓝灰（未判定），无 cls=灰（未读）
@@ -233,7 +257,7 @@
     fb.innerHTML = html;
     // 「听我的」做反馈块的动作角（2026-12-21 l 定）：结论标题（+分数）居左成组、小 pill 居右同排垂直居中，
     // 不再独占一行吊在弱词 chips 下面。fb 每次重写 innerHTML 都会摘掉旧节点，这里把常驻 mine 按钮统一挂回标题行；
-    // 可见性仍由原有逻辑管（有录音才在 toggleRec 里点亮，无录音保持 display:none）。
+    // 可见性仍由原有逻辑管（有录音才在 stopRec 里点亮，无录音保持 display:none）。
     const title = fb.querySelector('.spk-ftitle');
     const mine = els[i] && els[i].mine;
     if (title && mine) {
@@ -419,9 +443,14 @@
       renderResult(i, r);
     }, 30);
   }
-  /* ===== 录音链（与 speak-test-zh 同款已真机验证链） ===== */
+  /* ===== 录音链（与 speak-test-zh 同款已真机验证链；触发层 2026-12-21 改长按） ===== */
   let micStream = null, capture = null, collecting = false, chunks = null;
-  let recIdx = -1, waiters = [], lastLevelAt = 0, recTimer = null, recStartAt = 0;
+  let recIdx = -1, waiters = [], lastLevelAt = 0, recStartAt = 0;
+  // 长按状态机：holdActive=手指还按着；holdReady=已真正开录（滴声已响）；pressAt=按下时刻（备录阶段中止按它判太短）
+  let holdActive = false, holdReady = false, pressAt = 0, recUiTimer = null, capFlashTimer = null;
+  // 反馈区顶部实时行（录音中）的三个动态件：声波条/计时/状态文案，只在录音期间存在于当前句 fb 里
+  let liveWaveEl = null, liveTimeEl = null, liveStatusEl = null;
+  const REC_MAX_SEC = 60; // 录音上限：到点自动停止并送判；最后 10 秒实时行倒计时提示
   const WORKLET_CODE = [
     'class SpeakPcmCapture extends AudioWorkletProcessor {',
     '  process(inputs) {',
@@ -436,6 +465,17 @@
     if (waiters.length) { const w = waiters; waiters = []; w.forEach(r => r()); }
     if (collecting && chunks) chunks.push(data);
     if (collecting && recIdx >= 0) {
+      // 反馈区顶部实时行声波（微信式活反馈）：用本帧 PCM 的 RMS 驱动 5 根竖条，没声音条就不动
+      if (liveWaveEl) {
+        let s2 = 0;
+        for (let k = 0; k < data.length; k++) s2 += data[k] * data[k];
+        const rms = Math.sqrt(s2 / data.length);
+        const pat = [0.55, 0.85, 1, 0.72, 0.9];
+        const bars = liveWaveEl.children;
+        for (let bi = 0; bi < bars.length; bi++) {
+          bars[bi].style.height = Math.max(3, Math.min(14, 3 + rms * 85 * pat[bi])).toFixed(1) + 'px';
+        }
+      }
       const now = Date.now();
       if (now - lastLevelAt > 120) {
         lastLevelAt = now;
@@ -503,85 +543,117 @@
       g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
       osc.stop(ctx.currentTime + 0.13);
     } catch (e) { /* 提示音失败不阻塞录音 */ }
-    try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) { /* 忽略 */ }
+    // 震动确认已前移到 pointerdown（按下轻震 10ms），滴声处不再重复震
   }
-  function resetCardUI(i) {
-    if (swiper) swiper.allowTouchMove = true; // 录音结束/取消后恢复滑动
+  function fmtRecTime(sec) {
+    return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  }
+  function resetHoldUI(i) {
+    if (swiper) swiper.allowTouchMove = true; // 录音结束后恢复滑动
     const e = els[i];
     e.card.classList.remove('active');
     e.mic.classList.remove('recording');
-    setMicFace('🎤', st[i].best ? '再读一次' : '我来读');
     e.wave.style.display = 'none';
-    e.cancel.style.display = 'none';
-    if (dotsEl) dotsEl.style.display = ''; // 录音结束/取消：圆点回导航行中间
     e.rechint.style.display = 'none';
+    liveWaveEl = null; liveTimeEl = null; liveStatusEl = null;
     els.forEach(x => x.card.classList.remove('dim'));
     syncBottomBar(); // 录音收尾统一重算底部条（含辅助键的录音中锁定解除/按 tried 解锁）
   }
-  function cancelRec() {
-    if (recIdx < 0) return;
-    const i = recIdx;
-    collecting = false; chunks = null; recIdx = -1;
-    if (recTimer) { clearInterval(recTimer); recTimer = null; }
-    resetCardUI(i);
-    if (st[i].best) renderResult(i, st[i].best);
-    else if (st[i].lastResult && (st[i].lastResult.verdict === 'quality' || st[i].lastResult.verdict === 'silent')) renderQuality(i, st[i].lastResult);
+  // 录音实时行：占反馈区顶部（引导语那一行），录音开始时引导语让位给它，结束后被结果/恢复内容取代
+  function showLiveRow(i) {
+    const fb = els[i].fb;
+    fb.className = 'spk-fb';
+    fb.innerHTML = '<span class="spk-live"><span class="spk-livewave">' + '<i></i>'.repeat(5) +
+      '</span><span class="spk-livetime">0:00</span><span class="spk-livestatus">松开结束</span></span>';
+    fb.style.display = '';
+    liveWaveEl = fb.querySelector('.spk-livewave');
+    liveTimeEl = fb.querySelector('.spk-livetime');
+    liveStatusEl = fb.querySelector('.spk-livestatus');
+    refreshHeight();
   }
-  async function toggleRec(i) {
+  // 太短闪提示（微信话术感）：在反馈区顶部闪一行，不送判、不出结果、不算尝试（不解锁两键）；
+  // 闪完恢复该句应有内容：有旧成绩回旧结果、未判定回没听清态、没试过回引导语
+  function flashTooShort(i) {
+    const fb = els[i].fb;
+    fb.className = 'spk-fb';
+    fb.innerHTML = '<span class="spk-tooshort">说话时间太短</span>';
+    fb.style.display = '';
+    refreshHeight();
+    if (capFlashTimer) clearTimeout(capFlashTimer);
+    capFlashTimer = setTimeout(() => {
+      capFlashTimer = null;
+      if (st[i].best) renderResult(i, st[i].best);
+      else if (st[i].lastResult && (st[i].lastResult.verdict === 'quality' || st[i].lastResult.verdict === 'silent')) renderQuality(i, st[i].lastResult);
+      else showGuide(i);
+    }, 1600);
+  }
+  // 备录阶段被松手打断：录音从未真正开始，按下时长 <0.4s 算误触闪提示，否则静默复位（引导语按 tried 状态决定去留）
+  function abortPrep(i) {
+    const dur = Date.now() - pressAt;
+    resetHoldUI(i);
+    if (dur < 400) flashTooShort(i);
+    else showGuide(i);
+  }
+  async function startRec(i) {
     const e = els[i];
-    if (recIdx === i && collecting) {
-      // 结束录音 → 先存本地样本 → 判定
-      collecting = false;
-      const ch = chunks || [];
-      const sampleRate = capture ? capture.sampleRate : 16000;
-      chunks = null; recIdx = -1;
-      if (recTimer) { clearInterval(recTimer); recTimer = null; }
-      resetCardUI(i);
-      const samples = PCM.resampleTo16k(PCM.concat(ch), sampleRate);
-      st[i].lastSamples = samples;
-      let peak = 0;
-      for (let k = 0; k < samples.length; k++) { const a = Math.abs(samples[k]); if (a > peak) peak = a; }
-      if (samples.length >= 4000 && peak >= 0.001) e.mine.style.display = '';
-      judge(i, samples);
-      return;
-    }
-    if (recIdx !== -1) return;
     try {
-      setMicFace('⏳', '准备中…');
-      hideFb(i);
+      hideFb(i); // 引导语/旧反馈先让位：录音一开始引导语即消失（备录的短暂等待不另出文案）
       await ensureMic();
       await ensureCapture();
+      if (!holdActive) { abortPrep(i); return; }
       const got = await waitFirstFrame(2500);
-      if (!got) { resetCardUI(i); renderQuality(i, { verdict: 'silent' }); return; }
+      if (!holdActive) { abortPrep(i); return; }
+      if (!got) { resetHoldUI(i); renderQuality(i, { verdict: 'silent' }); return; }
+      await new Promise(r => setTimeout(r, 350)); // 等采集链稳定，滴声前的一小段不计入（与旧链同口径）
+      if (!holdActive) { abortPrep(i); return; }
       chunks = [];
       collecting = true;
       recIdx = i;
-      await new Promise(r => setTimeout(r, 350));
-      chunks = [];
-      beep();
+      holdReady = true;
+      beep(); // 滴声在真正开录这一刻：按下→备录→滴→开口
       if (swiper) swiper.allowTouchMove = false; // 录音中锁滑，别把正在录的句子滑走
       e.card.classList.add('active');
       els.forEach((x, k) => { if (k !== i) x.card.classList.add('dim'); });
-      e.mic.classList.add('recording');
-      setMicFace(MIC_STOP_SVG, '录音中…');
-      e.wave.style.display = 'flex';
-      e.cancel.style.display = '';
-      if (dotsEl) dotsEl.style.display = 'none'; // 录音中：导航行中间由「不读了」占位，圆点让位
-      e.rechint.style.display = '';
-      e.rechint.textContent = '孩子正在说英文';
+      e.mic.classList.add('recording'); // 录音态只变粉底，麦克风字形不变
+      showLiveRow(i); // 声波+计时+状态文案进反馈区顶部实时行；卡内旧波形/提示行从此不亮（反馈只此一处）
       syncBottomBar(); // 录音开始：辅助键进入锁定态（recIdx 已置位）
       recStartAt = Date.now();
-      recTimer = setInterval(() => {
+      recUiTimer = setInterval(() => {
+        if (recIdx < 0) return;
         const sec = Math.floor((Date.now() - recStartAt) / 1000);
-        if (sec >= 50) e.rechint.textContent = '快一分钟啦，读完就点「读完了」哦';
-      }, 500);
+        if (liveTimeEl) liveTimeEl.textContent = fmtRecTime(sec);
+        if (sec >= REC_MAX_SEC) { stopRec(); return; } // 到点自动停止并送判（手指还按着也收）
+        const remain = REC_MAX_SEC - sec;
+        if (remain <= 10 && liveStatusEl) liveStatusEl.textContent = '还剩 ' + remain + ' 秒，松手结束';
+      }, 200);
     } catch (err) {
-      resetCardUI(i);
-      st[i].tried = true; // 点了录音但没启动也算一次尝试（与「没听清」同口径），别把孩子锁死在这一句
+      holdActive = false; holdReady = false;
+      resetHoldUI(i);
+      st[i].tried = true; // 按了录音但没启动也算一次尝试（与「没听清」同口径），别把孩子锁死在这一句
       showFb(i, 'sys', '<span class="spk-ftitle sys-t">🎤 录音没启动</span><br>' +
         (err && err.message ? err.message : err) + '。若是权限被拒，请在浏览器设置里允许麦克风后重试。');
       syncBottomBar();
     }
+  }
+  // 松手停止：先存本地样本 → 判定。太短容错（l 特别强调保留）：录音时长 <0.4s 一律不送判、
+  // 不出结果、不算尝试，只闪提示——简化交互只砍了上滑取消，这条不动。
+  function stopRec() {
+    if (recIdx < 0 || !collecting) return;
+    const i = recIdx;
+    const dur = Date.now() - recStartAt;
+    collecting = false;
+    const ch = chunks || [];
+    const sampleRate = capture ? capture.sampleRate : 16000;
+    chunks = null; recIdx = -1; holdReady = false;
+    if (recUiTimer) { clearInterval(recUiTimer); recUiTimer = null; }
+    resetHoldUI(i);
+    if (dur < 400) { flashTooShort(i); return; }
+    const samples = PCM.resampleTo16k(PCM.concat(ch), sampleRate);
+    st[i].lastSamples = samples;
+    let peak = 0;
+    for (let k = 0; k < samples.length; k++) { const a = Math.abs(samples[k]); if (a > peak) peak = a; }
+    if (samples.length >= 4000 && peak >= 0.001) els[i].mine.style.display = '';
+    judge(i, samples);
   }
 
   /* ===== 课末汇总（S7） ===== */

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>口语训练 · 第 1 课 My Schoolbag</title>
-<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122123">
+<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122124">
 <style>
   /* 全局禁文本选择与长按呼出菜单（2026-12-21 l 真机定的）：孩子长按会弹微信「复制/全选/搜一搜」并出现选区手柄盖住按钮；
      页面无任何文本输入，全局关掉 user-select 与 iOS/微信的 touch-callout，不影响点击与滑动。 */
@@ -49,6 +49,9 @@
   .spk-fheadleft { display:flex; align-items:center; flex-wrap:wrap; column-gap:8px; row-gap:2px; min-width:0; }
   /* 反馈不用盒子：结论行+分数行+弱词+流利度顺流展开，靠间距分层 */
   .spk-fb { margin-top:14px; font-size:15px; line-height:1.65; background:transparent; border:none; padding:0; }
+  /* 首屏引导语（2026-12-21 l 定，只加这一行）：未尝试句子的初始态显示在反馈区顶部，
+     灰色小字左对齐、无卡片无底色；一录音/出结果即被反馈内容取代 */
+  .spk-guide { font-size:13px; color:#8a8272; }
   .spk-ftitle { font-weight:800; font-size:17px; }
   .spk-ftitle.ok-t { color:#14604c; }
   .spk-ftitle.warn-t { color:#a85f00; }
@@ -77,29 +80,37 @@
   .spk-navbtn.off { visibility:hidden; }
   .spk-navbtn:disabled { opacity:.45; cursor:default; }
   .spk-navcenter { flex:1; display:flex; align-items:center; justify-content:center; min-height:36px; }
-  /* 圆点在导航行中间（2026-12-21 l 定）：状态色/当前点拉长规则不变；录音中让位给「不读了」 */
+  /* 圆点在导航行中间（2026-12-21 l 定）：状态色/当前点拉长规则不变；长按录音后圆点录音中也常驻（「不读了」已删） */
   .spk-dots { display:flex; justify-content:center; gap:7px; }
   .spk-dot { width:8px; height:8px; border-radius:99px; border:none; padding:0; background:#ddd6c6; cursor:pointer; transition:all .25s; }
   .spk-dot.on { width:22px; }
   .spk-dot.st-pass { background:#1f8a70; }
   .spk-dot.st-retry { background:#ef9f27; }
   .spk-dot.st-sys { background:#a8bfb2; }
-  .spk-cancelbtn { background:none; border:none; cursor:pointer; font-size:13.5px; color:#a39a86; padding:8px 4px; }
   /* 主按钮行三段式（2026-12-21 l 定）：左听带读 pill / 中间圆形录音键 / 右看答案 pill，左右等宽、圆键居中 */
   .spk-actrow { display:flex; gap:8px; align-items:center; }
   .spk-actbtn { border:none; cursor:pointer; border-radius:999px; font-weight:700; }
   .spk-actbtn:disabled { opacity:.45; cursor:default; }
   /* 辅助键缩一档（2026-12-21 l 定）：高约 40px、字号 15px、内边距收紧；圆键 64px 不变、仍居中 */
-  .spk-sidebtn { flex:1; font-size:15px; padding:8px 10px; min-height:40px; }
+  .spk-sidebtn { flex:1; font-size:15px; padding:8px 10px; min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+  .spk-sidebtn svg { flex:none; }
   #spkListenBtn { background:#8e6cc8; color:#fff; box-shadow:0 4px 14px rgba(142,108,200,.28); }
   #spkAnswerBtn { background:#f1ede2; color:#6b6353; }
   .spk-micwrap { flex:none; display:flex; flex-direction:column; align-items:center; padding:0 6px; }
-  #spkMicBtn { width:64px; height:64px; border-radius:50%; border:none; cursor:pointer; background:#1f8a70; color:#fff; box-shadow:0 4px 14px rgba(31,138,112,.32); display:flex; align-items:center; justify-content:center; padding:0; }
+  /* 录音瞬时反馈（声波/计时/倒计时/太短提示）一律放反馈区顶部那一行（引导语的位置），不进底栏：
+     底栏只剩纯图标圆键、无键下文字，各状态下高度与行位恒定不跳（2026-12-21 l 定） */
+  .spk-live { display:flex; align-items:center; gap:8px; }
+  .spk-livewave { display:flex; gap:2.5px; align-items:center; height:14px; }
+  .spk-livewave i { display:block; width:3.5px; border-radius:2px; background:#d6336c; height:4px; transition:height .1s; }
+  .spk-livetime { font-size:13px; color:#8a8272; font-variant-numeric:tabular-nums; }
+  .spk-livestatus { font-size:13px; color:#8a8272; }
+  .spk-tooshort { font-size:13px; color:#8a8272; }
+  /* 长按录音：按钮自身禁触摸滚动/手势干扰，手指按住期间页面不许把手势抢走 */
+  #spkMicBtn { width:64px; height:64px; border-radius:50%; border:none; cursor:pointer; background:#1f8a70; color:#fff; box-shadow:0 4px 14px rgba(31,138,112,.32); display:flex; align-items:center; justify-content:center; padding:0; touch-action:none; }
   #spkMicBtn .spk-micicon { font-size:27px; line-height:1; display:flex; align-items:center; justify-content:center; }
   #spkMicBtn.recording { background:#ffb3d1; animation:spkpulse 1.2s infinite; }
   #spkMicBtn:disabled { background:#cfc9ba; box-shadow:none; cursor:default; }
   @keyframes spkpulse { 50% { opacity:.7; } }
-  .spk-miccap { margin-top:4px; font-size:12px; color:#8a8272; line-height:1.2; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -119,31 +130,29 @@
       <button class="spk-navbtn" id="spkPrevBtn">← 上一句</button>
       <div class="spk-navcenter">
         <div class="spk-dots" id="spkDots"></div>
-        <button class="spk-cancelbtn" id="spkCancelBtn" style="display:none">不读了</button>
       </div>
       <button class="spk-navbtn" id="spkNextBtn">下一句 →</button>
     </div>
     <div class="spk-actrow" id="spkActRow">
-      <button class="spk-actbtn spk-sidebtn" id="spkListenBtn">▶ 听带读</button>
+      <button class="spk-actbtn spk-sidebtn" id="spkListenBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>听带读</button>
       <div class="spk-micwrap">
-        <button id="spkMicBtn" aria-label="我来读"><span class="spk-micicon" id="spkMicIcon">🎤</span></button>
-        <div class="spk-miccap" id="spkMicCap">我来读</div>
+        <button id="spkMicBtn" aria-label="按住录音"><span class="spk-micicon" id="spkMicIcon"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15A1.006 1.006 0 0 0 6.09 11c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg></span></button>
       </div>
-      <button class="spk-actbtn spk-sidebtn" id="spkAnswerBtn">看答案</button>
+      <button class="spk-actbtn spk-sidebtn" id="spkAnswerBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>看答案</button>
     </div>
   </div>
 </div>
 <audio id="spkPlayer" playsinline style="display:none"></audio>
-<script>window.SPK_V="2026122123";</script>
-<script src="vendor/swiper-bundle.min.js?v=2026122123"></script>
-<script src="lesson-p001.js?v=2026122123"></script>
-<script src="pcm.js?v=2026122123"></script>
-<script src="pron-loader.js?v=2026122123"></script>
-<script src="pron-targets-p001.js?v=2026122123"></script>
-<script src="lesson-p002.js?v=2026122123"></script>
-<script src="lesson-p003.js?v=2026122123"></script>
-<script src="pron-targets-p002.js?v=2026122123"></script>
-<script src="pron-targets-p003.js?v=2026122123"></script>
-<script src="app.js?v=2026122123"></script>
+<script>window.SPK_V="2026122124";</script>
+<script src="vendor/swiper-bundle.min.js?v=2026122124"></script>
+<script src="lesson-p001.js?v=2026122124"></script>
+<script src="pcm.js?v=2026122124"></script>
+<script src="pron-loader.js?v=2026122124"></script>
+<script src="pron-targets-p001.js?v=2026122124"></script>
+<script src="lesson-p002.js?v=2026122124"></script>
+<script src="lesson-p003.js?v=2026122124"></script>
+<script src="pron-targets-p002.js?v=2026122124"></script>
+<script src="pron-targets-p003.js?v=2026122124"></script>
+<script src="app.js?v=2026122124"></script>
 </body>
 </html>
