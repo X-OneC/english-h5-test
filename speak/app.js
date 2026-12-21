@@ -133,6 +133,7 @@
       div.className = 'swiper-slide spk-card'; div.id = 'spkcard' + i;
       div.innerHTML =
         '<div class="spk-cardhead"><span class="spk-no">第 ' + (i + 1) + ' 句</span><span class="spk-chip">未读</span></div>' +
+        '<div class="spk-task">把这句说成英文 👇</div>' +
         '<div class="spk-cn">' + s.cn + '</div>' +
         '<div class="spk-hint">英文先藏起来 · 点「看答案」才显示</div>' +
         '<div class="spk-bar">' +

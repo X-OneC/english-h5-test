@@ -7,19 +7,17 @@
 <link rel="stylesheet" href="vendor/swiper-bundle.min.css">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#f2f4f7; color:#222; padding:16px 14px 44px; }
-  .spk-head { max-width:640px; margin:0 auto 8px; text-align:center; }
-  .spk-kicker { color:#8a94a6; font-size:14.5px; letter-spacing:2px; margin-bottom:6px; }
-  .spk-head h1 { font-size:24px; margin-bottom:6px; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#f2f4f7; color:#222; padding:14px 12px 32px; }
+  /* 全页只有一个大卡片框：页头/提示/进度/圆点/导航全收进框内，框外只有背景（2026-12-21 l 定） */
+  .spk-frame { max-width:640px; margin:0 auto; background:#fff; border-radius:18px; box-shadow:0 2px 14px rgba(30,35,45,.08); padding:16px 16px 13px; }
+  .spk-mode { font-size:15.5px; font-weight:600; color:#666; }
+  #spkStatus { font-size:12.5px; color:#98917e; line-height:1.5; margin-top:3px; }
   .spk-wavewrap { justify-content:center; margin-top:10px; }
-  .spk-head .spk-sub { font-size:14px; color:#555; line-height:1.6; }
-  #spkStatus { max-width:640px; margin:0 auto 10px; background:#fff7e0; border:1px solid #eed88a; border-radius:10px; padding:8px 12px; font-size:13.5px; line-height:1.45; text-align:center; }
-  #spkProg { max-width:640px; margin:0 auto 12px; font-size:14px; color:#7a7263; }
+  .spk-framefoot { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; border-top:1px dashed #e6ddc8; padding-top:11px; }
+  #spkProg { font-size:13px; color:#7a7263; margin-left:auto; white-space:nowrap; }
   #spkProg b { color:#e2547a; }
-  .spk-swiperwrap { max-width:640px; margin:0 auto; }
-  #spkSummary { margin:0 auto; }
-  .spk-card { background:#fff; border-radius:14px; padding:15px; box-shadow:0 1px 4px rgba(0,0,0,.06); transition:opacity .2s; }
-  .spk-dots { display:flex; justify-content:center; gap:7px; margin-top:13px; }
+  .spk-card { background:transparent; border-radius:0; padding:2px 0 0; box-shadow:none; transition:opacity .2s; }
+  .spk-dots { display:flex; justify-content:center; gap:7px; }
   .spk-dot { width:8px; height:8px; border-radius:99px; border:none; padding:0; background:#ccd4de; cursor:pointer; transition:all .25s; }
   .spk-dot.on { width:22px; background:#e2547a; }
   .spk-cardnav { display:flex; justify-content:space-between; gap:8px; margin-top:13px; border-top:1px dashed #e6ddc8; padding-top:11px; }
@@ -27,7 +25,7 @@
   .spk-navbtn.next { background:#ff7d9c; border-color:#ff7d9c; color:#fff; margin-left:auto; }
   .spk-navbtn.off { visibility:hidden; }
   .spk-navbtn:disabled { opacity:.45; cursor:default; }
-  .spk-card.active { background:#fffaf2; box-shadow:inset 0 0 0 2px #f5c66b; }
+  .spk-card.active { background:#fffaf2; }
   .spk-card.dim { opacity:.45; }
   .spk-cardhead { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
   .spk-no { font-size:13px; color:#8a96a6; font-weight:700; }
@@ -35,7 +33,8 @@
   .spk-chip.pass { background:#e2f4e4; color:#237a35; }
   .spk-chip.retry { background:#fff3e0; color:#9a5b00; }
   .spk-chip.sys { background:#e8f0fb; color:#4a7dc9; }
-  .spk-cn { font-size:21px; font-weight:700; line-height:1.45; }
+  .spk-task { font-size:12.5px; color:#9aa3b2; margin:9px 0 6px; }
+  .spk-cn { font-size:22px; font-weight:700; line-height:1.45; background:#f6f8fb; border-radius:12px; padding:12px 14px; }
   .spk-hint { font-size:12.5px; color:#888; margin:5px 0 11px; line-height:1.5; }
   .spk-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .spk-mic { border:none; cursor:pointer; font-size:16.5px; font-weight:700; padding:13px 24px; min-height:56px; border-radius:999px; background:#ff7d9c; color:#fff; }
@@ -68,7 +67,7 @@
   .spk-fbtns button.ghostb { background:#aab6c4; }
   .spk-tag { display:inline-block; background:#fff3e0; color:#9a5b00; border:1px solid #f08c1e; font-size:11px; border-radius:999px; padding:1px 7px; margin-left:5px; vertical-align:middle; }
   .spk-weakchip { display:inline-block; cursor:pointer; background:#fde3e3; color:#b02a2a; font-weight:700; border-radius:999px; padding:3px 11px; margin:3px 5px 3px 0; font-size:14px; }
-  #spkSummary { background:#fff; border-radius:14px; padding:17px 15px; margin-top:4px; box-shadow:0 1px 4px rgba(0,0,0,.06); border-top:3px dashed #e6ddc8; }
+  #spkSummary { background:transparent; border-radius:0; padding:2px 0 0; margin:0; box-shadow:none; border-top:none; }
   .spk-sumtitle { font-size:21px; font-weight:800; }
   .spk-sumstars { font-size:20px; color:#f2b01e; letter-spacing:2px; margin:7px 0; line-height:1.5; overflow-wrap:anywhere; }
   .spk-sumline { font-size:14px; color:#5a5a5a; line-height:1.7; }
@@ -79,17 +78,18 @@
 </style>
 </head>
 <body>
-<div class="spk-head">
-  <div class="spk-kicker" id="spkKicker">口语训练 · 第 1 课</div>
-  <h1>看中文，说英文</h1>
-</div>
-<div id="spkStatus">正在准备…</div>
-<div id="spkProg"></div>
-<div class="spk-swiperwrap">
-  <div class="swiper spk-swiper">
-    <div class="swiper-wrapper" id="spkCards"></div>
+<div class="spk-frame">
+  <div class="spk-mode">看中文，说英文</div>
+  <div id="spkStatus">正在准备…</div>
+  <div class="spk-swiperwrap">
+    <div class="swiper spk-swiper">
+      <div class="swiper-wrapper" id="spkCards"></div>
+    </div>
   </div>
-  <div class="spk-dots" id="spkDots"></div>
+  <div class="spk-framefoot">
+    <div class="spk-dots" id="spkDots"></div>
+    <div id="spkProg"></div>
+  </div>
 </div>
 <div id="spkSummary" hidden></div>
 <audio id="spkPlayer" playsinline style="display:none"></audio>
