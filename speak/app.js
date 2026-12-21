@@ -1,7 +1,7 @@
 'use strict';
 
-/* ===== 口语训练模块（独立产品：中译英 · V2.4 本地判定） =====
-   同一份文件供 speak/（口语版）与 p001-complete/（完整版下段）共用，内容必须一致。
+/* ===== 口语训练页（独立产品：中译英 · V2.4 本地判定） =====
+   完整版 = 带「说一说」入口的跟读版 + 本口语版的组合（非合并页，2026-12-21 15:33 l 定案）。
    形态：只给中文 → 孩子说英文 → 本地判定 → 结果卡（英文此时才亮出）。
    录音链与 speak-test-zh 同一条已真机验证的链：Web Audio 直采 PCM、采集链常驻、
    等第一帧、滴声后才计入。判定全在本地跑，不依赖服务器。 */
@@ -9,19 +9,9 @@
 (function () {
   const DJ = window.DtwJudge, PCM = window.SpeakPCM, WP = window.WORD_PARAMS;
 
-  const SPK_LESSONS = {
-    p001: {
-      title: 'My Schoolbag', cnTitle: '我的书包',
-      refFull: '../p001/audio/full.mp3',
-      sentences: [
-        { cn: '我有一个新书包。', en: 'I have a new schoolbag.', seg: [0.30, 1.98] },
-        { cn: '它是蓝色的，很大。', en: 'It is blue and big.', seg: [2.88, 4.64] },
-        { cn: '我把书放进书包里。', en: 'I put my books in it.', seg: [5.54, 7.06] },
-        { cn: '我也把铅笔放进去。', en: 'I put my pencils in it too.', seg: [7.96, 9.88] },
-        { cn: '我每天带它去上学。', en: 'I take it to school every day.', seg: [10.78, 12.62] },
-      ],
-    },
-  };
+  // 课文数据与跟读版同源：由 build-lesson-data.mjs 从 ../<课号>/index.html 的 LESSON
+  // 生成 lesson-<课号>.js（window.SPK_LESSON_DATA），本文件不手写课文（2026-12-21 l 定）。
+  const SPK_LESSONS = window.SPK_LESSON_DATA || {};
   const WORD_AUDIO = { schoolbag: 1, blue: 1, big: 1, put: 1, book: 1, pencil: 1, take: 1, new: 1 };
 
   const qs = new URLSearchParams(location.search);
@@ -37,7 +27,7 @@
   function setStatus(s) { if (statusEl) statusEl.textContent = s; }
   window.addEventListener('error', (e) => { setStatus('页面出错：' + (e.message || e.type)); });
   const nameEl = document.getElementById('spkLessonName');
-  if (nameEl) nameEl.textContent = '第 1 课 · ' + L.title + '（' + L.cnTitle + '）';
+  if (nameEl) nameEl.textContent = L.title + ' · ' + L.cnTitle;
 
   /* ===== 参照特征（校准同源的老师全句 16k wav，逐句切分算特征） =====
      参照必须用 judge-ref.wav：用 mp3 解码建参照会让 books 这类临界词的逐词距离
@@ -89,22 +79,25 @@
       div.innerHTML =
         '<div class="spk-cardhead"><span class="spk-no">第 ' + (i + 1) + ' 句</span><span class="spk-chip">未读</span></div>' +
         '<div class="spk-cn">' + s.cn + '</div>' +
-        '<div class="spk-hint">看着中文，说出英文——听到「滴」一声再开始。</div>' +
+        '<div class="spk-hint">英文先藏起来 · 点「看答案」才显示</div>' +
         '<div class="spk-bar">' +
           '<button class="spk-mic">🎤 我来读</button>' +
           '<button class="spk-mini spk-listen">▶ 听带读</button>' +
+          '<button class="spk-mini spk-answer">看答案</button>' +
           '<button class="spk-mini spk-mine" style="display:none">▶ 听我的</button>' +
-          '<span class="spk-wave" style="display:none">' + '<i></i>'.repeat(10) + '</span>' +
           '<button class="spk-cancel" style="display:none">不读了</button>' +
         '</div>' +
-        '<div class="spk-rechint" style="display:none">慢慢读，停一停没关系</div>' +
+        '<div class="spk-wavewrap" style="display:none"><span class="spk-wave">' + '<i></i>'.repeat(10) + '</span></div>' +
+        '<div class="spk-rechint" style="display:none">孩子正在说英文</div>' +
+        '<div class="spk-playwrap"><button class="spk-bigplay" aria-label="听示范">▶</button></div>' +
         '<div class="spk-en" style="display:none"></div>' +
         '<div class="spk-fb" style="display:none"></div>';
       cardsEl.appendChild(div);
       const e = {
         card: div, chip: div.querySelector('.spk-chip'),
         mic: div.querySelector('.spk-mic'), listen: div.querySelector('.spk-listen'),
-        mine: div.querySelector('.spk-mine'), wave: div.querySelector('.spk-wave'),
+        mine: div.querySelector('.spk-mine'), wave: div.querySelector('.spk-wavewrap'),
+        answer: div.querySelector('.spk-answer'), bigplay: div.querySelector('.spk-bigplay'),
         cancel: div.querySelector('.spk-cancel'), rechint: div.querySelector('.spk-rechint'),
         en: div.querySelector('.spk-en'), fb: div.querySelector('.spk-fb'),
       };
@@ -112,6 +105,8 @@
       e.cancel.addEventListener('click', () => cancelRec());
       e.listen.addEventListener('click', () => playRef(i));
       e.mine.addEventListener('click', () => playMine(i));
+      e.answer.addEventListener('click', () => peekAnswer(i));
+      e.bigplay.addEventListener('click', () => playRef(i));
       return e;
     });
   }
@@ -152,6 +147,14 @@
   function scrollToCard(i) {
     if (i < els.length) els[i].card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     else summaryEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ===== 看答案（默认藏英文，点了才展开；判定后由 renderEn 接管染色呈现） ===== */
+  function peekAnswer(i) {
+    const e = els[i];
+    e.en.textContent = L.sentences[i].en;
+    e.en.style.display = '';
+    e.answer.style.display = 'none';
   }
 
   /* ===== 示范播放 ===== */
@@ -450,11 +453,11 @@
       e.card.classList.add('active');
       els.forEach((x, k) => { if (k !== i) x.card.classList.add('dim'); });
       e.mic.classList.add('recording');
-      e.mic.textContent = '✓ 读完了';
+      e.mic.textContent = '● 录音中... 点这里结束';
       e.wave.style.display = 'flex';
       e.cancel.style.display = '';
       e.rechint.style.display = '';
-      e.rechint.textContent = '慢慢读，停一停没关系';
+      e.rechint.textContent = '孩子正在说英文';
       recStartAt = Date.now();
       recTimer = setInterval(() => {
         const sec = Math.floor((Date.now() - recStartAt) / 1000);

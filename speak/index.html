@@ -7,8 +7,13 @@
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#f2f4f7; color:#222; padding:16px 14px 44px; }
-  .spk-head { max-width:640px; margin:0 auto 12px; }
+  .spk-head { max-width:640px; margin:0 auto 12px; text-align:center; }
+  .spk-kicker { color:#8a94a6; font-size:14.5px; letter-spacing:2px; margin-bottom:6px; }
   .spk-head h1 { font-size:24px; margin-bottom:6px; }
+  .spk-wavewrap { justify-content:center; margin-top:10px; }
+  .spk-playwrap { text-align:center; margin-top:12px; }
+  .spk-bigplay { width:84px; height:84px; border-radius:50%; border:none; background:#3a3f47; color:#fff; font-size:29px; cursor:pointer; box-shadow:0 8px 20px rgba(30,35,45,.25); padding-left:7px; }
+  .spk-bigplay:active { transform:scale(.96); }
   .spk-head .spk-sub { font-size:14px; color:#555; line-height:1.6; }
   #spkStatus { max-width:640px; margin:0 auto 10px; background:#fff7e0; border:1px solid #eed88a; border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.5; }
   #spkProg { max-width:640px; margin:0 auto 12px; font-size:14px; color:#7a7263; }
@@ -33,7 +38,7 @@
   .spk-cancel { background:none; border:none; cursor:pointer; font-size:13.5px; color:#999; padding:8px 4px; }
   .spk-wave { display:flex; gap:3px; align-items:flex-end; height:18px; }
   .spk-wave i { display:block; width:4.5px; border-radius:2px; background:#e23b3b; height:5px; transition:height .12s; }
-  .spk-rechint { font-size:13px; color:#a08c5a; margin-top:8px; }
+  .spk-rechint { font-size:13px; color:#a08c5a; margin-top:8px; text-align:center; }
   .spk-en { margin-top:11px; font-size:18px; line-height:2; }
   .spk-en .spk-w { padding:1px 5px; border-radius:6px; }
   .spk-en .spk-w.good { background:#e2f4e4; color:#237a35; }
@@ -68,8 +73,9 @@
 </head>
 <body>
 <div class="spk-head">
-  <h1>口语训练</h1>
-  <div class="spk-sub"><span id="spkLessonName"></span><br>看着中文，说出英文，读完马上打分。录音只在本机判定、不上传。</div>
+  <div class="spk-kicker">口语训练 · 第 1 课</div>
+  <h1>看中文，说英文</h1>
+  <div class="spk-sub"><span id="spkLessonName"></span><br>录音只在本机判定、不上传。</div>
 </div>
 <div id="spkStatus">正在准备…</div>
 <div id="spkProg"></div>
@@ -77,6 +83,7 @@
 <div id="spkSummary" hidden></div>
 <div class="spk-foot">说明：逐词判定来自声学对齐，短词（a / it / is 这类）本身不稳定，标弱仅作提示、以整句结果为准。</div>
 <audio id="spkPlayer" playsinline style="display:none"></audio>
+<script src="lesson-p001.js"></script>
 <script src="pcm.js"></script>
 <script src="word-params.js"></script>
 <script src="judge-v24.js"></script>
