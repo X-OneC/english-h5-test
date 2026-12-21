@@ -84,15 +84,17 @@
     micBtn.addEventListener('contextmenu', (ev) => ev.preventDefault()); // 长按不许弹系统菜单
   }
   // 处理函数内再设一道同口径的锁：disabled 已能挡真实点击与 .click()，这里防合成事件直调
-  // 底栏两键 toggle（2026-12-21 l 真机补）：自己正在播时再点一次 = 停（不是重头播），停下立即恢复常态
+  // 底栏两键 toggle（2026-12-21 l 真机补）：自己正在播时再点一次 = 停（不是重头播），停下立即恢复常态。
+  // toggle 只认 barPlay 归属、不看 player.paused（连点收敛口径）：play() 是异步的，狂点时 paused
+  // 还没翻过来，按归属交替才保证第 N 下的终态确定；备录/录音中（holdActive/recIdx）一律不许起播。
   if (listenBtn) listenBtn.addEventListener('click', () => {
-    if (!(els && curIdx < els.length && st && recIdx === -1)) return;
-    if (barPlay && barPlay.kind === 'ref' && !player.paused) { stopBarPlay(); return; }
+    if (!(els && curIdx < els.length && st && recIdx === -1 && !holdActive)) return;
+    if (barPlay && barPlay.kind === 'ref') { stopBarPlay(); return; }
     if (st[curIdx].tried) playRef(curIdx);
   });
   if (mineBtn) mineBtn.addEventListener('click', () => {
-    if (!(els && curIdx < els.length && st && recIdx === -1)) return;
-    if (barPlay && barPlay.kind === 'mine' && !player.paused) { stopBarPlay(); return; }
+    if (!(els && curIdx < els.length && st && recIdx === -1 && !holdActive)) return;
+    if (barPlay && barPlay.kind === 'mine') { stopBarPlay(); return; }
     if (st[curIdx].lastSamples) playMine(curIdx);
   });
   if (prevBtn) prevBtn.addEventListener('click', () => goTo(curIdx - 1));
@@ -325,6 +327,13 @@
   }
   function clearBarUi() { if (barPlay) { barPlay = null; applyBarUi(); } }
   function stopBarPlay() { try { player.pause(); } catch (e) { /* 忽略 */ } clearBarUi(); }
+  // 音频仲裁总闸（2026-12-21 l 点名）：全局只有一个音频出口——带读/听我的/弱词共用同一
+  // player 本就互斥（换 src 即顶替、起播先 clearSegUi 清旧态）；录音是另一条链，交叉点在
+  // startRec：开录必须先把 player 停干净并清全部播放态（见 startRec 两处调用）。
+  function stopAllPlayback() {
+    try { player.pause(); } catch (e) { /* 忽略 */ }
+    clearSegUi();
+  }
   /* 逐词示范（2026-12-21 l 点名：点弱词 chip 只读这个词，不许播整句）。
      时间戳来源不是判定输出——Pronunciada 适配层逐词只有 {word,pct,weak,covered,phones}，
      raw 结果里的 start/end 是学生录音的时间轴，切老师音频对不上。
@@ -377,6 +386,7 @@
     player.play().catch(() => {});
   }
   function playWordDemo(word, sentIdx, wordIdx, chipEl) {
+    if (recIdx !== -1 || holdActive) return; // 备录/录音中不许起播（音频仲裁：录音独占）
     let key = wordKey(word);
     if (key === 'books') key = 'book';
     if (key === 'pencils') key = 'pencil';
@@ -696,6 +706,8 @@
   async function startRec(i) {
     const e = els[i];
     try {
+      stopAllPlayback(); // 录音独占第一步（功能正确性）：按下瞬间先停一切在播的带读/回放/弱词并清态，
+      // 否则手机外放的老师声音会串进接下来的采集、污染判定
       hideFb(i); // 标语/旧反馈先让位：录音一开始标语即消失（备录的短暂等待不另出文案）
       await ensureMic();
       await ensureCapture();
@@ -705,6 +717,7 @@
       if (!got) { resetHoldUI(i); renderQuality(i, { verdict: 'silent' }); return; }
       await new Promise(r => setTimeout(r, 350)); // 等采集链稳定，滴声前的一小段不计入（与旧链同口径）
       if (!holdActive) { abortPrep(i); return; }
+      stopAllPlayback(); // 采集开始前的最后一道闸：备录期间万一有播放被起起来，这里再停干净
       chunks = [];
       collecting = true;
       recIdx = i;
