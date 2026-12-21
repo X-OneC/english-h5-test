@@ -20,7 +20,6 @@
   const SEG = L.sentences.map(s => s.seg);
 
   const statusEl = document.getElementById('spkStatus');
-  const progEl = document.getElementById('spkProg');
   const cardsEl = document.getElementById('spkCards');
   const dotsEl = document.getElementById('spkDots');
   const summaryEl = document.getElementById('spkSummary');
@@ -77,7 +76,6 @@
     if (dotsEl) dotsEl.querySelectorAll('.spk-dot').forEach((d, k) => {
       d.classList.toggle('on', k === Math.min(curIdx, els.length - 1));
     });
-    updateProg();
   }
   function buildDots() {
     if (!dotsEl) return;
@@ -188,14 +186,6 @@
     curIdx = 0;
     renderCards();
     summaryPlaceholder();
-    updateProg();
-  }
-  function updateProg() {
-    if (!progEl) return;
-    const doneN = st.filter(s => s.done).length;
-    const stars = st.reduce((a, s) => a + (s.best ? starsOf(s.best.score) : 0), 0);
-    const where = curIdx >= st.length ? '本课小结' : '第 <b>' + (curIdx + 1) + '/' + st.length + '</b> 句';
-    progEl.innerHTML = where + ' · 已完成 <b>' + doneN + '/' + st.length + '</b> 句 · 已得 <b>' + stars + '</b> 颗星';
   }
   // 状态改由底部圆点承担（2026-12-21 l 定，卡内不再有状态 chip）：
   // cls 映射圆点状态色——pass=绿（已过）、retry=橙（再练）、sys=蓝灰（未判定），无 cls=灰（未读）
@@ -264,7 +254,6 @@
     const s = st[i];
     s.done = true;
     if (kind === 'unjudged') { s.unjudged = true; if (!s.best) setChip(i, '未判定', 'sys'); }
-    updateProg();
     maybeSummary();
     scrollToCard(i + 1);
   }
@@ -320,7 +309,6 @@
     els[i].fb.querySelectorAll('.spk-weakchip').forEach(ch => {
       ch.addEventListener('click', () => playWordDemo(ch.dataset.word, i));
     });
-    updateProg();
   }
   function renderShort(i) {
     setChip(i, '再练一次', 'retry');
