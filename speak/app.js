@@ -309,19 +309,19 @@
   }
   /* 底栏两键播放态（2026-12-21 l 真机点名补）：上一轮的「播放态样式」只有听我的挂了个
      .playing 类——图标是内联 SVG、类里只把米色底轻微加深，真机上等于没切换；播放中再点
-     还是重头播、没有停；听带读干脆没挂任何状态。本轮统一走 barPlay：播放中图标换 ■
-     （与弱词 chip 同款表达）+ .playing 激活样式；状态由 player 的 play/pause/ended 与
-     片段终点检查驱动，抢播走 clearSegUi 清态，点击 toggle 走 stopBarPlay。 */
+     还是重头播、没有停；听带读干脆没挂任何状态。本轮统一走 barPlay + .playing 激活样式，
+     状态由 player 的 play/pause/ended 与片段终点检查驱动，抢播走 clearSegUi 清态，
+     点击 toggle 走 stopBarPlay。两键反馈形态不同（l 定，不强求统一）：听我的（回放自己
+     录音）图标换 ■；听带读（放老师的声音）喇叭不换图标，靠 .playing 的 CSS 声波弧动画。 */
   let barPlay = null; // { kind:'mine'|'ref', endAt?:number } endAt 仅听带读（整句文件 #t= 片段）有
   const ICON_PLAY = 'M8 5v14l11-7z';
   const ICON_STOP = 'M6 6h12v12H6z';
-  const ICON_SPEAKER = 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z';
   function setBtnIcon(btn, d) { const p = btn && btn.querySelector('svg path'); if (p) p.setAttribute('d', d); }
   function applyBarUi() {
     const mineOn = !!barPlay && barPlay.kind === 'mine';
     const refOn = !!barPlay && barPlay.kind === 'ref';
     if (mineBtn) { mineBtn.classList.toggle('playing', mineOn); setBtnIcon(mineBtn, mineOn ? ICON_STOP : ICON_PLAY); }
-    if (listenBtn) { listenBtn.classList.toggle('playing', refOn); setBtnIcon(listenBtn, refOn ? ICON_STOP : ICON_SPEAKER); }
+    if (listenBtn) listenBtn.classList.toggle('playing', refOn); // 只切类：声波弧动画在 CSS 里跟 .playing 走
   }
   function clearBarUi() { if (barPlay) { barPlay = null; applyBarUi(); } }
   function stopBarPlay() { try { player.pause(); } catch (e) { /* 忽略 */ } clearBarUi(); }

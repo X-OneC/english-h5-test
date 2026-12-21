@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>口语训练 · 第 1 课 My Schoolbag</title>
-<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122129">
+<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122130">
 <style>
   /* 全局禁文本选择与长按呼出菜单（2026-12-21 l 真机定的）：孩子长按会弹微信「复制/全选/搜一搜」并出现选区手柄盖住按钮；
      页面无任何文本输入，全局关掉 user-select 与 iOS/微信的 touch-callout，不影响点击与滑动。 */
@@ -100,8 +100,13 @@
   .spk-sidebtn { flex:1; font-size:15px; padding:8px 10px; min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
   .spk-sidebtn svg { flex:none; }
   #spkListenBtn { background:#8e6cc8; color:#fff; box-shadow:0 4px 14px rgba(142,108,200,.28); }
-  /* 听带读播放态（2026-12-21 l 真机补，与听我的成对）：紫底加深+内圈亮描边，图标换 ■，再点停 */
+  /* 听带读播放态（2026-12-21 l 定形态）：紫底加深+内圈亮描边，喇叭不换图标——声波弧动起来，再点停 */
   #spkListenBtn.playing { background:#7757ad; box-shadow:0 4px 14px rgba(119,87,173,.32), inset 0 0 0 2px rgba(255,255,255,.65); }
+  /* 声波扩散动画：两道弧错峰明暗循环（内弧先亮、外弧跟上），只动 opacity 不动盒子；
+     .playing 由 player 事件驱动，摘除即停回静态喇叭 */
+  @keyframes spkArcPulse { 0%, 100% { opacity:.15 } 40% { opacity:1 } }
+  #spkListenBtn.playing .spk-arc1 { animation:spkArcPulse 1.15s ease-in-out infinite; }
+  #spkListenBtn.playing .spk-arc2 { animation:spkArcPulse 1.15s ease-in-out .29s infinite; }
   #spkMineBtn { background:#f1ede2; color:#6b6353; }
   /* 听我的播放态（2026-12-21 l 定，本轮加深）：深一档米色+内圈描边+图标换 ■，播完/被抢播由 JS 摘除，与弱词 chip 的播放态同语义 */
   #spkMineBtn.playing { background:#e0cfa1; color:#453d2d; box-shadow:inset 0 0 0 2px #9c854a; }
@@ -143,7 +148,7 @@
       <button class="spk-navbtn" id="spkNextBtn">下一句 →</button>
     </div>
     <div class="spk-actrow" id="spkActRow">
-      <button class="spk-actbtn spk-sidebtn" id="spkListenBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>听带读</button>
+      <button class="spk-actbtn spk-sidebtn" id="spkListenBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path class="spk-arc spk-arc1" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/><path class="spk-arc spk-arc2" d="M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>听带读</button>
       <div class="spk-micwrap">
         <button id="spkMicBtn" aria-label="按住录音"><span class="spk-micicon" id="spkMicIcon"><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15A1.006 1.006 0 0 0 6.09 11c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg></span></button>
       </div>
@@ -152,16 +157,16 @@
   </div>
 </div>
 <audio id="spkPlayer" playsinline style="display:none"></audio>
-<script>window.SPK_V="2026122129";</script>
-<script src="vendor/swiper-bundle.min.js?v=2026122129"></script>
-<script src="lesson-p001.js?v=2026122129"></script>
-<script src="pcm.js?v=2026122129"></script>
-<script src="pron-loader.js?v=2026122129"></script>
-<script src="pron-targets-p001.js?v=2026122129"></script>
-<script src="lesson-p002.js?v=2026122129"></script>
-<script src="lesson-p003.js?v=2026122129"></script>
-<script src="pron-targets-p002.js?v=2026122129"></script>
-<script src="pron-targets-p003.js?v=2026122129"></script>
-<script src="app.js?v=2026122129"></script>
+<script>window.SPK_V="2026122130";</script>
+<script src="vendor/swiper-bundle.min.js?v=2026122130"></script>
+<script src="lesson-p001.js?v=2026122130"></script>
+<script src="pcm.js?v=2026122130"></script>
+<script src="pron-loader.js?v=2026122130"></script>
+<script src="pron-targets-p001.js?v=2026122130"></script>
+<script src="lesson-p002.js?v=2026122130"></script>
+<script src="lesson-p003.js?v=2026122130"></script>
+<script src="pron-targets-p002.js?v=2026122130"></script>
+<script src="pron-targets-p003.js?v=2026122130"></script>
+<script src="app.js?v=2026122130"></script>
 </body>
 </html>
