@@ -33,7 +33,7 @@
   const illusWrap = document.getElementById('spkIllusWrap');
   const illusImg = document.getElementById('spkIllus');
   if (illusWrap && illusImg && L.illustration) {
-    illusImg.src = '../' + L.id + '/' + L.illustration + '?v=' + (window.SPK_V || '1');
+    illusImg.src = '../' + L.id + '/' + L.illustration + '?v=' + (window.SPK_V || "1");
     illusImg.alt = L.title || '';
     illusWrap.hidden = false;
   }
@@ -299,20 +299,18 @@
         '<span class="spk-ftitle ok-t">' + (r.score >= 85 ? '太棒了！' : '读完啦 ⭐') + '</span>' +
         ' <span class="spk-fmeta">总分 ' + r.score + '｜准确 ' + r.accuracyScore + '｜完整度 ' + r.completeness + '</span>' +
         weakHtml + flu +
-        btnsHtml([{ act: 'next', txt: '下一句 →', cls: 'primary' }, { act: 'again', txt: '再读一次' }]));
+        btnsHtml([{ act: 'again', txt: '再读一次' }])); // 减法：下一句只留卡片导航一处，反馈框不重复给
     } else {
       setChip(i, '再练一次', 'retry');
-      const mainLine = r.failReason === 'fluency' ? '内容都读对了，就是卡得有点久。' : '就差一点，看看下面标出来的地方。';
+      const mainLine = r.failReason === 'fluency' ? '内容都读对了，就是卡得有点久。' : '看看下面标出来的地方。';
       showFb(i, 'warn',
         '<span class="spk-ftitle warn-t">再试一次，就差一点</span>' +
         ' <span class="spk-fmeta">总分 ' + r.score + '｜准确 ' + r.accuracyScore + '｜完整度 ' + r.completeness + '</span>' +
         '<br>' + mainLine + weakHtml + flu +
-        btnsHtml([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }, { act: 'listen', txt: '▶ 听整句' }, { act: 'next', txt: '下一句 →', cls: 'ghostb' }]));
+        btnsHtml([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }])); // 减法：听整句=上面的听带读、下一句=卡片导航，反馈框只留再录一次
     }
     wireBtns(i, {
-      next: () => markDone(i, 'done'),
       again: () => toggleRec(i),
-      listen: () => playRef(i),
     });
     els[i].fb.querySelectorAll('.spk-weakchip').forEach(ch => {
       ch.addEventListener('click', () => playWordDemo(ch.dataset.word, i));
@@ -322,8 +320,8 @@
     setChip(i, '再练一次', 'retry');
     showFb(i, 'warn',
       '<span class="spk-ftitle warn-t">再试一次，就差一点</span><br>好像没读完整句，再完整读一遍。' +
-      btnsHtml([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }, { act: 'listen', txt: '▶ 听整句' }, { act: 'next', txt: '下一句 →', cls: 'ghostb' }]));
-    wireBtns(i, { again: () => toggleRec(i), listen: () => playRef(i), next: () => markDone(i, 'done') });
+      btnsHtml([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }]));
+    wireBtns(i, { again: () => toggleRec(i) });
   }
   function renderQuality(i, r) {
     const why = { too_noisy: '周围太吵了', too_quiet: '声音太小、听不清', mostly_silence: '没录到什么声音', clipped: '声音爆了（离麦太近）' };
@@ -333,8 +331,8 @@
     setChip(i, '没听清', 'sys');
     showFb(i, 'sys',
       '<span class="spk-ftitle sys-t">👂 老师没听清</span><br>' + line +
-      btnsHtml([{ act: 'again', txt: '🎤 再录一次', cls: 'sysb' }, { act: 'mine', txt: '▶ 听听我的录音' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
-    wireBtns(i, { again: () => toggleRec(i), mine: () => playMine(i), skip: () => markDone(i, 'unjudged') });
+      btnsHtml([{ act: 'again', txt: '🎤 再录一次', cls: 'sysb' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }])); // 减法：听我的录音卡上已有按钮，反馈框不重复
+    wireBtns(i, { again: () => toggleRec(i), skip: () => markDone(i, 'unjudged') });
   }
   function renderError(i, kind) {
     setChip(i, '待判定', 'sys');
