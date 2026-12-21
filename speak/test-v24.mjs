@@ -79,5 +79,17 @@ for (const f of ['case_026.wav', 'case_027.wav']) {
   console.log('  ' + f + ' -> ' + fmt(r));
   check('负样本 ' + f + ' 不得 pass', r.verdict !== 'pass', r.verdict);
 }
+// V2.4.1 红线：成年声线（l 本人 s05/s06）读数字 × 句1-3，必须触发硬性内容门：
+// 总分 ≤15、完整度 0、逐词全弱（零绿词）
+for (const f of ['s05.wav', 's06.wav']) {
+  for (let tgt = 0; tgt < 3; tgt++) {
+    const r = run(BASE + 'samples/' + f, tgt);
+    console.log('  ' + f + ' -> 句' + (tgt + 1) + ' ' + fmt(r) + ' gate=' + r.contentGate);
+    check(`数字 ${f} 句${tgt + 1} 内容门塌缩`,
+      r.verdict === 'fail' && r.contentGate === true && r.score <= 15 && r.completeness === 0 &&
+      (r.words || []).every(w => w.weak && !w.covered && w.pct <= 12),
+      `score=${r.score} compl=${r.completeness}`);
+  }
+}
 console.log(fail ? `\n${fail} 条未过` : '\n全部通过');
 process.exit(fail ? 1 : 0);

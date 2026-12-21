@@ -611,14 +611,38 @@ function judgeV24(testSamples, refs, idx, bounds, wthrs) {
   const pass = contentOk && fluencyOk;
   let rawScore = 100 / (1 + Math.exp((dist - thr - 1.5) / 2.2));
   if (margin < 0) rawScore = Math.min(rawScore, 45.0);
-  const accuracy = contentOk ? rawScore : Math.min(rawScore, 59.0);
+  let accuracy = contentOk ? rawScore : Math.min(rawScore, 59.0);
   let total = flu.events.length ? Math.min(accuracy, 40 + 0.6 * flu.score) : accuracy;
   if (!pass) total = Math.min(total, 59.0);
-  const completeness = ws && ws.length ? pyRound(100 * ws.filter(w => w.covered).length / ws.length) : null;
+  // V2.4.1 硬性内容门（2026-12-21 红线事故，与 Python ours_judge_v24.py 同口径）：
+  // 整句距离超阈值且间隔 <1.2 = 内容与目标句对不上（乱读/数字/无关内容）。
+  // 逐词窗口 min 对这类语音会逐词捡到近似帧（实测读数字逐词全绿、完整度 100），
+  // 词级证据不足以定罪，由整句证据直接塌缩呈现：总分 ≤15、逐词全弱不覆盖、完整度 0。
+  // 通过样本 dist 必 ≤ 阈值，本门对 pass 样本不可能触发；强噪声（too_noisy）时
+  // 距离/间隔不可信，属「没法验」不塌缩（判定仍不过）。
+  // 边界带：dist 在阈值下 0.5 内且间隔 <0.8 同样算对不上（s05→句2 实测 dist 与阈值贴线）。
+  // 两档条件对 pass 样本均不可能触发：pass 需间隔 ≥1.2，或慢读豁免 dist ≤ 阈值-1。
+  // 环境豁免：数字样本录音干净（SNR 56–61）、孩子正常读 SNR ≥35；白噪样本 SNR 仅
+  // 12.6/17.5，距离/间隔被噪声污染，不作内容定罪（与 Python 版同口径，字段 snr）。
+  const contentGate = !q.issues.includes('too_noisy') && (q.snr == null || q.snr >= 20) &&
+    ((dist > thr && margin < 1.2) || (dist >= thr - 0.5 && margin < 0.8));
+  let wordsOut = ws;
+  let weakOut = weak;
+  if (contentGate) {
+    const gateScore = Math.min(15, Math.max(3, pyRound(15 * (margin + 1.5) / 2.7)));
+    total = Math.min(total, gateScore);
+    accuracy = Math.min(accuracy, gateScore);
+    if (ws) {
+      wordsOut = ws.map(w => ({ ...w, weak: true, covered: false, pct: Math.min(w.pct, 12) }));
+      weakOut = wordsOut.length;
+    }
+  }
+  const completeness = wordsOut && wordsOut.length ? pyRound(100 * wordsOut.filter(w => w.covered).length / wordsOut.length) : null;
   return {
     verdict: pass ? 'pass' : 'fail',
-    failReason: pass ? null : (contentOk ? 'fluency' : 'content'),
-    distance: dist, margin, weak, ratio, words: ws, quality: q,
+    failReason: pass ? null : (contentGate ? 'content_mismatch' : (contentOk ? 'fluency' : 'content')),
+    contentGate,
+    distance: dist, margin, weak: weakOut, ratio, words: wordsOut, quality: q,
     score: pyRound(total), accuracyScore: pyRound(accuracy),
     fluencyScore: flu.score, fluencyEvents: flu.events, completeness,
   };
