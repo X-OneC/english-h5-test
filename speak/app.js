@@ -22,6 +22,7 @@
   const statusEl = document.getElementById('spkStatus');
   const progEl = document.getElementById('spkProg');
   const cardsEl = document.getElementById('spkCards');
+  const dotsEl = document.getElementById('spkDots');
   const summaryEl = document.getElementById('spkSummary');
   const player = document.getElementById('spkPlayer');
   function setStatus(s) { if (statusEl) statusEl.textContent = s; }
@@ -62,6 +63,59 @@
     })();
   }
 
+  /* ===== 滑动轨道（Swiper 11，vendored；参数全用其成熟默认值，见 vendor/LICENSE） =====
+     跟手 followFinger+touchRatio 1（1:1）、threshold 5px、touchAngle 45°（纵向让给页面滚动）、
+     resistanceRatio 0.85（边缘回弹）、longSwipesRatio 0.5、speed 300——均为 Swiper 文档默认值。 */
+  let swiper = null, curIdx = 0;
+  function goTo(i) {
+    if (recIdx !== -1) return; // 录音中不许切句（recIdx 在下方录音链定义，运行时已赋值）
+    if (swiper) swiper.slideTo(Math.max(0, Math.min(i, els.length)));
+  }
+  function syncNav() {
+    if (!swiper) return;
+    curIdx = swiper.activeIndex;
+    if (dotsEl) dotsEl.querySelectorAll('.spk-dot').forEach((d, k) => {
+      d.classList.toggle('on', k === Math.min(curIdx, els.length - 1));
+    });
+    updateProg();
+  }
+  function buildDots() {
+    if (!dotsEl) return;
+    dotsEl.innerHTML = '';
+    L.sentences.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.className = 'spk-dot' + (i === 0 ? ' on' : '');
+      b.setAttribute('aria-label', '第 ' + (i + 1) + ' 句');
+      b.addEventListener('click', () => goTo(i));
+      dotsEl.appendChild(b);
+    });
+  }
+  function refreshHeight() {
+    if (swiper && swiper.updateAutoHeight) swiper.updateAutoHeight(150);
+  }
+  function initSwiper() {
+    if (swiper) { swiper.update(); swiper.slideTo(0, 0); syncNav(); return; }
+    swiper = new window.Swiper(document.querySelector('.spk-swiper'), {
+      slidesPerView: 1,
+      spaceBetween: 16,
+      speed: 300,
+      threshold: 5,
+      touchAngle: 45,
+      resistanceRatio: 0.85,
+      longSwipesRatio: 0.5,
+      longSwipesMs: 300,
+      autoHeight: true,
+      observer: true,
+      observeParents: true,
+      on: { slideChange: syncNav },
+    });
+  }
+  function summaryPlaceholder() {
+    summaryEl.innerHTML =
+      '<div class="spk-sumtitle">🏁 本课小结</div>' +
+      '<div class="spk-sumline">把 5 句都读完，这里会出现你的星星和要再练的词。</div>';
+  }
+
   /* ===== 逐句卡片与状态 ===== */
   let st, els;
   function starsOf(score) { return score >= 85 ? 3 : score >= 72 ? 2 : score >= 1 ? 1 : 0; }
@@ -72,10 +126,11 @@
   }
 
   function renderCards() {
+    if (summaryEl.parentNode) summaryEl.parentNode.removeChild(summaryEl); // 汇总盒先摘下，清轨道时别误删
     cardsEl.innerHTML = '';
     els = L.sentences.map((s, i) => {
       const div = document.createElement('div');
-      div.className = 'spk-card'; div.id = 'spkcard' + i;
+      div.className = 'swiper-slide spk-card'; div.id = 'spkcard' + i;
       div.innerHTML =
         '<div class="spk-cardhead"><span class="spk-no">第 ' + (i + 1) + ' 句</span><span class="spk-chip">未读</span></div>' +
         '<div class="spk-cn">' + s.cn + '</div>' +
@@ -91,7 +146,11 @@
         '<div class="spk-rechint" style="display:none">孩子正在说英文</div>' +
         '<div class="spk-playwrap"><button class="spk-bigplay" aria-label="听示范">▶</button></div>' +
         '<div class="spk-en" style="display:none"></div>' +
-        '<div class="spk-fb" style="display:none"></div>';
+        '<div class="spk-fb" style="display:none"></div>' +
+        '<div class="spk-cardnav">' +
+          '<button class="spk-navbtn spk-prev' + (i === 0 ? ' off' : '') + '">← 上一句</button>' +
+          '<button class="spk-navbtn spk-next next">' + (i === L.sentences.length - 1 ? '看小结 →' : '下一句 →') + '</button>' +
+        '</div>';
       cardsEl.appendChild(div);
       const e = {
         card: div, chip: div.querySelector('.spk-chip'),
@@ -107,21 +166,38 @@
       e.mine.addEventListener('click', () => playMine(i));
       e.answer.addEventListener('click', () => peekAnswer(i));
       e.bigplay.addEventListener('click', () => playRef(i));
+      div.querySelector('.spk-prev').addEventListener('click', () => goTo(i - 1));
+      div.querySelector('.spk-next').addEventListener('click', () => goTo(i + 1));
       return e;
     });
+    // 第 6 张：课末汇总卡（未完成时是占位说明，完成后由 maybeSummary 填真内容）
+    const sumSlide = document.createElement('div');
+    sumSlide.className = 'swiper-slide spk-sumslide';
+    summaryEl.hidden = false;
+    sumSlide.appendChild(summaryEl);
+    const backNav = document.createElement('div');
+    backNav.className = 'spk-cardnav';
+    backNav.innerHTML = '<button class="spk-navbtn">← 回到句子</button>';
+    backNav.querySelector('button').addEventListener('click', () => goTo(els.length - 1));
+    sumSlide.appendChild(backNav);
+    cardsEl.appendChild(sumSlide);
+    summaryPlaceholder();
+    buildDots();
+    initSwiper();
   }
   function initState() {
     st = L.sentences.map(() => ({ done: false, unjudged: false, best: null, lastSamples: null, lastResult: null }));
+    curIdx = 0;
     renderCards();
-    summaryEl.hidden = true;
-    summaryEl.innerHTML = '';
+    summaryPlaceholder();
     updateProg();
   }
   function updateProg() {
     if (!progEl) return;
     const doneN = st.filter(s => s.done).length;
     const stars = st.reduce((a, s) => a + (s.best ? starsOf(s.best.score) : 0), 0);
-    progEl.innerHTML = '已完成 <b>' + doneN + '/' + st.length + '</b> 句 · 已得 <b>' + stars + '</b> 颗星';
+    const where = curIdx >= st.length ? '本课小结' : '第 <b>' + (curIdx + 1) + '/' + st.length + '</b> 句';
+    progEl.innerHTML = where + ' · 已完成 <b>' + doneN + '/' + st.length + '</b> 句 · 已得 <b>' + stars + '</b> 颗星';
   }
   function setChip(i, txt, cls) {
     const c = els[i].chip;
@@ -133,8 +209,9 @@
     fb.className = 'spk-fb ' + cls;
     fb.innerHTML = html;
     fb.style.display = '';
+    refreshHeight();
   }
-  function hideFb(i) { els[i].fb.style.display = 'none'; }
+  function hideFb(i) { els[i].fb.style.display = 'none'; refreshHeight(); }
   function btnsHtml(buttons) {
     return '<div class="spk-fbtns">' + buttons.map(b =>
       '<button data-act="' + b.act + '"' + (b.cls ? ' class="' + b.cls + '"' : '') + '>' + b.txt + '</button>').join('') + '</div>';
@@ -144,10 +221,7 @@
       btn.addEventListener('click', () => { const h = handlers[btn.dataset.act]; if (h) h(); });
     });
   }
-  function scrollToCard(i) {
-    if (i < els.length) els[i].card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    else summaryEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
+  function scrollToCard(i) { goTo(i); } // 滑动版：切句统一走 Swiper（i=句数 时滑到汇总卡）
 
   /* ===== 看答案（默认藏英文，点了才展开；判定后由 renderEn 接管染色呈现） ===== */
   function peekAnswer(i) {
@@ -155,6 +229,7 @@
     e.en.textContent = L.sentences[i].en;
     e.en.style.display = '';
     e.answer.style.display = 'none';
+    refreshHeight();
   }
 
   /* ===== 示范播放 ===== */
@@ -394,6 +469,7 @@
     try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) { /* 忽略 */ }
   }
   function resetCardUI(i) {
+    if (swiper) swiper.allowTouchMove = true; // 录音结束/取消后恢复滑动
     const e = els[i];
     e.card.classList.remove('active');
     e.mic.classList.remove('recording');
@@ -450,6 +526,7 @@
       await new Promise(r => setTimeout(r, 350));
       chunks = [];
       beep();
+      if (swiper) swiper.allowTouchMove = false; // 录音中锁滑，别把正在录的句子滑走
       e.card.classList.add('active');
       els.forEach((x, k) => { if (k !== i) x.card.classList.add('dim'); });
       e.mic.classList.add('recording');
@@ -472,7 +549,7 @@
 
   /* ===== 课末汇总（S7） ===== */
   function maybeSummary() {
-    if (!st.every(s => s.done)) { summaryEl.hidden = true; return; }
+    if (!st.every(s => s.done)) { summaryPlaceholder(); refreshHeight(); return; }
     const totalStars = st.reduce((a, s) => a + (s.best ? starsOf(s.best.score) : 0), 0);
     const nPass = st.filter(s => s.best && s.best.verdict === 'pass').length;
     const nFail = st.filter(s => s.best && s.best.verdict === 'fail').length;
@@ -501,7 +578,7 @@
       (weakHtml ? '<div class="spk-sumsec">本课弱词清单（点词听示范）</div>' + weakHtml : '<div class="spk-sumsec">本课没有弱词，每个词都读清楚了 👍</div>') +
       (fluHtml ? '<div class="spk-sumsec">流利度小提醒</div>' + fluHtml : '') +
       '<button class="spk-restart" id="spkRestart">再来一遍</button>';
-    summaryEl.hidden = false;
+    refreshHeight();
     summaryEl.querySelector('#spkRestart').addEventListener('click', () => { initState(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     summaryEl.querySelectorAll('.spk-sumweak[data-word]').forEach(ch => {
       ch.addEventListener('click', () => playWordDemo(ch.dataset.word, Number(ch.dataset.sent)));
@@ -517,6 +594,7 @@
     },
     getState() { return st; },
     refsReady() { return refsReady; },
+    swiperIndex() { return swiper ? swiper.activeIndex : -1; },
   };
 
   initState();
