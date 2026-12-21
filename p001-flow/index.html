@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My Schoolbag · 英语慢速跟读</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9e4d8; color:#2b2b2b; }
+  .sheet { container-type:inline-size; width:min(99vw, 99dvh * 0.7071, 900px); aspect-ratio:210/297; margin:2px auto; background:#fff;
+           box-shadow:0 4px 24px rgba(0,0,0,.18); padding:2cqw; overflow:hidden; display:flex; flex-direction:column; }
+  .illus-wrap { width:100%; aspect-ratio:2.2/1; border-radius:3.5cqw; overflow:hidden; background:#dceefb; box-shadow:0 1.4cqw 3.5cqw rgba(90,70,40,.14); flex:none; }
+  .illus { display:block; width:100%; height:100%; object-fit:cover; object-position:center 50%; }
+  .title-en { display:inline-block; font-size:6.2cqw; font-weight:700; color:#222; line-height:1.15; cursor:pointer; border-radius:1.5cqw; padding:.5cqw 2cqw; transition:background .2s; } .title-wrap { text-align:center; margin-top:3.5cqw; } .title-en.playing { background:#ffd9e8; }
+  .title-cn { text-align:center; font-size:5.2cqw; font-weight:700; color:#000; margin-top:.8cqw; }
+  .controls { display:flex; gap:1.8cqw; justify-content:center; margin:auto 0 0; padding-top:2cqw; }
+  .btn { border:none; cursor:pointer; font-size:2.9cqw; font-weight:700; padding:1.7cqw 3.4cqw; border-radius:999px; background:#f1ede2; color:#8a8272; }
+  .btn.on, .btn.play { background:#8e6cc8; color:#fff; }
+  .btn.play { min-width:34cqw; text-align:center; }
+  .body-en { margin-top:3.5cqw; font-size:4.3cqw; line-height:1.65; text-indent:1.4em; color:#2b2b2b; }
+  .body-en .s { cursor:pointer; border-radius:.8cqw; padding:0 .4cqw; transition:background .2s; }
+  .body-en .s.playing { background:#ffeef5; }
+  .body-en .s.done { color:#999; }
+  .body-en .w2 { border-radius:.8cqw; padding:0 .3cqw; transition:background .15s; }
+  .body-en .w2.playing { background:#ffb3d1; }
+  .tag { display:inline-block; background:#1f8a70; color:#fff; font-weight:700; font-size:2.7cqw; padding:.9cqw 2.2cqw; border-radius:1cqw; margin-top:3cqw; }
+  .words .w { cursor:pointer; border-radius:.8cqw; padding:.2cqw .6cqw; transition:background .2s; } .words .w.playing { background:#ffd9e8; } .words { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1cqw 5cqw; margin-top:1.6cqw; font-size:2.5cqw; line-height:1.45; color:#333; }
+  .trans-row { display:flex; gap:4cqw; margin-top:1.6cqw; }
+  .trans { width:100%; margin-top:1.8cqw; font-size:2.6cqw; line-height:1.45; color:#5a5a5a; } .trans .t { cursor:pointer; border-radius:.8cqw; padding:0 .4cqw; transition:background .2s; } .trans .t.playing { background:#ffd9e8; color:#2b2b2b; }
+  .qrbox { width:26%; text-align:center; }
+  .qr { width:100%; aspect-ratio:1/1; border:.35cqw dashed #bbb; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#999; font-size:2.2cqw; }
+  .pageno { color:#b08d57; font-weight:700; font-size:2.6cqw; margin-top:1cqw; }
+  .copy { font-size:1.9cqw; color:#444; opacity:0; margin-top:1.2cqw; }
+  @media (max-aspect-ratio: 1/1) {
+    body { background:#fff; }
+    .sheet { width:100vw; height:100dvh; aspect-ratio:auto; margin:0; box-shadow:none; padding:3dvh 4.5cqw; justify-content:space-between; }
+    .illus-wrap { height:min(48cqw, 25dvh); aspect-ratio:auto; }
+    .title-wrap { margin-top:0; }
+    .title-en { font-size:min(7.4cqw, 4.4dvh); }
+    .body-en { margin-top:0; padding-top:0; font-size:min(5.2cqw, 2.95dvh); line-height:1.7; }
+    .tag { margin-top:0; font-size:min(3cqw, 1.8dvh); padding:min(.9cqw,.6dvh) 2.2cqw; }
+    .words { margin-top:0; gap:min(1.4cqw,.8dvh) 5cqw; font-size:min(3.1cqw, 1.85dvh); line-height:1.55; }
+    .trans { margin-top:0; font-size:min(3.3cqw, 1.95dvh); line-height:1.6; }
+    .controls { margin:0; padding-top:0; }
+    .btn { font-size:min(3.4cqw, 2dvh); padding:min(2.2cqw,1.3dvh) 4cqw; }
+  }
+  @media print { body{background:#fff;} .sheet{box-shadow:none;margin:0;width:100%;} .controls{display:none;} }
+</style>
+<style>
+  /* ===== 跟读打分层（V2.4 本地判定）：只在 body.follow 时展开，阅读模式与原页一致 ===== */
+  body.follow .sheet { aspect-ratio:auto; overflow:visible; }
+  @media (max-aspect-ratio: 1/1) {
+    body.follow .sheet { height:auto; min-height:100dvh; aspect-ratio:auto; justify-content:flex-start; overflow:visible; }
+  }
+  body.follow #bodyEn { display:none; }
+  #followList { margin-top:3cqw; }
+  .fl-prog { font-size:2.9cqw; color:#7a7263; margin-bottom:1.6cqw; }
+  .fl-prog b { color:#e2547a; }
+  .fl-row { padding:1.8cqw 2cqw; border-radius:2cqw; background:#faf7ef; margin-bottom:2cqw; transition:opacity .2s; }
+  .fl-row.active { background:#fff6ec; box-shadow:inset 0 0 0 .45cqw #f5c66b; }
+  .fl-row.dim { opacity:.45; }
+  .fl-sent { font-size:4.3cqw; line-height:1.6; color:#2b2b2b; }
+  .fl-w { border-radius:.8cqw; padding:0 .35cqw; }
+  .fl-w.good { background:#e2f4e4; color:#237a35; }
+  .fl-w.mid { background:#fdf3d3; color:#8a6d00; }
+  .fl-w.weak { background:#fde3e3; color:#b02a2a; }
+  .fl-w.stuck { box-shadow:inset 0 0 0 .45cqw #f08c1e; background:#fff3e0; color:#9a5b00; }
+  .fl-chip { display:inline-block; font-size:2.6cqw; font-weight:700; border-radius:999px; padding:.5cqw 1.8cqw; margin-left:1.6cqw; vertical-align:middle; background:#eef2f8; color:#7a8798; white-space:nowrap; }
+  .fl-chip.pass { background:#e2f4e4; color:#237a35; }
+  .fl-chip.retry { background:#fff3e0; color:#9a5b00; }
+  .fl-chip.sys { background:#e8f0fb; color:#4a7dc9; }
+  .fl-bar { display:flex; align-items:center; gap:1.8cqw; margin-top:1.4cqw; flex-wrap:wrap; }
+  .fl-mic { border:none; cursor:pointer; font-size:3.1cqw; font-weight:700; padding:1.9cqw 3.6cqw; min-height:56px; border-radius:999px; background:#ff7d9c; color:#fff; }
+  .fl-mic.recording { background:#e23b3b; animation:flpulse 1.2s infinite; }
+  @keyframes flpulse { 50% { opacity:.7; } }
+  .fl-mini { border:none; cursor:pointer; font-size:2.8cqw; font-weight:700; padding:1.7cqw 3cqw; border-radius:999px; background:#eef2f8; color:#40536e; }
+  .fl-cancel { background:none; border:none; cursor:pointer; font-size:2.7cqw; color:#999; }
+  .fl-hint { font-size:2.6cqw; color:#a08c5a; width:100%; }
+  .fl-wave { display:flex; gap:.7cqw; align-items:flex-end; height:5.5cqw; }
+  .fl-wave i { display:block; width:1.1cqw; border-radius:.6cqw; background:#e23b3b; height:2cqw; transition:height .12s; }
+  .fl-fb { margin-top:1.6cqw; font-size:2.9cqw; line-height:1.6; border-radius:1.6cqw; padding:1.8cqw 2.2cqw; }
+  .fl-fb.ok { background:#eefaf1; border:.35cqw solid #a8dcb2; }
+  .fl-fb.warn { background:#fff8ee; border:.35cqw solid #f3ddba; }
+  .fl-fb.sys { background:#eef4fb; border:.35cqw solid #c9dcf2; color:#33506e; }
+  .fl-fb .fb-title { font-weight:800; font-size:3.2cqw; }
+  .fl-fb .fb-title.warn-t { color:#d97a06; }
+  .fl-fb .fb-title.sys-t { color:#4a7dc9; }
+  .fl-fb .fb-title.ok-t { color:#237a35; }
+  .fl-fb .fb-meta { font-size:2.5cqw; color:#8a96a6; }
+  .fl-fb .fb-btns { margin-top:1.4cqw; display:flex; gap:1.6cqw; flex-wrap:wrap; }
+  .fl-fb .fb-btns button { border:none; cursor:pointer; font-size:2.9cqw; font-weight:700; padding:1.6cqw 3.2cqw; border-radius:999px; background:#ffb84d; color:#fff; }
+  .fl-fb .fb-btns button.primary { background:#ff7d9c; }
+  .fl-fb .fb-btns button.sysb { background:#4a7dc9; }
+  .fl-fb .fb-btns button.ghostb { background:#aab6c4; }
+  .fl-tag { display:inline-block; background:#fff3e0; color:#9a5b00; border:.3cqw solid #f08c1e; font-size:2.3cqw; border-radius:999px; padding:.2cqw 1.4cqw; margin-left:1cqw; }
+  .fl-weakchip { display:inline-block; cursor:pointer; background:#fde3e3; color:#b02a2a; font-weight:700; border-radius:999px; padding:.5cqw 1.8cqw; margin:.4cqw .8cqw .4cqw 0; font-size:2.8cqw; }
+  #flowSummary { margin-top:3cqw; border-top:.5cqw dashed #e6ddc8; padding-top:2.4cqw; }
+  #flowSummary .sum-title { font-size:4.4cqw; font-weight:800; }
+  #flowSummary .sum-stars { font-size:5cqw; color:#f2b01e; letter-spacing:1cqw; margin:1cqw 0; }
+  #flowSummary .sum-line { font-size:2.9cqw; color:#5a5a5a; line-height:1.7; }
+  #flowSummary .sum-sec { font-weight:700; font-size:3.1cqw; margin:2cqw 0 1cqw; }
+  .sum-weak { display:inline-block; background:#fff8ee; border:.3cqw solid #f3ddba; border-radius:999px; padding:.6cqw 2cqw; margin:.4cqw .8cqw .4cqw 0; font-size:2.9cqw; cursor:pointer; }
+  #speakEntry { display:block; width:100%; border:none; cursor:pointer; border-radius:999px; padding:2.4cqw; font-size:3.6cqw; font-weight:800; background:#1f8a70; color:#fff; margin-top:2.6cqw; }
+  #followBtn.on { background:#e2547a; color:#fff; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="illus-wrap"><img class="illus" src="../p001/illustration.jpg" alt="My Schoolbag"></div>
+  <div class="title-wrap"><span class="title-en" id="titleEn"></span></div>
+  <p class="body-en" id="bodyEn"></p>
+  <div id="followList" hidden></div>
+  <div><span class="tag">重点单词</span></div>
+  <div class="words" id="words"></div>
+  <div><span class="tag">中文译文</span></div>
+  <div style="text-align:center;margin-top:3cqw"><span id="cnTitle" style="font-weight:700;font-size:3.6cqw;color:#2b2b2b;border-radius:1cqw;padding:.3cqw 1.2cqw;transition:background .2s"></span></div>
+    <div class="trans" id="trans"></div>
+  <div id="flowSummary" hidden></div>
+  <div class="controls">
+    <button class="btn play" id="playAll">▶ 全部播放</button>
+    <button class="btn" id="slowBtn">慢速·逐词</button>
+    <button class="btn" id="followBtn">🎤 跟读打分</button>
+  </div>
+  <div class="copy">原创整理，AI辅助生成 · 小小奶爸英语慢速跟读</div>
+</div>
+<script>
+const LESSON = {"id": "p001", "title": "My Schoolbag", "cnTitle": "我的书包", "illustration": "illustration.jpg", "sentences": [{"en": "I have a new schoolbag.", "cn": "我有一个新书包。", "audio": "../p001/audio/s1.mp3", "audioSlow": "../p001/audio/s1-slow.mp3"}, {"en": "It is blue and big.", "cn": "它是蓝色的，很大。", "audio": "../p001/audio/s2.mp3", "audioSlow": "../p001/audio/s2-slow.mp3"}, {"en": "I put my books in it.", "cn": "我把书放进书包里。", "audio": "../p001/audio/s3.mp3", "audioSlow": "../p001/audio/s3-slow.mp3"}, {"en": "I put my pencils in it too.", "cn": "我也把铅笔放进去。", "audio": "../p001/audio/s4.mp3", "audioSlow": "../p001/audio/s4-slow.mp3"}, {"en": "I take it to school every day.", "cn": "我每天带它去上学。", "audio": "../p001/audio/s5.mp3", "audioSlow": "../p001/audio/s5-slow.mp3"}], "words": [{"t": "schoolbag /ˈskuːlbæɡ/ 书包", "audio": "../p001/audio/w-schoolbag.mp3"}, {"t": "blue /bluː/ 蓝色的", "audio": "../p001/audio/w-blue.mp3"}, {"t": "big /bɪɡ/ 大的", "audio": "../p001/audio/w-big.mp3"}, {"t": "put /pʊt/ 放", "audio": "../p001/audio/w-put.mp3"}, {"t": "book /bʊk/ 书", "audio": "../p001/audio/w-book.mp3"}, {"t": "pencil /ˈpensl/ 铅笔", "audio": "../p001/audio/w-pencil.mp3"}, {"t": "take /teɪk/ 带", "audio": "../p001/audio/w-take.mp3"}, {"t": "every day 每天", "audio": "../p001/audio/w-everyday.mp3"}, {"t": "new /njuː/ 新的", "audio": "../p001/audio/w-new.mp3"}], "timing": {"normal": {"starts": [0.3, 2.88, 5.54, 7.96, 10.78], "ends": [1.98, 4.64, 7.06, 9.88, 12.62]}, "wp": {"starts": [0.3, 6.608, 12.563, 19.523, 27.714], "ends": [5.708, 11.663, 18.623, 26.814, 35.062], "words": [[[0.3, 0.577], [1.377, 1.816], [2.616, 2.88], [3.68, 4.17], [4.97, 5.708]], [[6.608, 6.923], [7.723, 8.21], [9.01, 9.442], [10.242, 10.543], [11.343, 11.663]], [[12.563, 12.84], [13.64, 13.832], [14.632, 15.111], [15.911, 16.395], [17.195, 17.509], [18.309, 18.623]], [[19.523, 19.801], [20.601, 20.792], [21.592, 22.071], [22.871, 23.467], [24.267, 24.581], [25.381, 25.695], [26.495, 26.814]], [[27.714, 27.991], [28.791, 29.153], [29.953, 30.267], [31.067, 31.374], [32.174, 32.701], [33.501, 33.926], [34.726, 35.062]]]}, "words": {"w-schoolbag": [0.3, 1.18], "w-blue": [1.53, 2.65], "w-big": [3.0, 3.88], "w-put": [4.23, 5.11], "w-book": [5.46, 6.1], "w-pencil": [6.45, 7.41], "w-take": [7.76, 8.72], "w-everyday": [9.07, 10.27], "w-new": [10.62, 11.58]}}};
+const DATA = LESSON.sentences.map(s=>({en:s.en}));
+const TRANS = LESSON.sentences.map(s=>s.cn);
+const WORDS = LESSON.words.map(w=>({t:w.t, k:w.audio.split('/').pop().replace('.mp3','')}));
+document.getElementById('titleEn').textContent = LESSON.title;
+document.getElementById('cnTitle').textContent = LESSON.cnTitle;
+
+// Player state. mode: idle | all | seg | word | title.
+// seekGuard: sentence index locked as highlight target while a seek is in flight
+// (jump / speed toggle), so tick() cannot flash the old position's sentence.
+let slow=false, mode='idle', cur=-1, stopAt=-1, playToken=0, curWordEl=null, seekGuard=-1, seekGuardAt=0;
+const FULL={normal:"../p001/audio/full.mp3",slow:"../p001/audio/full-wp.mp3"};
+const TIMING=LESSON.timing;
+const WP_PAUSE=0.8; // word-pause seconds in the slow sprite (build parameter, see 产品需求文档)
+const LEAD=0.2; // seek this far before a segment start: lands in the silence gap so decoder priming never eats the first syllable
+const playBtn=document.getElementById('playAll');
+const fullAudio=new Audio(); fullAudio.preload='auto';
+const wordAudio=new Audio(); wordAudio.preload='auto';
+const titleAudio=new Audio(); titleAudio.preload='auto';
+const preloads=[];
+let ready=false;
+playBtn.textContent='加载中…';
+function setBtn(){
+  if(mode==='all'){ playBtn.textContent = fullAudio.paused ? '▶ 继续播放' : '❚❚ 暂停'; return; }
+  if(!ready){ playBtn.textContent='加载中…'; return; }
+  playBtn.textContent='▶ 全部播放';
+}
+function preloadAll(){
+  fullAudio.src=FULL.normal; wordAudio.src='../p001/audio/words.mp3'; titleAudio.src='../p001/audio/title.mp3';
+  const s=new Audio(); s.preload='auto'; s.src=FULL.slow; preloads.push(s); // prefetch slow sprite so first toggle is instant
+}
+window.addEventListener('load',()=>{ preloadAll(); setTimeout(()=>{ if(!ready){ ready=true; setBtn(); } },6000); });
+fullAudio.addEventListener('canplaythrough',()=>{ if(!ready){ ready=true; setBtn(); } });
+function markCur(i){
+  if(cur>=0 && cur!==i){ const p=document.getElementById('s'+cur); p.classList.remove('playing'); p.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
+  cur=i;
+  const el=document.getElementById('s'+i); el.classList.remove('done'); el.classList.add('playing'); document.getElementById('t'+i).classList.add('playing');
+}
+function clearMarks(){ document.querySelectorAll('.w.playing,.w2.playing,.s.playing,.t.playing,.title-en.playing').forEach(e=>e.classList.remove('playing')); document.getElementById('cnTitle').style.background=''; }
+function markWord(){
+  // Single-target word highlight: compute the one word that should be lit, clear all others.
+  let target=null;
+  if(slow&&cur>=0){
+    const ws=TIMING.wp.words[cur];
+    if(ws){
+      const list=document.querySelectorAll('#s'+cur+' .w2');
+      const t=fullAudio.currentTime;
+      for(let k=0;k<ws.length&&k<list.length;k++){ if(t>=ws[k][0]&&t<ws[k][1]+WP_PAUSE){ target=list[k]; break; } }
+    }
+  }
+  document.querySelectorAll('.w2.playing').forEach(el=>{ if(el!==target) el.classList.remove('playing'); });
+  if(target) target.classList.add('playing');
+}
+function tryPlay(a){ const p=a.play(); if(p) p.catch(()=>{ a.addEventListener('canplay',()=>a.play(),{once:true}); }); }
+function seekPlay(a,t,token){
+  const go=()=>{ if(token!==playToken) return; a.currentTime=Math.max(0,t); tryPlay(a); };
+  if(a.readyState>=1) go(); else a.addEventListener('loadedmetadata',go,{once:true});
+}
+function stopSeg(){
+  if(cur>=0){ const el=document.getElementById('s'+cur); el.classList.remove('playing'); el.classList.add('done'); document.getElementById('t'+cur).classList.remove('playing'); }
+  document.querySelectorAll('.w2.playing').forEach(e=>e.classList.remove('playing'));
+  mode='idle'; stopAt=-1; cur=-1; seekGuard=-1; setBtn();
+}
+function stopWord(){
+  wordAudio.pause(); stopAt=-1;
+  if(curWordEl){ curWordEl.classList.remove('playing'); curWordEl=null; }
+  if(mode==='word') mode='idle';
+}
+function playSeg(i){
+  const token=++playToken;
+  const T=slow?TIMING.wp:TIMING.normal;
+  // Playing all: clicking a sentence jumps to it and keeps playing the whole passage.
+  // Paused/idle: clicking a sentence reads only that sentence.
+  if(mode==='all' && !fullAudio.paused && !fullAudio.ended){
+    markCur(i); stopAt=-1; seekGuard=i; seekGuardAt=Date.now();
+    seekPlay(fullAudio, T.starts[i]-LEAD, token);
+    return;
+  }
+  mode='seg'; wordAudio.pause(); titleAudio.pause(); clearMarks(); curWordEl=null;
+  markCur(i);
+  const want=slow?FULL.slow:FULL.normal;
+  stopAt=T.ends[i];
+  if(!fullAudio.src.endsWith(want)) fullAudio.src=want;
+  seekPlay(fullAudio, T.starts[i]-LEAD, token);
+}
+function tick(){
+  if(mode==='seg' && stopAt>0 && fullAudio.currentTime>=stopAt){ fullAudio.pause(); stopSeg(); return; }
+  if(mode==='word' && stopAt>0 && wordAudio.currentTime>=stopAt){ stopWord(); return; }
+  if(mode==='all'){
+    const ts=(slow?TIMING.wp:TIMING.normal).starts; let idx=0;
+    for(let k=0;k<ts.length;k++){ if(fullAudio.currentTime>=ts[k]) idx=k; }
+    if(seekGuard>=0){
+      if(fullAudio.currentTime>=ts[seekGuard] || Date.now()-seekGuardAt>1500) seekGuard=-1;
+      else idx=seekGuard;
+    }
+    if(idx!==cur) markCur(idx);
+  }
+  if(slow&&(mode==='seg'||mode==='all')) markWord();
+}
+setInterval(tick,50);
+fullAudio.addEventListener('timeupdate',tick);
+fullAudio.addEventListener('ended',()=>{ if(mode==='all'||mode==='seg') stopSeg(); });
+fullAudio.addEventListener('play',setBtn); fullAudio.addEventListener('pause',setBtn);
+wordAudio.addEventListener('ended',()=>{ if(mode==='word') stopWord(); });
+titleAudio.addEventListener('ended',()=>{ clearMarks(); if(mode==='title') mode='idle'; });
+const box=document.getElementById('bodyEn');
+DATA.forEach((s,i)=>{
+  const sp=document.createElement('span'); sp.className='s'; sp.id='s'+i;
+  s.en.split(/(\s+)/).forEach(part=>{
+    if(/^\s+$/.test(part)||part===''){ sp.appendChild(document.createTextNode(part)); return; }
+    const w=document.createElement('span'); w.className='w2'; w.textContent=part; sp.appendChild(w);
+  });
+  sp.onclick=()=>playSeg(i);
+  box.appendChild(sp); box.appendChild(document.createTextNode(' '));
+});
+const tbox=document.getElementById('trans');
+TRANS.forEach((t,i)=>{ const sp=document.createElement('span'); sp.className='t'; sp.id='t'+i; sp.textContent=t; sp.onclick=()=>playSeg(i); tbox.appendChild(sp); });
+const wbox=document.getElementById('words');
+WORDS.forEach((w,i)=>{ const d=document.createElement('div'); d.className='w'; d.id='w'+i; d.textContent=w.t;
+  d.onclick=()=>{ const token=++playToken; mode='word'; fullAudio.pause(); titleAudio.pause(); clearMarks(); d.classList.add('playing'); curWordEl=d;
+    const seg=TIMING.words[w.k]; stopAt=seg[1];
+    if(!wordAudio.src.endsWith('../p001/audio/words.mp3')) wordAudio.src='../p001/audio/words.mp3';
+    seekPlay(wordAudio, seg[0]-LEAD, token);
+  };
+  wbox.appendChild(d); });
+document.getElementById('titleEn').onclick=function(){ const token=++playToken; mode='title'; fullAudio.pause(); wordAudio.pause(); clearMarks(); curWordEl=null;
+  this.classList.add('playing'); document.getElementById('cnTitle').style.background='#ffd9e8';
+  stopAt=-1;
+  if(!titleAudio.src.endsWith('../p001/audio/title.mp3')) titleAudio.src='../p001/audio/title.mp3';
+  seekPlay(titleAudio, 0, token); };
+playBtn.onclick=()=>{
+  if(mode==='all'){
+    if(!fullAudio.paused && !fullAudio.ended){ fullAudio.pause(); setBtn(); return; }
+    tryPlay(fullAudio); return;
+  }
+  const token=++playToken;
+  wordAudio.pause(); titleAudio.pause(); curWordEl=null;
+  DATA.forEach((s,i)=>{ document.getElementById('s'+i).classList.remove('done','playing'); document.getElementById('t'+i).classList.remove('playing'); });
+  clearMarks();
+  mode='all'; cur=-1; stopAt=-1; seekGuard=-1;
+  const want=slow?FULL.slow:FULL.normal;
+  if(!fullAudio.src.endsWith(want)) fullAudio.src=want;
+  playBtn.textContent='加载中…';
+  seekPlay(fullAudio, 0, token);
+};
+document.getElementById('slowBtn').onclick=function(){
+  slow=!slow; this.classList.toggle('on',slow);
+  if(!slow) markWord();
+  if((mode!=='all'&&mode!=='seg')||fullAudio.readyState<1) return;
+  // Swap sprite mid-play, mapping position by word so playback continues seamlessly.
+  const wasPlaying=!fullAudio.paused&&!fullAudio.ended;
+  const fromT=slow?TIMING.normal:TIMING.wp, toT=slow?TIMING.wp:TIMING.normal;
+  const t=fullAudio.currentTime;
+  let i=0; for(let k=0;k<fromT.starts.length;k++){ if(t>=fromT.starts[k]) i=k; }
+  const span=fromT.ends[i]-fromT.starts[i];
+  let frac=span>0?(t-fromT.starts[i])/span:0; frac=Math.min(Math.max(frac,0),1);
+  let nt;
+  if(slow){ const ws=TIMING.wp.words[i]; const k=Math.min(ws.length-1,Math.floor(frac*ws.length)); nt=ws[k][0]; }
+  else { const ws=TIMING.wp.words[i]; let k=0; for(let j=0;j<ws.length;j++){ if(t>=ws[j][0]) k=j; } nt=toT.starts[i]+(k+0.5)/ws.length*(toT.ends[i]-toT.starts[i]); }
+  if(mode==='seg') stopAt=toT.ends[i];
+  seekGuard=i; seekGuardAt=Date.now();
+  ++playToken;
+  fullAudio.src=slow?FULL.slow:FULL.normal;
+  const go=()=>{ fullAudio.currentTime=Math.max(0,nt-LEAD); if(wasPlaying) tryPlay(fullAudio); };
+  if(fullAudio.readyState>=1) go(); else fullAudio.addEventListener('loadedmetadata',go,{once:true});
+  markCur(i);
+};
+</script>
+<script src="pcm.js"></script>
+<script src="word-params.js"></script>
+<script src="judge-v24.js"></script>
+<script>
+'use strict';
+/* ===== 跟读打分流程层（V2.4 本地判定，全部在本页内完成，不依赖服务器） ===== */
+const FL_DJ = window.DtwJudge, FL_PCM = window.SpeakPCM, FL_WP = window.WORD_PARAMS;
+const FL_SEG = LESSON.timing.normal.starts.map((a, i) => [a, LESSON.timing.normal.ends[i]]);
+const flRefs = LESSON.sentences.map(() => null);
+let flRefsReady = false, flRefsFailed = false, flRefsLoading = false;
+
+async function flLoadRefs() {
+  if (flRefsReady || flRefsLoading) return;
+  flRefsLoading = true; flRefsFailed = false;
+  try {
+    // 参照必须用校准同源的老师全句 16k wav（judge-ref.wav）：用 mp3 解码建参照会让
+    // books 这类临界词的逐词距离漂过阈值、把流利度问题误标成发音弱（2026-12-21 冒烟实测）。
+    const buf = await (await fetch('judge-ref.wav')).arrayBuffer();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const actx = new AC();
+    const audio = await actx.decodeAudioData(buf);
+    const pcm16 = FL_PCM.resampleTo16k(audio.getChannelData(0), audio.sampleRate);
+    FL_SEG.forEach(([a, b], i) => {
+      flRefs[i] = FL_DJ.analyze(pcm16.slice(Math.floor(a * 16000), Math.floor(b * 16000)));
+    });
+    try { actx.close(); } catch (e) {}
+    flRefsReady = true;
+  } catch (e) {
+    flRefsFailed = true;
+  }
+  flRefsLoading = false;
+}
+
+/* ===== 逐句状态与行 UI ===== */
+const flSt = LESSON.sentences.map(() => ({
+  status: 'idle', done: false, skipped: false, unjudged: false,
+  attempts: 0, best: null, lastSamples: null, lastResult: null,
+}));
+const flRows = [];
+const flList = document.getElementById('followList');
+const flProg = document.createElement('div');
+flProg.className = 'fl-prog';
+flList.appendChild(flProg);
+
+function flStars(score) { return score >= 85 ? 3 : score >= 72 ? 2 : score >= 1 ? 1 : 0; }
+function flWordKey(w) { return String(w).toLowerCase().replace(/[^a-z]/g, ''); }
+
+LESSON.sentences.forEach((s, i) => {
+  const row = document.createElement('div');
+  row.className = 'fl-row'; row.id = 'flrow' + i;
+  const sent = document.createElement('div');
+  sent.className = 'fl-sent';
+  const tokens = s.en.split(/\s+/).filter(Boolean);
+  tokens.forEach((tok, k) => {
+    const sp = document.createElement('span');
+    sp.className = 'fl-w'; sp.textContent = tok; sp.dataset.k = k;
+    sent.appendChild(sp);
+    sent.appendChild(document.createTextNode(' '));
+  });
+  const chip = document.createElement('span');
+  chip.className = 'fl-chip'; chip.textContent = '未读';
+  sent.appendChild(chip);
+  const bar = document.createElement('div');
+  bar.className = 'fl-bar';
+  bar.innerHTML =
+    '<button class="fl-mic">🎤 我来读</button>' +
+    '<button class="fl-mini">▶ 听一听</button>' +
+    '<span class="fl-wave" style="display:none">' + '<i></i>'.repeat(10) + '</span>' +
+    '<button class="fl-cancel" style="display:none">不读了</button>' +
+    '<span class="fl-hint" style="display:none">慢慢读，停一停没关系</span>';
+  const fb = document.createElement('div');
+  fb.className = 'fl-fb'; fb.style.display = 'none';
+  row.appendChild(sent); row.appendChild(bar); row.appendChild(fb);
+  flList.appendChild(row);
+  const els = {
+    row, sent, chip, fb,
+    mic: bar.querySelector('.fl-mic'), listen: bar.querySelector('.fl-mini'),
+    wave: bar.querySelector('.fl-wave'), cancel: bar.querySelector('.fl-cancel'),
+    hint: bar.querySelector('.fl-hint'),
+    words: [...sent.querySelectorAll('.fl-w')],
+  };
+  flRows.push(els);
+  els.listen.addEventListener('click', () => { if (flRecIdx === -1) playSeg(i); });
+  els.mic.addEventListener('click', () => flToggleRec(i));
+  els.cancel.addEventListener('click', () => flCancelRec());
+});
+
+function flUpdateProg() {
+  const doneN = flSt.filter(s => s.done).length;
+  const stars = flSt.reduce((a, s) => a + (s.best ? flStars(s.best.score) : 0), 0);
+  flProg.innerHTML = '跟读中 · 已完成 <b>' + doneN + '/5</b> 句 · 已得 <b>' + stars + '</b> 颗星';
+}
+function flSetChip(i, txt, cls) {
+  const c = flRows[i].chip;
+  c.textContent = txt;
+  c.className = 'fl-chip' + (cls ? ' ' + cls : '');
+}
+function flScrollTo(i) {
+  if (i < flRows.length) flRows[i].row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  else document.getElementById('flowSummary').scrollIntoView({ behavior: 'smooth' });
+}
+function flPlayWordDemo(word, sentIdx) {
+  let key = flWordKey(word);
+  if (key === 'books') key = 'book';
+  if (key === 'pencils') key = 'pencil';
+  const seg = TIMING.words['w-' + key];
+  if (seg) {
+    const token = ++playToken;
+    mode = 'word'; fullAudio.pause(); titleAudio.pause(); clearMarks();
+    stopAt = seg[1];
+    if (!wordAudio.src.endsWith('audio/words.mp3')) wordAudio.src = '../p001/audio/words.mp3';
+    seekPlay(wordAudio, seg[0] - LEAD, token);
+  } else {
+    playSeg(sentIdx);
+  }
+}
+function flPlayMine(i) {
+  const smp = flSt[i].lastSamples;
+  if (!smp) return;
+  const a = new Audio();
+  a.src = URL.createObjectURL(new Blob([FL_PCM.encodeWav16(smp)], { type: 'audio/wav' }));
+  a.play().catch(() => {});
+}
+
+/* ===== 录音链（与 speak-test-zh 同款已真机验证链：PCM 直采、等第一帧、滴声后计入） ===== */
+let flMicStream = null, flCapture = null, flCollecting = false, flChunks = null;
+let flRecIdx = -1, flWaiters = [], flLastLevelAt = 0, flRecTimer = null, flRecStartAt = 0;
+const FL_WORKLET = [
+  'class SpeakPcmCapture extends AudioWorkletProcessor {',
+  '  process(inputs) {',
+  '    const ch = inputs[0] && inputs[0][0];',
+  '    if (ch) this.port.postMessage(ch.slice(0));',
+  '    return true;',
+  '  }',
+  '}',
+  "registerProcessor('speak-pcm-capture', SpeakPcmCapture);",
+].join('\n');
+function flOnFrame(data) {
+  if (flWaiters.length) { const w = flWaiters; flWaiters = []; w.forEach(r => r()); }
+  if (flCollecting && flChunks) flChunks.push(data);
+  if (flCollecting && flRecIdx >= 0) {
+    const now = Date.now();
+    if (now - flLastLevelAt > 120) {
+      flLastLevelAt = now;
+      let peak = 0;
+      for (let k = 0; k < data.length; k++) { const a = Math.abs(data[k]); if (a > peak) peak = a; }
+      const h = Math.min(5.5, Math.max(1.2, peak * 60));
+      flRows[flRecIdx].wave.querySelectorAll('i').forEach((b, bi) => {
+        b.style.height = Math.max(1.2, h - Math.abs(4.5 - bi) * 0.5) + 'cqw';
+      });
+    }
+  }
+}
+function flWaitFrame(timeoutMs) {
+  return new Promise((resolve) => {
+    let done = false;
+    const t = setTimeout(() => { if (!done) { done = true; resolve(false); } }, timeoutMs);
+    flWaiters.push(() => { if (!done) { done = true; clearTimeout(t); resolve(true); } });
+  });
+}
+async function flEnsureMic() {
+  if (flMicStream) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error('当前打开方式拿不到麦克风（微信里打开常被拦），请用手机系统浏览器打开本页');
+  }
+  flMicStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+}
+async function flEnsureCapture() {
+  if (flCapture) {
+    if (flCapture.ctx.state === 'suspended') { try { await flCapture.ctx.resume(); } catch (e) {} }
+    return flCapture;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) throw new Error('Web Audio 不可用');
+  const ctx = new AC();
+  if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
+  const source = ctx.createMediaStreamSource(flMicStream);
+  const sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination);
+  let node = null;
+  if (ctx.audioWorklet && typeof window.AudioWorkletNode !== 'undefined') {
+    try {
+      const url = URL.createObjectURL(new Blob([FL_WORKLET], { type: 'application/javascript' }));
+      try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+      node = new AudioWorkletNode(ctx, 'speak-pcm-capture');
+      node.port.onmessage = (e) => flOnFrame(e.data);
+    } catch (e) { node = null; }
+  }
+  if (!node) {
+    if (!ctx.createScriptProcessor) throw new Error('没有可用的采集节点');
+    node = ctx.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = (e) => flOnFrame(new Float32Array(e.inputBuffer.getChannelData(0)));
+  }
+  source.connect(node); node.connect(sink);
+  flCapture = { ctx, sampleRate: ctx.sampleRate };
+  return flCapture;
+}
+function flBeep() {
+  try {
+    if (!flCapture) return;
+    const ctx = flCapture.ctx;
+    const osc = ctx.createOscillator(); const g = ctx.createGain();
+    osc.frequency.value = 880; g.gain.value = 0.12;
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start();
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+    osc.stop(ctx.currentTime + 0.13);
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
+}
+
+/* ===== 反馈渲染 ===== */
+function flShowFb(i, cls, html) {
+  const fb = flRows[i].fb;
+  fb.className = 'fl-fb ' + cls;
+  fb.innerHTML = html;
+  fb.style.display = '';
+}
+function flHideFb(i) { flRows[i].fb.style.display = 'none'; }
+function flBtns(buttons) {
+  return '<div class="fb-btns">' + buttons.map(b =>
+    '<button data-act="' + b.act + '"' + (b.cls ? ' class="' + b.cls + '"' : '') + '>' + b.txt + '</button>').join('') + '</div>';
+}
+function flWireBtns(i, handlers) {
+  flRows[i].fb.querySelectorAll('button[data-act]').forEach(btn => {
+    btn.addEventListener('click', () => { const h = handlers[btn.dataset.act]; if (h) h(); });
+  });
+}
+function flFluText(ev) {
+  if (ev.type === 'hesitation_inside_word') return '<b>' + ev.word + '</b> 卡了一下（停了 ' + ev.duration_s + ' 秒）';
+  return '<b>' + ev.after_word + '</b> 到 <b>' + ev.before_word + '</b> 停了 ' + ev.duration_s + ' 秒';
+}
+function flMarkDone(i, kind) {
+  const st = flSt[i];
+  st.done = true;
+  if (kind === 'skip') { st.skipped = true; if (!st.best) flSetChip(i, '已跳过', ''); }
+  if (kind === 'unjudged') { st.unjudged = true; if (!st.best) flSetChip(i, '未判定', 'sys'); }
+  flUpdateProg();
+  flMaybeSummary();
+  flScrollTo(i + 1);
+}
+function flRenderResult(i, r) {
+  const st = flSt[i];
+  const els = flRows[i];
+  // 逐词染色（与 bounds 顺序一一对应）
+  if (r.words) {
+    r.words.forEach((w, k) => {
+      const sp = els.words[k];
+      if (!sp) return;
+      sp.classList.remove('good', 'mid', 'weak', 'stuck');
+      if (w.weak) sp.classList.add('weak');
+      else if (w.pct >= 60) sp.classList.add('good');
+      else sp.classList.add('mid');
+    });
+    (r.fluencyEvents || []).forEach(ev => {
+      if (ev.type === 'hesitation_inside_word' && els.words[ev.word_index]) {
+        els.words[ev.word_index].classList.add('stuck');
+      }
+    });
+  }
+  const weakWords = r.words ? r.words.filter(w => w.weak) : [];
+  const fluHtml = (r.fluencyEvents && r.fluencyEvents.length)
+    ? '<br>流利度：' + r.fluencyEvents.map(flFluText).join('；') + '，下次试着连起来读。' : '';
+  const weakHtml = weakWords.length
+    ? '<br>这几个词再清楚一点：' + weakWords.map(w =>
+        '<span class="fl-weakchip" data-word="' + w.word + '">▶ ' + w.word + '<span class="fl-tag">没读清楚</span></span>').join('') : '';
+  if (r.verdict === 'pass') {
+    flSetChip(i, '⭐'.repeat(flStars(r.score)) + ' ' + r.score + ' 分', 'pass');
+    flShowFb(i, 'ok',
+      '<span class="fb-title ok-t">' + (r.score >= 85 ? '太棒了！' : '读完啦 ⭐') + '</span>' +
+      ' <span class="fb-meta">总分 ' + r.score + '｜准确 ' + r.accuracyScore + '｜完整度 ' + r.completeness + '</span>' +
+      weakHtml + fluHtml +
+      flBtns([{ act: 'next', txt: '下一句 →', cls: 'primary' }, { act: 'again', txt: '再读一次' }]));
+  } else {
+    flSetChip(i, '再练一次', 'retry');
+    const mainLine = r.failReason === 'fluency'
+      ? '内容都读对了，就是卡得有点久。'
+      : '就差一点，看看下面标出来的地方。';
+    flShowFb(i, 'warn',
+      '<span class="fb-title warn-t">再试一次，就差一点</span>' +
+      ' <span class="fb-meta">总分 ' + r.score + '｜准确 ' + r.accuracyScore + '｜完整度 ' + r.completeness + '</span>' +
+      '<br>' + mainLine + weakHtml + fluHtml +
+      flBtns([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }, { act: 'listen', txt: '▶ 听整句' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
+  }
+  flWireBtns(i, {
+    next: () => flMarkDone(i, 'done'),
+    again: () => flToggleRec(i),
+    listen: () => playSeg(i),
+    skip: () => flMarkDone(i, 'skip'),
+  });
+  els.fb.querySelectorAll('.fl-weakchip').forEach(ch => {
+    ch.addEventListener('click', () => flPlayWordDemo(ch.dataset.word, i));
+  });
+  flUpdateProg();
+}
+function flRenderShort(i, r) {
+  flSetChip(i, '再练一次', 'retry');
+  flShowFb(i, 'warn',
+    '<span class="fb-title warn-t">再试一次，就差一点</span><br>好像没读完整句，再完整读一遍。' +
+    flBtns([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }, { act: 'listen', txt: '▶ 听整句' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
+  flWireBtns(i, { again: () => flToggleRec(i), listen: () => playSeg(i), skip: () => flMarkDone(i, 'skip') });
+}
+function flRenderQuality(i, r) {
+  const why = { too_noisy: '周围太吵了', too_quiet: '声音太小、听不清', mostly_silence: '没录到什么声音', clipped: '声音爆了（离麦太近）' };
+  let title = '老师没听清', line = '不是你读得不好，换个安静点的地方、离手机近一点再试试。';
+  if (r.verdict === 'silent') { line = '没录到声音，看看麦克风有没有打开。'; }
+  else { line = '这段录音' + (r.issues || []).map(x => why[x] || '').filter(Boolean).join('、') + '，先不判定。' + line; }
+  flSetChip(i, '没听清', 'sys');
+  flShowFb(i, 'sys',
+    '<span class="fb-title sys-t">👂 ' + title + '</span><br>' + line +
+    flBtns([{ act: 'again', txt: '🎤 再录一次', cls: 'sysb' }, { act: 'mine', txt: '▶ 听听我的录音' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
+  flWireBtns(i, { again: () => flToggleRec(i), mine: () => flPlayMine(i), skip: () => flMarkDone(i, 'unjudged') });
+}
+function flRenderError(i, kind) {
+  flSetChip(i, '待判定', 'sys');
+  if (kind === 'refs') {
+    flShowFb(i, 'sys',
+      '<span class="fb-title sys-t">☁️ 老师的带读没加载好</span><br>不是你的问题，网络顺了再试。' +
+      flBtns([{ act: 'reload', txt: '重新加载', cls: 'sysb' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
+    flWireBtns(i, {
+      reload: () => { flLoadRefs().then(() => { if (flRefsReady) { flHideFb(i); flSetChip(i, flSt[i].best ? '⭐ ' + flSt[i].best.score + ' 分' : '未读', flSt[i].best ? 'pass' : ''); } else flRenderError(i, 'refs'); }); },
+      skip: () => flMarkDone(i, 'unjudged'),
+    });
+  } else {
+    flShowFb(i, 'sys',
+      '<span class="fb-title sys-t">☁️ 刚才没判成</span><br>你的录音还在，不用重读。' +
+      flBtns([{ act: 'rejudge', txt: '用刚才的录音再判一次', cls: 'sysb' }, { act: 'again', txt: '重新录' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
+    flWireBtns(i, {
+      rejudge: () => { if (flSt[i].lastSamples) flJudge(i, flSt[i].lastSamples); },
+      again: () => flToggleRec(i),
+      skip: () => flMarkDone(i, 'unjudged'),
+    });
+  }
+}
+
+/* ===== 判定（本地同步计算，先让等待态画出来再算） ===== */
+function flJudge(i, samples) {
+  const els = flRows[i];
+  flSetChip(i, '老师正在听…', 'sys');
+  flShowFb(i, 'sys', '<span class="fb-title sys-t">👂 老师正在听…</span>');
+  setTimeout(() => {
+    let r;
+    try {
+      r = FL_DJ.judgeV24(samples, flRefs, i, FL_WP.bounds[i], FL_WP.thresholds[String(i)]);
+    } catch (e) {
+      flRenderError(i, 'judge');
+      return;
+    }
+    flSt[i].lastResult = r;
+    if (r.verdict === 'silent' || r.verdict === 'quality') { flRenderQuality(i, r); return; }
+    if (r.verdict === 'short') { flRenderShort(i, r); return; }
+    flSt[i].attempts++;
+    // 成绩留最好的一次：新结果不优于已有最好成绩时，保留原呈现
+    if (flSt[i].best && flSt[i].best.score >= r.score) {
+      flRenderResult(i, flSt[i].best);
+      return;
+    }
+    flSt[i].best = r;
+    flRenderResult(i, r);
+  }, 30);
+}
+
+/* ===== 录音开关 ===== */
+function flResetRowUI(i) {
+  const els = flRows[i];
+  els.row.classList.remove('active');
+  els.mic.classList.remove('recording');
+  els.mic.textContent = flSt[i].best ? '🎤 再读一次' : '🎤 我来读';
+  els.wave.style.display = 'none';
+  els.cancel.style.display = 'none';
+  els.hint.style.display = 'none';
+  flRows.forEach(r => r.row.classList.remove('dim'));
+}
+function flCancelRec() {
+  if (flRecIdx < 0) return;
+  const i = flRecIdx;
+  flCollecting = false; flChunks = null; flRecIdx = -1;
+  if (flRecTimer) { clearInterval(flRecTimer); flRecTimer = null; }
+  flResetRowUI(i);
+  if (flSt[i].best) flRenderResult(i, flSt[i].best);
+  else if (flSt[i].lastResult && (flSt[i].lastResult.verdict === 'quality' || flSt[i].lastResult.verdict === 'silent')) flRenderQuality(i, flSt[i].lastResult);
+}
+async function flToggleRec(i) {
+  const els = flRows[i];
+  if (flRecIdx === i && flCollecting) {
+    // 结束录音
+    flCollecting = false;
+    const chunks = flChunks || [];
+    const sampleRate = flCapture ? flCapture.sampleRate : 16000;
+    flChunks = null; flRecIdx = -1;
+    if (flRecTimer) { clearInterval(flRecTimer); flRecTimer = null; }
+    flResetRowUI(i);
+    const samples = FL_PCM.resampleTo16k(FL_PCM.concat(chunks), sampleRate);
+    flSt[i].lastSamples = samples;
+    flJudge(i, samples);
+    return;
+  }
+  if (flRecIdx !== -1) return;
+  if (!flRefsReady) {
+    if (!flRefsLoading) flLoadRefs();
+    flRenderError(i, 'refs');
+    return;
+  }
+  try {
+    els.mic.textContent = '⏳ 准备中…';
+    flHideFb(i);
+    await flEnsureMic();
+    await flEnsureCapture();
+    const got = await flWaitFrame(2500);
+    if (!got) {
+      flResetRowUI(i);
+      flRenderQuality(i, { verdict: 'silent' });
+      return;
+    }
+    flChunks = [];
+    flCollecting = true;
+    flRecIdx = i;
+    await new Promise(r => setTimeout(r, 350));
+    flChunks = [];
+    flBeep();
+    els.row.classList.add('active');
+    flRows.forEach((r, k) => { if (k !== i) r.row.classList.add('dim'); });
+    els.mic.classList.add('recording');
+    els.mic.textContent = '✓ 读完了';
+    els.wave.style.display = 'flex';
+    els.cancel.style.display = '';
+    els.hint.style.display = '';
+    els.hint.textContent = '慢慢读，停一停没关系';
+    flRecStartAt = Date.now();
+    flRecTimer = setInterval(() => {
+      const sec = Math.floor((Date.now() - flRecStartAt) / 1000);
+      if (sec >= 50) els.hint.textContent = '快一分钟啦，读完就点「读完了」哦';
+    }, 500);
+  } catch (e) {
+    flResetRowUI(i);
+    flShowFb(i, 'sys',
+      '<span class="fb-title sys-t">🎤 录音没启动</span><br>' + (e && e.message ? e.message : e) + '。若是权限被拒，请在浏览器设置里允许麦克风后重试。');
+  }
+}
+
+/* ===== 课末小结（S7） ===== */
+function flMaybeSummary() {
+  const box = document.getElementById('flowSummary');
+  if (!flSt.every(s => s.done)) { box.hidden = true; return; }
+  const totalStars = flSt.reduce((a, s) => a + (s.best ? flStars(s.best.score) : 0), 0);
+  const nPass = flSt.filter(s => s.best && s.best.verdict === 'pass').length;
+  const nFail = flSt.filter(s => s.best && s.best.verdict === 'fail').length;
+  const nSkip = flSt.filter(s => s.skipped && !s.best).length;
+  const nUnj = flSt.filter(s => s.unjudged && !s.best).length;
+  let weakHtml = '', fluHtml = '';
+  const seenW = new Set(), seenF = new Set();
+  flSt.forEach((s, i) => {
+    const r = s.best || s.lastResult;
+    if (!r || !r.words) return;
+    r.words.filter(w => w.weak).forEach(w => {
+      const key = i + ':' + w.word;
+      if (seenW.has(key)) return; seenW.add(key);
+      weakHtml += '<span class="sum-weak" data-word="' + w.word + '" data-sent="' + i + '">▶ <b>' + w.word + '</b>（第' + (i + 1) + '句）<span class="fl-tag">没读清楚</span></span>';
+    });
+    (r.fluencyEvents || []).forEach(ev => {
+      const key = i + ':' + ev.type + ':' + ev.word_index;
+      if (seenF.has(key)) return; seenF.add(key);
+      fluHtml += '<span class="sum-weak">' + flFluText(ev) + '<span class="fl-tag">卡顿</span></span>';
+    });
+  });
+  box.innerHTML =
+    '<div class="sum-title">🎉 今天读完啦</div>' +
+    '<div class="sum-stars">' + '⭐'.repeat(Math.max(totalStars, 0)) + '</div>' +
+    '<div class="sum-line">总星数 ' + totalStars + ' · 读过 ' + nPass + ' 句 · 再练 ' + nFail + ' 句' +
+    (nSkip ? ' · 跳过 ' + nSkip + ' 句' : '') + (nUnj ? ' · 未判定 ' + nUnj + ' 句' : '') + '</div>' +
+    (weakHtml ? '<div class="sum-sec">本课弱词清单（点词听示范）</div>' + weakHtml : '<div class="sum-sec">本课没有弱词，每个词都读清楚了 👍</div>') +
+    (fluHtml ? '<div class="sum-sec">流利度小提醒</div>' + fluHtml : '') +
+    '<button id="speakEntry">说一说：看中文，说英文 →</button>' +
+    '<div class="sum-line" style="text-align:center">跟读读顺了，再来挑战说一说</div>';
+  box.hidden = false;
+  box.querySelector('#speakEntry').addEventListener('click', () => {
+    location.href = '../speak-test-zh/?lesson=p001';
+  });
+  box.querySelectorAll('.sum-weak[data-word]').forEach(ch => {
+    ch.addEventListener('click', () => flPlayWordDemo(ch.dataset.word, Number(ch.dataset.sent)));
+  });
+}
+
+/* ===== 跟读模式开关 ===== */
+const flBtn = document.getElementById('followBtn');
+flBtn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('follow');
+  flBtn.classList.toggle('on', on);
+  flBtn.textContent = on ? '🎤 跟读中…' : '🎤 跟读打分';
+  flList.hidden = !on;
+  if (on) {
+    flLoadRefs();
+    flUpdateProg();
+    flScrollTo(flSt.findIndex(s => !s.done) === -1 ? 0 : flSt.findIndex(s => !s.done));
+  }
+});
+flLoadRefs();
+</script>
+</body>
+</html>
