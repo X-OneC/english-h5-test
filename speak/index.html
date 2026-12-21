@@ -10,10 +10,9 @@
   body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#f2f4f7; color:#222; padding:14px 12px 32px; }
   /* 全页只有一个大卡片框：页头/提示/进度/圆点/导航全收进框内，框外只有背景（2026-12-21 l 定） */
   .spk-frame { max-width:640px; margin:0 auto; background:#fff; border-radius:18px; box-shadow:0 2px 14px rgba(30,35,45,.08); padding:16px 16px 13px; }
-  .spk-mode { font-size:15.5px; font-weight:600; color:#666; }
   #spkStatus { font-size:12.5px; color:#98917e; line-height:1.5; margin-top:3px; }
   .spk-wavewrap { justify-content:center; margin-top:10px; }
-  .spk-framefoot { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; border-top:1px dashed #e6ddc8; padding-top:11px; }
+  .spk-framefoot { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:12px; border-top:1px dashed #e6ddc8; padding-top:11px; }
   .spk-card { background:transparent; border-radius:0; padding:2px 0 0; box-shadow:none; transition:opacity .2s; }
   .spk-dots { display:flex; justify-content:center; gap:7px; }
   .spk-dot { width:8px; height:8px; border-radius:99px; border:none; padding:0; background:#ccd4de; cursor:pointer; transition:all .25s; }
@@ -21,7 +20,7 @@
   .spk-dot.st-pass { background:#35b558; }
   .spk-dot.st-retry { background:#ef9f27; }
   .spk-dot.st-sys { background:#8fa8c4; }
-  .spk-cardnav { display:flex; justify-content:space-between; gap:8px; margin-top:13px; border-top:1px dashed #e6ddc8; padding-top:11px; }
+  .spk-cardnav { display:flex; justify-content:space-between; gap:8px; margin-top:13px; padding-top:2px; }
   .spk-navbtn { border:1px solid #d4d9e0; cursor:pointer; font-size:14.5px; font-weight:700; padding:10px 17px; border-radius:999px; background:#f6f8fa; color:#40536e; }
   .spk-navbtn.next { background:#ff7d9c; border-color:#ff7d9c; color:#fff; margin-left:auto; }
   .spk-navbtn.off { visibility:hidden; }
@@ -30,7 +29,6 @@
   .spk-card.dim { opacity:.45; }
   .spk-task { font-size:12.5px; color:#9aa3b2; margin:2px 0 6px; }
   .spk-cn { font-size:22px; font-weight:700; line-height:1.45; background:#f6f8fb; border-radius:12px; padding:12px 14px; }
-  .spk-hint { font-size:12.5px; color:#888; margin:5px 0 11px; line-height:1.5; }
   .spk-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .spk-mic { border:none; cursor:pointer; font-size:16.5px; font-weight:700; padding:13px 24px; min-height:56px; border-radius:999px; background:#ff7d9c; color:#fff; }
   .spk-mic.recording { background:#e23b3b; animation:spkpulse 1.2s infinite; }
@@ -74,7 +72,6 @@
 </head>
 <body>
 <div class="spk-frame">
-  <div class="spk-mode">看中文，说英文</div>
   <div id="spkStatus">正在准备…</div>
   <div class="spk-swiperwrap">
     <div class="swiper spk-swiper">

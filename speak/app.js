@@ -24,7 +24,8 @@
   const dotsEl = document.getElementById('spkDots');
   const summaryEl = document.getElementById('spkSummary');
   const player = document.getElementById('spkPlayer');
-  function setStatus(s) { if (statusEl) statusEl.textContent = s; }
+  let interacted = false; // 减法：操作说明只在第一次录音前显示，之后让位（错误提示照常）
+  function setStatus(s) { if (statusEl) { statusEl.textContent = s; statusEl.style.display = s ? '' : 'none'; } }
   window.addEventListener('error', (e) => { setStatus('页面出错：' + (e.message || e.type)); });
   const nameEl = document.getElementById('spkKicker');
   if (nameEl) nameEl.textContent = '口语训练 · 第 1 课 · ' + L.title;
@@ -54,7 +55,7 @@
         return true;
       } catch (e) {
         refsFailed = true;
-        setStatus('老师的带读没加载好，网络顺了刷新一下再试——不是你的问题。');
+        setStatus(''); // 同一信息只出现一次：加载失败由每张卡的错误框带「重新加载」承担，顶行不重复
         return false;
       } finally {
         refsLoading = false;
@@ -132,7 +133,6 @@
       div.innerHTML =
         '<div class="spk-task">把这句说成英文 👇</div>' +
         '<div class="spk-cn">' + s.cn + '</div>' +
-        '<div class="spk-hint">英文先藏起来 · 点「看答案」才显示</div>' +
         '<div class="spk-bar">' +
           '<button class="spk-mic">🎤 我来读</button>' +
           '<button class="spk-mini spk-listen">▶ 听带读</button>' +
@@ -513,6 +513,7 @@
       chunks = [];
       collecting = true;
       recIdx = i;
+      if (!interacted) { interacted = true; if (statusEl && statusEl.textContent.indexOf('看着中文') === 0) setStatus(''); }
       await new Promise(r => setTimeout(r, 350));
       chunks = [];
       beep();
