@@ -4,55 +4,49 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>口语训练 · 第 1 课 My Schoolbag</title>
-<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122118">
+<link rel="stylesheet" href="vendor/swiper-bundle.min.css?v=2026122120">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#fff; color:#2b2b2b; padding:14px 12px 32px; }
-  /* 全页只有一个大卡片框：页头/提示/进度/圆点/导航全收进框内，框外只有背景（2026-12-21 l 定） */
-  /* 视觉与跟读页同系统（2026-12-21 l 定调）：白底、主绿 #1f8a70=开口说、紫 #8e6cc8=播放、浅粉任务块、米色次按钮 */
-  .spk-frame { max-width:640px; margin:0 auto; background:#fff; border:1px solid #f2e7da; border-radius:18px; box-shadow:0 4px 22px rgba(90,70,40,.10); padding:16px 16px 13px; }
-  .spk-illuswrap { aspect-ratio:2.2/1; border-radius:14px; overflow:hidden; background:#ffeef5; box-shadow:0 4px 14px rgba(90,70,40,.13); margin-bottom:12px; }
+  /* 整页满高布局（2026-12-21 l 定）：100dvh 纵向 flex——头部（插图/标题/副题/状态）在上、
+     底部条在底（已并入文档流、非 fixed），中间滑动区 flex 吃掉全部剩余高度，底边贴住底部条上沿，
+     内容短（汇总/没听清态）时区域也不塌、无死白。布局与视觉参考跟读页 p001-flow：
+     白底纵向流、主绿 #1f8a70=开口说、紫 #8e6cc8=播放、米色次按钮；
+     插图/标题排版逐项对齐跟读页实测值（见 .spk-illuswrap/.spk-title 注释）。 */
+  html, body { height:100vh; height:100dvh; }
+  body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#fff; color:#2b2b2b; display:flex; flex-direction:column; align-items:center; overflow:hidden; }
+  .spk-page { flex:1 1 auto; min-height:0; width:100%; max-width:640px; padding:24px 18px 0; padding:3dvh 18px 0; display:flex; flex-direction:column; }
+  /* 跟读页实测对齐（390×844，cqw 基准=跟读页内容宽 354.9px）：
+     插图宽=内容宽 100%、高=min(48cqw,25dvh)=170.3px、圆角 3.5cqw=12.4px、顶距 3dvh、阴影 0 1.4cqw 3.5cqw rgba(90,70,40,.14)、底色 #dceefb；
+     本页内容宽≈视口宽−36px，故高写作 min(43.6vw,25dvh)（48%×内容宽），同值复现。 */
+  .spk-illuswrap { flex:none; width:100%; aspect-ratio:2.2/1; height:min(43.6vw, 25dvh); border-radius:12.5px; overflow:hidden; background:#dceefb; box-shadow:0 5px 13px rgba(90,70,40,.14); }
   .spk-illus { display:block; width:100%; height:100%; object-fit:cover; object-position:center 50%; }
-  #spkStatus { font-size:12.5px; color:#8a8272; line-height:1.5; margin-top:3px; }
-  .spk-wavewrap { justify-content:center; margin-top:10px; }
-  .spk-framefoot { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:12px; border-top:1px dashed #e6ddc8; padding-top:11px; }
-  .spk-card { background:transparent; border-radius:0; padding:2px 0 0; box-shadow:none; transition:opacity .2s; }
-  .spk-dots { display:flex; justify-content:center; gap:7px; }
-  .spk-dot { width:8px; height:8px; border-radius:99px; border:none; padding:0; background:#ddd6c6; cursor:pointer; transition:all .25s; }
-  .spk-dot.on { width:22px; }
-  .spk-dot.st-pass { background:#1f8a70; }
-  .spk-dot.st-retry { background:#ef9f27; }
-  .spk-dot.st-sys { background:#a8bfb2; }
-  .spk-cardnav { display:flex; justify-content:space-between; gap:8px; margin-top:13px; padding-top:2px; }
-  .spk-navbtn { border:none; cursor:pointer; font-size:14.5px; font-weight:700; padding:10px 17px; border-radius:999px; background:#f1ede2; color:#6b6353; }
-  .spk-navbtn.next { background:#1f8a70; color:#fff; margin-left:auto; }
-  .spk-navbtn.off { visibility:hidden; }
-  .spk-navbtn:disabled { opacity:.45; cursor:default; }
-  .spk-card.active { background:#fff5f9; }
+  /* 标题对齐跟读页实测：居中、字号 min(7.4cqw,4.4dvh)=26.3px（@390×844）、字重 700、色 #222、行高 1.15；
+     插图→标题间距实测 24.9px（跟读页 flex 分布值，本页以 margin-top:25px 复现）；副题随标题居中成组、上距 3px（跟读页 .title-cn 的 .8cqw≈2.8px）。 */
+  .spk-title { flex:none; text-align:center; font-size:min(6.73vw, 4.4dvh); font-weight:700; color:#222; line-height:1.15; margin-top:25px; }
+  .spk-subtitle { flex:none; text-align:center; font-size:13px; color:#8a8272; margin-top:3px; }
+  #spkStatus { flex:none; text-align:center; font-size:12.5px; color:#8a8272; line-height:1.5; margin-top:6px; }
+  /* 滑动区：flex 填满头部与底部条之间的全部剩余高度 */
+  .spk-swiperwrap { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; margin-top:12px; }
+  .spk-swiper { flex:1 1 auto; min-height:0; width:100%; }
+  .spk-swiper .swiper-slide { overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .spk-card { background:transparent; padding:10px 0 0; transition:opacity .2s; }
   .spk-card.dim { opacity:.45; }
-  .spk-task { font-size:12.5px; font-weight:600; color:#1f8a70; margin:2px 0 6px; }
-  .spk-cn { font-size:22px; font-weight:700; line-height:1.45; color:#2b2b2b; background:#ffeef5; border-radius:12px; padding:12px 14px; }
-  .spk-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .spk-mic { border:none; cursor:pointer; font-size:16.5px; font-weight:700; padding:13px 24px; min-height:56px; border-radius:999px; background:#1f8a70; color:#fff; box-shadow:0 4px 14px rgba(31,138,112,.32); }
-  .spk-mic.recording { background:#ffb3d1; color:#8c1d40; animation:spkpulse 1.2s infinite; }
-  @keyframes spkpulse { 50% { opacity:.7; } }
-  .spk-mini { border:none; cursor:pointer; font-size:14.5px; font-weight:600; padding:10px 15px; border-radius:999px; background:#f1ede2; color:#6b6353; }
-  .spk-mini.spk-listen { background:#8e6cc8; color:#fff; }
-  .spk-cancel { background:none; border:none; cursor:pointer; font-size:13.5px; color:#a39a86; padding:8px 4px; }
+  .spk-task { font-size:13px; font-weight:700; color:#1f8a70; margin-bottom:7px; }
+  .spk-cn { font-size:26px; font-weight:800; line-height:1.5; color:#2b2b2b; }
+  .spk-wavewrap { justify-content:center; margin-top:12px; }
   .spk-wave { display:flex; gap:3px; align-items:flex-end; height:18px; }
   .spk-wave i { display:block; width:4.5px; border-radius:2px; background:#d6336c; height:5px; transition:height .12s; }
   .spk-rechint { font-size:13px; color:#8a8272; margin-top:8px; text-align:center; }
-  .spk-en { margin-top:11px; font-size:18px; line-height:2; }
+  .spk-en { margin-top:12px; font-size:18px; line-height:2; }
   .spk-en .spk-w { padding:1px 5px; border-radius:6px; }
   .spk-en .spk-w.good { background:#e0f2ec; color:#14604c; }
   .spk-en .spk-w.mid { background:#fdf3d3; color:#8a6d00; }
   .spk-en .spk-w.weak { background:#ffd9e8; color:#a4133c; font-weight:600; }
   .spk-en .spk-w.stuck { box-shadow:inset 0 0 0 2px #f08c1e; background:#fff3e0; color:#9a5b00; }
-  .spk-fb { margin-top:11px; font-size:15px; line-height:1.65; border-radius:11px; padding:12px 13px; }
-  .spk-fb.ok { background:#eafaf3; border:1.5px solid #9fd8c0; }
-  .spk-fb.warn { background:#fff8ee; border:1.5px solid #f3ddba; }
-  .spk-fb.sys { background:#faf7ef; border:1.5px solid #ddd2ba; color:#5a5344; }
-  .spk-ftitle { font-weight:800; font-size:16.5px; }
+  .spk-mine { border:none; cursor:pointer; font-size:13.5px; font-weight:600; padding:8px 14px; border-radius:999px; background:#f1ede2; color:#6b6353; margin-top:12px; }
+  /* 反馈不用盒子：结论行+分数行+弱词+流利度顺流展开，靠间距分层 */
+  .spk-fb { margin-top:14px; font-size:15px; line-height:1.65; background:transparent; border:none; padding:0; }
+  .spk-ftitle { font-weight:800; font-size:17px; }
   .spk-ftitle.ok-t { color:#14604c; }
   .spk-ftitle.warn-t { color:#a85f00; }
   .spk-ftitle.sys-t { color:#6d4fa1; }
@@ -64,35 +58,75 @@
   .spk-fbtns button.ghostb { background:#e7e1d2; color:#8a8272; }
   .spk-tag { display:inline-block; background:#fff3e0; color:#9a5b00; border:1px solid #f08c1e; font-size:11px; border-radius:999px; padding:1px 7px; margin-left:5px; vertical-align:middle; }
   .spk-weakchip { display:inline-block; cursor:pointer; background:#ffd9e8; color:#a4133c; font-weight:700; border-radius:999px; padding:3px 11px; margin:3px 5px 3px 0; font-size:14px; }
-  #spkSummary { background:transparent; border-radius:0; padding:2px 0 0; margin:0; box-shadow:none; border-top:none; }
-  .spk-sumtitle { font-size:21px; font-weight:800; }
+  /* 汇总（最后一张，无卡片化） */
+  #spkSummary { padding:10px 0 0; }
+  .spk-sumtitle { font-size:22px; font-weight:800; }
   .spk-sumstars { font-size:20px; color:#f2b01e; letter-spacing:2px; margin:7px 0; line-height:1.5; overflow-wrap:anywhere; }
   .spk-sumline { font-size:14px; color:#5a5a5a; line-height:1.7; }
   .spk-sumsec { font-weight:700; font-size:15px; margin:13px 0 6px; }
   .spk-sumweak { display:inline-block; background:#fff8ee; border:1.5px solid #f3ddba; border-radius:999px; padding:4px 12px; margin:3px 6px 3px 0; font-size:14px; cursor:pointer; }
   .spk-restart { display:block; width:100%; border:none; cursor:pointer; border-radius:999px; padding:14px; font-size:16.5px; font-weight:800; background:#8e6cc8; color:#fff; margin-top:16px; }
-  .spk-foot { max-width:640px; margin:14px auto 0; font-size:12.5px; color:#888; line-height:1.65; }
+  /* 底部条（文档流末行、满高布局的底）：第一行导航（上一句左/圆点中/下一句右）、第二行主操作 */
+  .spk-bottombar { flex:none; width:100%; background:#fff; border-top:1px solid #f0e7da; box-shadow:0 -4px 18px rgba(90,70,40,.06); padding:9px 18px calc(10px + env(safe-area-inset-bottom)); }
+  .spk-bottominner { max-width:604px; margin:0 auto; }
+  .spk-navrow { display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; min-height:36px; }
+  .spk-navbtn { border:none; cursor:pointer; font-size:14px; font-weight:700; padding:8px 16px; border-radius:999px; background:#f1ede2; color:#6b6353; }
+  .spk-navbtn.off { visibility:hidden; }
+  .spk-navbtn:disabled { opacity:.45; cursor:default; }
+  .spk-navcenter { flex:1; display:flex; align-items:center; justify-content:center; min-height:36px; }
+  /* 圆点在导航行中间（2026-12-21 l 定）：状态色/当前点拉长规则不变；录音中让位给「不读了」 */
+  .spk-dots { display:flex; justify-content:center; gap:7px; }
+  .spk-dot { width:8px; height:8px; border-radius:99px; border:none; padding:0; background:#ddd6c6; cursor:pointer; transition:all .25s; }
+  .spk-dot.on { width:22px; }
+  .spk-dot.st-pass { background:#1f8a70; }
+  .spk-dot.st-retry { background:#ef9f27; }
+  .spk-dot.st-sys { background:#a8bfb2; }
+  .spk-cancelbtn { background:none; border:none; cursor:pointer; font-size:13.5px; color:#a39a86; padding:8px 4px; }
+  .spk-actrow { display:flex; gap:8px; align-items:stretch; }
+  .spk-actbtn { border:none; cursor:pointer; border-radius:999px; font-weight:700; }
+  .spk-actbtn:disabled { opacity:.45; cursor:default; }
+  #spkMicBtn { flex:1.5; font-size:16.5px; min-height:56px; padding:13px 18px; background:#1f8a70; color:#fff; box-shadow:0 4px 14px rgba(31,138,112,.32); }
+  #spkMicBtn.recording { background:#ffb3d1; color:#8c1d40; animation:spkpulse 1.2s infinite; }
+  @keyframes spkpulse { 50% { opacity:.7; } }
+  #spkListenBtn { flex:1; font-size:15px; padding:11px 12px; background:#8e6cc8; color:#fff; box-shadow:0 4px 14px rgba(142,108,200,.28); }
+  #spkAnswerBtn { flex:1; font-size:15px; padding:11px 12px; background:#f1ede2; color:#6b6353; }
 </style>
 </head>
 <body>
-<div class="spk-frame">
+<div class="spk-page">
   <div class="spk-illuswrap" id="spkIllusWrap" hidden><img class="spk-illus" id="spkIllus" alt=""></div>
+  <h1 class="spk-title" id="spkTitle"></h1>
+  <div class="spk-subtitle" id="spkSubtitle"></div>
   <div id="spkStatus">正在准备…</div>
   <div class="spk-swiperwrap">
     <div class="swiper spk-swiper">
       <div class="swiper-wrapper" id="spkCards"></div>
     </div>
   </div>
-  <div class="spk-framefoot">
-    <div class="spk-dots" id="spkDots"></div>
-  </div>
 </div>
 <div id="spkSummary" hidden></div>
+<div class="spk-bottombar" id="spkBottomBar">
+  <div class="spk-bottominner">
+    <div class="spk-navrow">
+      <button class="spk-navbtn" id="spkPrevBtn">← 上一句</button>
+      <div class="spk-navcenter">
+        <div class="spk-dots" id="spkDots"></div>
+        <button class="spk-cancelbtn" id="spkCancelBtn" style="display:none">不读了</button>
+      </div>
+      <button class="spk-navbtn" id="spkNextBtn">下一句 →</button>
+    </div>
+    <div class="spk-actrow" id="spkActRow">
+      <button class="spk-actbtn" id="spkMicBtn">🎤 我来读</button>
+      <button class="spk-actbtn" id="spkListenBtn">▶ 听带读</button>
+      <button class="spk-actbtn" id="spkAnswerBtn">看答案</button>
+    </div>
+  </div>
+</div>
 <audio id="spkPlayer" playsinline style="display:none"></audio>
-<script>window.SPK_V="2026122118";</script>
-<script src="vendor/swiper-bundle.min.js?v=2026122118"></script>
-<script src="lesson-p001.js?v=2026122118"></script>
-<script src="pcm.js?v=2026122118"></script>
+<script>window.SPK_V="2026122120";</script>
+<script src="vendor/swiper-bundle.min.js?v=2026122120"></script>
+<script src="lesson-p001.js?v=2026122120"></script>
+<script src="pcm.js?v=2026122120"></script>
 <script src="pron-loader.js?v=2026122120"></script>
 <script src="pron-targets-p001.js?v=2026122120"></script>
 <script src="app.js?v=2026122120"></script>

@@ -27,8 +27,43 @@
   let interacted = false; // 减法：操作说明只在第一次录音前显示，之后让位（错误提示照常）
   function setStatus(s) { if (statusEl) { statusEl.textContent = s; statusEl.style.display = s ? '' : 'none'; } }
   window.addEventListener('error', (e) => { setStatus('页面出错：' + (e.message || e.type)); });
-  const nameEl = document.getElementById('spkKicker');
-  if (nameEl) nameEl.textContent = '口语训练 · 第 1 课 · ' + L.title;
+  // 标题区走数据（大标题=课名，副题=模式+课次；排版对齐跟读页，见 index.html）
+  const titleEl = document.getElementById('spkTitle');
+  if (titleEl) titleEl.textContent = L.title;
+  const subEl = document.getElementById('spkSubtitle');
+  if (subEl) subEl.textContent = '看中文，说英文 · 第 ' + (parseInt(String(lessonId).replace(/\D/g, ''), 10) || 1) + ' 课';
+  // 底部条是唯一操作面（我来读/听带读/看答案/上下句/不读了），作用于当前句；
+  // els[i].mic 等引用统一指向条上按钮，录音链的文案/状态切换因此自动落在条上。
+  // 录音入口全局唯一（2026-12-21 l 定）：反馈区不再放再录/再读按钮，重读只走这里。
+  const micBtn = document.getElementById('spkMicBtn');
+  const listenBtn = document.getElementById('spkListenBtn');
+  const answerBtn = document.getElementById('spkAnswerBtn');
+  const cancelBtn = document.getElementById('spkCancelBtn');
+  const prevBtn = document.getElementById('spkPrevBtn');
+  const nextBtn = document.getElementById('spkNextBtn');
+  const actRow = document.getElementById('spkActRow');
+  function syncBottomBar() {
+    if (!els || !st) return;
+    const onSummary = curIdx >= els.length;
+    if (actRow) actRow.style.display = onSummary ? 'none' : '';
+    if (prevBtn) prevBtn.classList.toggle('off', curIdx === 0);
+    if (nextBtn) {
+      nextBtn.classList.toggle('off', onSummary);
+      nextBtn.textContent = (!onSummary && curIdx === els.length - 1) ? '看小结 →' : '下一句 →';
+    }
+    if (answerBtn && !onSummary) {
+      answerBtn.disabled = els[curIdx].en.style.display !== 'none';
+    }
+    if (micBtn && recIdx === -1 && !onSummary) {
+      micBtn.textContent = st[curIdx].best ? '🎤 再读一次' : '🎤 我来读';
+    }
+  }
+  if (micBtn) micBtn.addEventListener('click', () => { if (els && curIdx < els.length) toggleRec(curIdx); });
+  if (listenBtn) listenBtn.addEventListener('click', () => { if (els && curIdx < els.length) playRef(curIdx); });
+  if (answerBtn) answerBtn.addEventListener('click', () => { if (els && curIdx < els.length) peekAnswer(curIdx); });
+  if (cancelBtn) cancelBtn.addEventListener('click', () => cancelRec());
+  if (prevBtn) prevBtn.addEventListener('click', () => goTo(curIdx - 1));
+  if (nextBtn) nextBtn.addEventListener('click', () => goTo(curIdx + 1));
   // 顶部插图横幅与跟读页同一张：路径走课文数据（id + illustration 字段），不写死文件名
   const illusWrap = document.getElementById('spkIllusWrap');
   const illusImg = document.getElementById('spkIllus');
@@ -82,6 +117,7 @@
     if (dotsEl) dotsEl.querySelectorAll('.spk-dot').forEach((d, k) => {
       d.classList.toggle('on', k === Math.min(curIdx, els.length - 1));
     });
+    syncBottomBar();
   }
   function buildDots() {
     if (!dotsEl) return;
@@ -95,7 +131,7 @@
     });
   }
   function refreshHeight() {
-    if (swiper && swiper.updateAutoHeight) swiper.updateAutoHeight(150);
+    if (swiper) swiper.update(); // 满高布局：滑动区高度由 flex 定死，内容变化只需重算内部尺寸
   }
   function initSwiper() {
     if (swiper) { swiper.update(); swiper.slideTo(0, 0); syncNav(); return; }
@@ -108,7 +144,6 @@
       resistanceRatio: 0.85,
       longSwipesRatio: 0.5,
       longSwipesMs: 300,
-      autoHeight: true,
       observer: true,
       observeParents: true,
       on: { slideChange: syncNav },
@@ -138,37 +173,21 @@
       div.innerHTML =
         '<div class="spk-task">把这句说成英文 👇</div>' +
         '<div class="spk-cn">' + s.cn + '</div>' +
-        '<div class="spk-bar">' +
-          '<button class="spk-mic">🎤 我来读</button>' +
-          '<button class="spk-mini spk-listen">▶ 听带读</button>' +
-          '<button class="spk-mini spk-answer">看答案</button>' +
-          '<button class="spk-mini spk-mine" style="display:none">▶ 听我的</button>' +
-          '<button class="spk-cancel" style="display:none">不读了</button>' +
-        '</div>' +
         '<div class="spk-wavewrap" style="display:none"><span class="spk-wave">' + '<i></i>'.repeat(10) + '</span></div>' +
         '<div class="spk-rechint" style="display:none">孩子正在说英文</div>' +
         '<div class="spk-en" style="display:none"></div>' +
         '<div class="spk-fb" style="display:none"></div>' +
-        '<div class="spk-cardnav">' +
-          '<button class="spk-navbtn spk-prev' + (i === 0 ? ' off' : '') + '">← 上一句</button>' +
-          '<button class="spk-navbtn spk-next next">' + (i === L.sentences.length - 1 ? '看小结 →' : '下一句 →') + '</button>' +
-        '</div>';
+        '<button class="spk-mine" style="display:none">▶ 听我的</button>';
       cardsEl.appendChild(div);
       const e = {
         card: div,
-        mic: div.querySelector('.spk-mic'), listen: div.querySelector('.spk-listen'),
+        mic: micBtn, listen: listenBtn,
         mine: div.querySelector('.spk-mine'), wave: div.querySelector('.spk-wavewrap'),
-        answer: div.querySelector('.spk-answer'),
-        cancel: div.querySelector('.spk-cancel'), rechint: div.querySelector('.spk-rechint'),
+        answer: answerBtn,
+        cancel: cancelBtn, rechint: div.querySelector('.spk-rechint'),
         en: div.querySelector('.spk-en'), fb: div.querySelector('.spk-fb'),
       };
-      e.mic.addEventListener('click', () => toggleRec(i));
-      e.cancel.addEventListener('click', () => cancelRec());
-      e.listen.addEventListener('click', () => playRef(i));
       e.mine.addEventListener('click', () => playMine(i));
-      e.answer.addEventListener('click', () => peekAnswer(i));
-      div.querySelector('.spk-prev').addEventListener('click', () => goTo(i - 1));
-      div.querySelector('.spk-next').addEventListener('click', () => goTo(i + 1));
       return e;
     });
     // 第 6 张：课末汇总卡（未完成时是占位说明，完成后由 maybeSummary 填真内容）
@@ -176,12 +195,7 @@
     sumSlide.className = 'swiper-slide spk-sumslide';
     summaryEl.hidden = false;
     sumSlide.appendChild(summaryEl);
-    const backNav = document.createElement('div');
-    backNav.className = 'spk-cardnav';
-    backNav.innerHTML = '<button class="spk-navbtn">← 回到句子</button>';
-    backNav.querySelector('button').addEventListener('click', () => goTo(els.length - 1));
-    sumSlide.appendChild(backNav);
-    cardsEl.appendChild(sumSlide);
+    cardsEl.appendChild(sumSlide); // 回句子走底部条「← 上一句」，汇总内不再放导航
     summaryPlaceholder();
     buildDots();
     initSwiper();
@@ -191,6 +205,7 @@
     curIdx = 0;
     renderCards();
     summaryPlaceholder();
+    syncBottomBar();
   }
   // 状态改由底部圆点承担（2026-12-21 l 定，卡内不再有状态 chip）：
   // cls 映射圆点状态色——pass=绿（已过）、retry=橙（再练）、sys=蓝灰（未判定），无 cls=灰（未读）
@@ -226,7 +241,7 @@
     const e = els[i];
     e.en.textContent = L.sentences[i].en;
     e.en.style.display = '';
-    e.answer.style.display = 'none';
+    syncBottomBar(); // 答案按钮在底部条共享，按当前句状态置灰，不隐藏
     refreshHeight();
   }
 
@@ -295,20 +310,16 @@
       showFb(i, 'ok',
         '<span class="spk-ftitle ok-t">' + (r.score >= 85 ? '太棒了！' : '读完啦 ⭐') + '</span>' +
         ' <span class="spk-fmeta">总分 ' + r.score + '｜准确 ' + r.accuracyScore + '｜完整度 ' + r.completeness + '</span>' +
-        weakHtml + flu +
-        btnsHtml([{ act: 'again', txt: '再读一次' }])); // 减法：下一句只留卡片导航一处，反馈框不重复给
+        weakHtml + flu); // 录音入口全局唯一：反馈区只给信息，重读走底部条（出结果后麦克风自动变「再读一次」）
     } else {
       setChip(i, '再练一次', 'retry');
       const mainLine = r.failReason === 'fluency' ? '内容都读对了，就是卡得有点久。' : '看看下面标出来的地方。';
       showFb(i, 'warn',
         '<span class="spk-ftitle warn-t">再试一次，就差一点</span>' +
         ' <span class="spk-fmeta">总分 ' + r.score + '｜准确 ' + r.accuracyScore + '｜完整度 ' + r.completeness + '</span>' +
-        '<br>' + mainLine + weakHtml + flu +
-        btnsHtml([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }])); // 减法：听整句=上面的听带读、下一句=卡片导航，反馈框只留再录一次
+        '<br>' + mainLine + weakHtml + flu);
     }
-    wireBtns(i, {
-      again: () => toggleRec(i),
-    });
+    syncBottomBar(); // 出结果后底部麦克风文案切「再读一次」（有 best 时）
     els[i].fb.querySelectorAll('.spk-weakchip').forEach(ch => {
       ch.addEventListener('click', () => playWordDemo(ch.dataset.word, i));
     });
@@ -316,9 +327,8 @@
   function renderShort(i) {
     setChip(i, '再练一次', 'retry');
     showFb(i, 'warn',
-      '<span class="spk-ftitle warn-t">再试一次，就差一点</span><br>好像没读完整句，再完整读一遍。' +
-      btnsHtml([{ act: 'again', txt: '🎤 再录一次', cls: 'primary' }]));
-    wireBtns(i, { again: () => toggleRec(i) });
+      '<span class="spk-ftitle warn-t">再试一次，就差一点</span><br>好像没读完整句，再完整读一遍。');
+    syncBottomBar();
   }
   function renderQuality(i, r) {
     const why = { too_noisy: '周围太吵了', too_quiet: '声音太小、听不清', mostly_silence: '没录到什么声音', clipped: '声音爆了（离麦太近）' };
@@ -328,8 +338,9 @@
     setChip(i, '没听清', 'sys');
     showFb(i, 'sys',
       '<span class="spk-ftitle sys-t">👂 老师没听清</span><br>' + line +
-      btnsHtml([{ act: 'again', txt: '🎤 再录一次', cls: 'sysb' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }])); // 减法：听我的录音卡上已有按钮，反馈框不重复
-    wireBtns(i, { again: () => toggleRec(i), skip: () => markDone(i, 'unjudged') });
+      btnsHtml([{ act: 'skip', txt: '先跳过 →', cls: 'ghostb' }])); // 录音入口全局唯一：反馈只留状态决策「先跳过」，重读走底部条
+    wireBtns(i, { skip: () => markDone(i, 'unjudged') });
+    syncBottomBar();
   }
   // 判定未就绪态（l 18:42 定版）：Pronunciada 没就绪时只出这个状态——
   // 明确提示 + 重试入口，不出任何分数、不切任何其他引擎。
@@ -470,6 +481,7 @@
     e.mic.textContent = st[i].best ? '🎤 再读一次' : '🎤 我来读';
     e.wave.style.display = 'none';
     e.cancel.style.display = 'none';
+    if (dotsEl) dotsEl.style.display = ''; // 录音结束/取消：圆点回导航行中间
     e.rechint.style.display = 'none';
     els.forEach(x => x.card.classList.remove('dim'));
   }
@@ -522,6 +534,7 @@
       e.mic.textContent = '● 录音中... 点这里结束';
       e.wave.style.display = 'flex';
       e.cancel.style.display = '';
+      if (dotsEl) dotsEl.style.display = 'none'; // 录音中：导航行中间由「不读了」占位，圆点让位
       e.rechint.style.display = '';
       e.rechint.textContent = '孩子正在说英文';
       recStartAt = Date.now();
