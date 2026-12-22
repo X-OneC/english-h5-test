@@ -53,7 +53,10 @@
     }
     var out = new Uint8Array(got), at = 0;
     parts.forEach(function (p) { out.set(p, at); at += p.length; });
-    if (!total || got === total) {
+    // 注意：GitHub Pages 对模型文件开 gzip，content-length 是压缩后大小、流里是
+    // 解压后字节，got 恒大于 total——旧条件 got===total 永不成立、缓存永远写不进，
+    // 导致每次打开都重下（2026-12-22 l 实测+复现后定位）。完整性只看 got>=total。
+    if (!total || got >= total) {
       try { await cache.put(url, new Response(out.slice())); } catch (e) { /* 配额不足：本次不用缓存 */ }
     }
     return true;
@@ -64,7 +67,7 @@
     var done = 0;
     var per = {};
     function agg(url, loaded, total) {
-      per[url] = total > 0 ? loaded / total : 0;
+      per[url] = total > 0 ? Math.min(1, loaded / total) : 0;
       var sum = 0, n = 0;
       urls().forEach(function (u) { if (per[u] != null) { sum += per[u]; n++; } });
       if (onProgress) onProgress(n ? (done + sum) / urls().length : 0);

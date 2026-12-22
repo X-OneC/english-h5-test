@@ -40,7 +40,7 @@ async function download(url, onProgress) {
     out.set(p, at);
     at += p.length;
   }
-  if (cache && (!total || got === total)) {
+  if (cache && (!total || got >= total)) { // patched: gzip content-length is compressed size, stream yields decoded bytes (got>total on GitHub Pages); === made the cache write unreachable
     try {
       await cache.put(url, new Response(out.slice()));
     } catch (e) {

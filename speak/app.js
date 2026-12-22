@@ -119,12 +119,21 @@
     // 缺 target 的课直接落未就绪（failed → renderNotReady），绝不用别的方式出分（l 18:56 定）
     if (!PL || !targets) { pronState = 'failed'; return; }
     pronState = 'loading';
-    PL.cached().then(has => { if (!has && pronState === 'loading') PL.pillShow('正在下载评分模型… 0%'); });
-    import('./pron-judge.mjs?v=2026122120').then(m => m.createPronJudge({
+    PL.cached().then(async has => {
+      if (!has && pronState === 'loading') {
+        // 先经 PronLoader 把模型写进缓存再初始化引擎：引擎自带下载在 gzip 托管下
+        // 写不进缓存（见 pron-loader 注释），由 loader 兜底保证只下一次。
+        PL.pillShow('正在下载评分模型… 0%');
+        try { await PL.ensureCached(f => { if (pronState === 'loading') PL.pillShow('正在下载评分模型… ' + Math.round(100 * f) + '%'); }); } catch (e) { /* 失败走引擎下载/未就绪态 */ }
+      }
+      startJudge();
+    });
+    function startJudge() {
+    import('./pron-judge.mjs?v=2026122204').then(m => m.createPronJudge({
       targets,
       modelUrl: PL.MODEL_URL, bundleUrl: PL.BUNDLE_URL,
       onProgress: (p) => {
-        if (p.total) PL.pillShow('正在下载评分模型（' + String(p.url).split('/').pop() + '）… ' + Math.round(100 * p.loaded / p.total) + '%');
+        if (p.total) PL.pillShow('正在下载评分模型（' + String(p.url).split('/').pop() + '）… ' + Math.min(100, Math.round(100 * p.loaded / p.total)) + '%');
       },
     })).then(j => {
       pronJudge = j; pronState = 'ready'; PL.pillHide();
@@ -136,6 +145,7 @@
       const w = pronWaiters; pronWaiters = [];
       w.forEach(([i, s]) => judge(i, s));
     });
+    }
   }
   initPron();
 
