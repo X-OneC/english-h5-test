@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
-const PCM = require('../pcm.js');
+const PCM = require('../../shared/pcm.js');
 
 const K3 = '/tmp/kidtest/k3.wav'; // 真人读 schoolbag 整句，16kHz 单声道
 let fail = 0;
