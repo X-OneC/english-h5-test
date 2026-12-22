@@ -9,6 +9,8 @@
   body { font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9e4d8; color:#2b2b2b; }
   .sheet { container-type:inline-size; width:min(99vw, 99dvh * 0.7071, 900px); aspect-ratio:210/297; margin:2px auto; background:#fff;
            box-shadow:0 4px 24px rgba(0,0,0,.18); padding:2cqw; overflow:hidden; display:flex; flex-direction:column; }
+  .scroll { flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; }
+  .scroll::-webkit-scrollbar { display:none; }
   .illus-wrap { width:100%; aspect-ratio:2.2/1; border-radius:3.5cqw; overflow:hidden; background:#dceefb; box-shadow:0 1.4cqw 3.5cqw rgba(90,70,40,.14); flex:none; }
   .illus { display:block; width:100%; height:100%; object-fit:cover; object-position:center 50%; }
   .title-en { display:inline-block; font-size:6.2cqw; font-weight:700; color:#222; line-height:1.15; cursor:pointer; border-radius:1.5cqw; padding:.5cqw 2cqw; transition:background .2s; } .title-wrap { text-align:center; margin-top:3.5cqw; } .title-en.playing { background:#ffd9e8; }
@@ -49,6 +51,7 @@
 </head>
 <body>
 <div class="sheet">
+ <div class="scroll">
   <div class="illus-wrap"><img class="illus" src="illustration.jpg" alt="My Classmate"></div>
   <div class="title-wrap"><span class="title-en" id="titleEn"></span></div>
   <p class="body-en" id="bodyEn"></p>
@@ -57,6 +60,7 @@
   <div><span class="tag">中文译文</span></div>
   <div style="text-align:center;margin-top:3cqw"><span id="cnTitle" style="font-weight:700;font-size:3.6cqw;color:#2b2b2b;border-radius:1cqw;padding:.3cqw 1.2cqw;transition:background .2s"></span></div>
     <div class="trans" id="trans"></div>
+ </div>
   <div class="controls">
     <button class="btn play" id="playAll">▶ 全部播放</button>
     <button class="btn" id="slowBtn">慢速·逐词</button>
