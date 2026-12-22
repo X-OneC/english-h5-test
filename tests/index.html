@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测试页总入口</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif; background:#fff; color:#2b2b2b; }
+  .wrap { max-width:640px; margin:0 auto; padding:36px 20px 40px; }
+  .no { font-size:12px; font-weight:700; color:#b08d57; letter-spacing:1px; text-align:center; }
+  h1 { font-size:24px; font-weight:700; color:#222; text-align:center; margin-top:6px; }
+  .cn { font-size:15px; color:#5a5a5a; text-align:center; margin-top:4px; }
+  .grp { font-size:13px; font-weight:700; color:#999; letter-spacing:1px; margin:28px 0 2px; }
+  .btns { display:flex; flex-direction:column; gap:14px; margin-top:12px; }
+  .btn { display:block; text-align:center; text-decoration:none; font-size:17px; font-weight:700; padding:13px 0 11px; border-radius:999px; color:#fff; }
+  .btn .dir { display:block; font-size:11px; font-weight:400; color:rgba(255,255,255,.78); margin-top:3px; }
+  .btn.judge { background:#8e6cc8; }
+  .btn.try { background:#1f8a70; }
+  .copy { font-size:11px; color:#aaa; text-align:center; margin-top:34px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="no">测试页总入口</div>
+  <h1>全部测试页</h1>
+  <div class="cn">点按钮进入对应的测试功能</div>
+
+  <div class="grp">判定测试</div>
+  <div class="btns">
+    <a class="btn judge" href="../adult-test/">成人口语打分测试<span class="dir">adult-test/</span></a>
+    <a class="btn judge" href="../engine-test/">发音判定三方同台测试<span class="dir">engine-test/</span></a>
+    <a class="btn judge" href="../speak-test-t/">跟读判定测试 · transducer 版<span class="dir">speak-test-t/</span></a>
+    <a class="btn judge" href="../speak-test-t/diag.html">transducer 引擎创建诊断<span class="dir">speak-test-t/diag.html</span></a>
+    <a class="btn judge" href="../speak-test-d/">跟读判定测试 · 自研比对版<span class="dir">speak-test-d/</span></a>
+    <a class="btn judge" href="../speak-test-zh/">中译英口语判定 · 原型<span class="dir">speak-test-zh/</span></a>
+    <a class="btn judge" href="../speak-demo/">说一说 Demo v3 · 中译英纠错<span class="dir">speak-demo/</span></a>
+    <a class="btn judge" href="../judge-demo/">判定交互样张 v2（假数据）<span class="dir">judge-demo/</span></a>
+  </div>
+
+  <div class="grp">试听与样张</div>
+  <div class="btns">
+    <a class="btn try" href="../speed-ab/">语速三档试听<span class="dir">speed-ab/</span></a>
+    <a class="btn try" href="../child-voice2.html">童音变体试听（第二批）<span class="dir">child-voice2.html</span></a>
+    <a class="btn try" href="../a001/">成人课页样张 · The Monthly Report<span class="dir">a001/</span></a>
+  </div>
+
+  <div class="copy">原创整理，AI辅助生成 · 小小奶爸英语慢速跟读</div>
+</div>
+</body>
+</html>
