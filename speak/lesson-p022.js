@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p022"] = {
       "en": "This is my little sister.",
       "seg": [
         0.3,
-        1.98
+        3.067
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p022"] = {
       "cn": "她五岁了。",
       "en": "She is five years old.",
       "seg": [
-        2.88,
-        4.72
+        3.967,
+        6.567
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p022"] = {
       "cn": "她有两只小手。",
       "en": "She has two small hands.",
       "seg": [
-        5.62,
-        7.46
+        7.467,
+        9.71
       ],
       "wseg": [
         [
@@ -142,8 +142,8 @@ window.SPK_LESSON_DATA["p022"] = {
       "cn": "我们在家一起画画。",
       "en": "We draw pictures together at home.",
       "seg": [
-        8.36,
-        10.52
+        10.61,
+        14.251
       ],
       "wseg": [
         [
@@ -176,8 +176,8 @@ window.SPK_LESSON_DATA["p022"] = {
       "cn": "我读书给她听。",
       "en": "I read books to her.",
       "seg": [
-        11.42,
-        13.02
+        15.151,
+        17.133
       ],
       "wseg": [
         [
@@ -206,8 +206,8 @@ window.SPK_LESSON_DATA["p022"] = {
       "cn": "我爱我的小妹妹。",
       "en": "I love my little sister.",
       "seg": [
-        13.92,
-        15.68
+        18.033,
+        19.934
       ],
       "wseg": [
         [

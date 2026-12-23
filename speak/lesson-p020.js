@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p020"] = {
       "en": "This is my grandma.",
       "seg": [
         0.3,
-        1.66
+        2.373
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p020"] = {
       "cn": "她有白头发和慈祥的眼睛。",
       "en": "She has white hair and kind eyes.",
       "seg": [
-        2.56,
-        5.44
+        3.273,
+        6.914
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p020"] = {
       "cn": "她给我做热汤。",
       "en": "She makes warm soup for me.",
       "seg": [
-        6.34,
-        8.26
+        7.814,
+        10.324
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p020"] = {
       "cn": "我们一起在花园里散步。",
       "en": "We walk in the garden together.",
       "seg": [
-        9.16,
-        11.08
+        11.224,
+        13.122
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p020"] = {
       "cn": "她唱老歌给我听。",
       "en": "She sings old songs to me.",
       "seg": [
-        11.98,
-        13.98
+        14.022,
+        16.705
       ],
       "wseg": [
         [
@@ -218,8 +218,8 @@ window.SPK_LESSON_DATA["p020"] = {
       "cn": "我非常爱我的奶奶。",
       "en": "I love my grandma very much.",
       "seg": [
-        14.88,
-        17.04
+        17.605,
+        20.977
       ],
       "wseg": [
         [

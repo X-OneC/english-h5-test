@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p056"] = {
       "en": "Ducks live on the farm.",
       "seg": [
         0.3,
-        1.9
+        2.289
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p056"] = {
       "cn": "它们在池塘里游泳。",
       "en": "They swim in the pond.",
       "seg": [
-        2.8,
-        4.4
+        3.189,
+        5.347
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p056"] = {
       "cn": "它们走路，嘎嘎叫。",
       "en": "They walk and say quack quack.",
       "seg": [
-        5.3,
-        7.7
+        6.247,
+        9.101
       ],
       "wseg": [
         [
@@ -146,8 +146,8 @@ window.SPK_LESSON_DATA["p056"] = {
       "cn": "小鸭子跟着妈妈。",
       "en": "The baby ducks follow their mum.",
       "seg": [
-        8.6,
-        10.68
+        10.001,
+        12.928
       ],
       "wseg": [
         [
@@ -180,8 +180,8 @@ window.SPK_LESSON_DATA["p056"] = {
       "cn": "它们吃草和玉米。",
       "en": "They eat grass and corn.",
       "seg": [
-        11.58,
-        14.06
+        13.828,
+        16.601
       ],
       "wseg": [
         [
@@ -210,8 +210,8 @@ window.SPK_LESSON_DATA["p056"] = {
       "cn": "鸭子们在农场里很快乐。",
       "en": "The ducks are happy on the farm.",
       "seg": [
-        14.96,
-        17.04
+        17.501,
+        20.445
       ],
       "wseg": [
         [

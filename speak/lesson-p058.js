@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p058"] = {
       "en": "Monkeys live in the trees.",
       "seg": [
         0.3,
-        1.98
+        2.793
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p058"] = {
       "cn": "它们会爬树和跳跃。",
       "en": "They can climb and jump.",
       "seg": [
-        2.88,
-        5.04
+        3.693,
+        5.717
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p058"] = {
       "cn": "它们有长尾巴。",
       "en": "They have long tails.",
       "seg": [
-        5.94,
-        7.86
+        6.617,
+        9.53
       ],
       "wseg": [
         [
@@ -138,8 +138,8 @@ window.SPK_LESSON_DATA["p058"] = {
       "cn": "它们非常喜欢香蕉。",
       "en": "They like bananas very much.",
       "seg": [
-        8.76,
-        10.76
+        10.43,
+        12.61
       ],
       "wseg": [
         [
@@ -168,8 +168,8 @@ window.SPK_LESSON_DATA["p058"] = {
       "cn": "小猴子和妈妈在一起。",
       "en": "The baby monkey stays with its mum.",
       "seg": [
-        11.66,
-        13.9
+        13.51,
+        16.667
       ],
       "wseg": [
         [
@@ -206,8 +206,8 @@ window.SPK_LESSON_DATA["p058"] = {
       "cn": "猴子看起来很有趣。",
       "en": "Monkeys are fun to watch.",
       "seg": [
-        14.8,
-        16.64
+        17.567,
+        19.998
       ],
       "wseg": [
         [

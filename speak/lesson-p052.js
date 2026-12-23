@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p052"] = {
       "en": "I have a happy dog at home.",
       "seg": [
         0.3,
-        2.14
+        3.415
       ],
       "wseg": [
         [
@@ -90,8 +90,8 @@ window.SPK_LESSON_DATA["p052"] = {
       "cn": "它有一条长尾巴。",
       "en": "It has a long tail.",
       "seg": [
-        3.04,
-        4.56
+        4.315,
+        6.652
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p052"] = {
       "cn": "它和我在公园里跑。",
       "en": "It runs with me in the park.",
       "seg": [
-        5.46,
-        7.22
+        7.552,
+        10.326
       ],
       "wseg": [
         [
@@ -158,8 +158,8 @@ window.SPK_LESSON_DATA["p052"] = {
       "cn": "它玩球。",
       "en": "It plays with a ball.",
       "seg": [
-        8.12,
-        9.64
+        11.226,
+        13.477
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p052"] = {
       "cn": "它是我的好朋友。",
       "en": "It is my good friend.",
       "seg": [
-        10.54,
-        12.06
+        14.377,
+        16.721
       ],
       "wseg": [
         [
@@ -218,8 +218,8 @@ window.SPK_LESSON_DATA["p052"] = {
       "cn": "我爱我快乐的狗。",
       "en": "I love my happy dog.",
       "seg": [
-        12.96,
-        14.72
+        17.621,
+        20.222
       ],
       "wseg": [
         [

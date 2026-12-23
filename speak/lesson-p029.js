@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p029"] = {
       "en": "I see red things around me.",
       "seg": [
         0.3,
-        2.22
+        2.983
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p029"] = {
       "cn": "苹果是红色的、圆圆的。",
       "en": "The apple is red and round.",
       "seg": [
-        3.12,
-        5.12
+        3.883,
+        6.74
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p029"] = {
       "cn": "我的书包上有一朵红花。",
       "en": "My schoolbag has a red flower.",
       "seg": [
-        6.02,
-        8.42
+        7.641,
+        10.586
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p029"] = {
       "cn": "灯笼是红色的、亮亮的。",
       "en": "The lantern is red and bright.",
       "seg": [
-        9.32,
-        11.16
+        11.486,
+        14.252
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p029"] = {
       "cn": "我在画里画一个红太阳。",
       "en": "I draw a red sun in my picture.",
       "seg": [
-        12.06,
-        14.3
+        15.152,
+        18.702
       ],
       "wseg": [
         [
@@ -230,8 +230,8 @@ window.SPK_LESSON_DATA["p029"] = {
       "cn": "红色是温暖又快乐的颜色。",
       "en": "Red is a warm and happy color.",
       "seg": [
-        15.2,
-        17.28
+        19.602,
+        23.329
       ],
       "wseg": [
         [

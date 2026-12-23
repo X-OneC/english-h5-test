@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p003"] = {
       "en": "The sky is blue.",
       "seg": [
         0.3,
-        1.58
+        2.546
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p003"] = {
       "cn": "草地是绿色的。",
       "en": "The grass is green.",
       "seg": [
-        2.48,
-        3.76
+        3.446,
+        5.778
       ],
       "wseg": [
         [
@@ -104,8 +104,8 @@ window.SPK_LESSON_DATA["p003"] = {
       "cn": "苹果是红色的。",
       "en": "The apple is red.",
       "seg": [
-        4.66,
-        5.86
+        6.678,
+        8.313
       ],
       "wseg": [
         [
@@ -130,8 +130,8 @@ window.SPK_LESSON_DATA["p003"] = {
       "cn": "太阳是黄色的。",
       "en": "The sun is yellow.",
       "seg": [
-        6.76,
-        8.04
+        9.213,
+        11.372
       ],
       "wseg": [
         [
@@ -156,8 +156,8 @@ window.SPK_LESSON_DATA["p003"] = {
       "cn": "我的书包是粉色的，我的鞋子是白色的。",
       "en": "My bag is pink and my shoes are white.",
       "seg": [
-        8.94,
-        11.66
+        12.272,
+        16.435
       ],
       "wseg": [
         [
@@ -202,8 +202,8 @@ window.SPK_LESSON_DATA["p003"] = {
       "cn": "我喜欢所有的颜色。",
       "en": "I like all the colors.",
       "seg": [
-        12.56,
-        14.32
+        17.335,
+        19.058
       ],
       "wseg": [
         [

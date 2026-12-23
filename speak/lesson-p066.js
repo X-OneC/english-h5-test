@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p066"] = {
       "en": "I like noodles for lunch.",
       "seg": [
         0.3,
-        1.98
+        2.375
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p066"] = {
       "cn": "面条长长的、热乎的。",
       "en": "The noodles are long and warm.",
       "seg": [
-        2.88,
-        4.88
+        3.275,
+        5.523
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p066"] = {
       "cn": "妈妈在面条里放蔬菜。",
       "en": "Mum puts vegetables in the noodles.",
       "seg": [
-        5.78,
-        7.94
+        6.423,
+        9.892
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p066"] = {
       "cn": "我用筷子吃面条。",
       "en": "I eat noodles with chopsticks.",
       "seg": [
-        8.84,
-        10.76
+        10.792,
+        13.3
       ],
       "wseg": [
         [
@@ -180,8 +180,8 @@ window.SPK_LESSON_DATA["p066"] = {
       "cn": "面条闻起来真香。",
       "en": "The noodles smell so yummy.",
       "seg": [
-        11.66,
-        13.5
+        14.2,
+        16.881
       ],
       "wseg": [
         [
@@ -210,8 +210,8 @@ window.SPK_LESSON_DATA["p066"] = {
       "cn": "我吃完一整碗。",
       "en": "I finish the whole bowl.",
       "seg": [
-        14.4,
-        16
+        17.781,
+        19.596
       ],
       "wseg": [
         [

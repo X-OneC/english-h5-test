@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p060"] = {
       "en": "We go to the zoo today.",
       "seg": [
         0.3,
-        1.9
+        2.116
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p060"] = {
       "cn": "我看见大象和猴子。",
       "en": "I see elephants and monkeys.",
       "seg": [
-        2.8,
-        4.88
+        3.016,
+        5.525
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p060"] = {
       "cn": "老虎又大又壮。",
       "en": "The tigers are big and strong.",
       "seg": [
-        5.78,
-        8.26
+        6.425,
+        9.713
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p060"] = {
       "cn": "鸟儿在树上唱歌。",
       "en": "The birds sing in the trees.",
       "seg": [
-        9.16,
-        11.08
+        10.613,
+        13.297
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p060"] = {
       "cn": "我们看熊猫吃竹子。",
       "en": "We watch the pandas eat bamboo.",
       "seg": [
-        11.98,
-        14.46
+        14.197,
+        17.658
       ],
       "wseg": [
         [
@@ -218,8 +218,8 @@ window.SPK_LESSON_DATA["p060"] = {
       "cn": "动物园对大家都很有趣。",
       "en": "The zoo is fun for everyone.",
       "seg": [
-        15.36,
-        17.2
+        18.558,
+        20.984
       ],
       "wseg": [
         [

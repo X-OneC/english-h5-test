@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p054"] = {
       "en": "Fish can swim in the water.",
       "seg": [
         0.3,
-        2.22
+        3.246
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p054"] = {
       "cn": "它们游得时快时慢。",
       "en": "They swim fast and slow.",
       "seg": [
-        3.12,
-        5.28
+        4.146,
+        6.574
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p054"] = {
       "cn": "红鱼和金鱼一起游。",
       "en": "Red fish and gold fish swim together.",
       "seg": [
-        6.18,
-        8.82
+        7.474,
+        11.287
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p054"] = {
       "cn": "它们住在河里。",
       "en": "They live in the river.",
       "seg": [
-        9.72,
-        10.92
+        12.187,
+        14.52
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p054"] = {
       "cn": "它们吐小泡泡。",
       "en": "They blow small bubbles.",
       "seg": [
-        11.82,
-        13.5
+        15.42,
+        17.4
       ],
       "wseg": [
         [
@@ -210,8 +210,8 @@ window.SPK_LESSON_DATA["p054"] = {
       "cn": "我喜欢看鱼儿游泳。",
       "en": "I like watching fish swim.",
       "seg": [
-        14.4,
-        16.48
+        18.3,
+        20.548
       ],
       "wseg": [
         [

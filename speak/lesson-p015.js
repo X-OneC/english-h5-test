@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p015"] = {
       "en": "We have art class today.",
       "seg": [
         0.3,
-        1.98
+        3.759
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p015"] = {
       "cn": "我有蜡笔和纸。",
       "en": "I have crayons and paper.",
       "seg": [
-        2.88,
-        4.8
+        4.659,
+        7.515
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p015"] = {
       "cn": "我画一个又大又红的苹果。",
       "en": "I draw a big red apple.",
       "seg": [
-        5.7,
-        7.7
+        8.415,
+        11.369
       ],
       "wseg": [
         [
@@ -146,8 +146,8 @@ window.SPK_LESSON_DATA["p015"] = {
       "cn": "我画我的学校和老师。",
       "en": "I draw my school and my teacher.",
       "seg": [
-        8.6,
-        10.76
+        12.269,
+        15.735
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p015"] = {
       "cn": "我的画五颜六色，很好看。",
       "en": "My picture is colorful and nice.",
       "seg": [
-        11.66,
-        13.9
+        16.635,
+        19.142
       ],
       "wseg": [
         [
@@ -218,8 +218,8 @@ window.SPK_LESSON_DATA["p015"] = {
       "cn": "我非常喜欢美术课。",
       "en": "I love art class very much.",
       "seg": [
-        14.8,
-        16.96
+        20.042,
+        23.156
       ],
       "wseg": [
         [

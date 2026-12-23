@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p067"] = {
       "en": "I drink water every day.",
       "seg": [
         0.3,
-        1.98
+        2.814
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p067"] = {
       "cn": "水对我的身体有好处。",
       "en": "Water is good for my body.",
       "seg": [
-        2.88,
-        4.56
+        3.714,
+        6.308
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p067"] = {
       "cn": "我玩耍后喝水。",
       "en": "I drink water after I play.",
       "seg": [
-        5.46,
-        7.7
+        7.208,
+        10.583
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p067"] = {
       "cn": "我在学校也喝水。",
       "en": "I drink water at school too.",
       "seg": [
-        8.6,
-        10.68
+        11.483,
+        14.425
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p067"] = {
       "cn": "我的水杯装满了水。",
       "en": "My bottle is full of water.",
       "seg": [
-        11.58,
-        13.5
+        15.325,
+        17.923
       ],
       "wseg": [
         [
@@ -218,8 +218,8 @@ window.SPK_LESSON_DATA["p067"] = {
       "cn": "喝水，身体健康。",
       "en": "Drink water and be healthy.",
       "seg": [
-        14.4,
-        16.16
+        18.823,
+        21.33
       ],
       "wseg": [
         [

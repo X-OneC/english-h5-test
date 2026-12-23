@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p010"] = {
       "en": "I have many books at school.",
       "seg": [
         0.3,
-        2.06
+        3.152
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p010"] = {
       "cn": "我的语文书是红色的。",
       "en": "My Chinese book is red.",
       "seg": [
-        2.96,
-        4.96
+        4.052,
+        5.864
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p010"] = {
       "cn": "我的数学书是蓝色的。",
       "en": "My math book is blue.",
       "seg": [
-        5.86,
-        7.54
+        6.764,
+        8.926
       ],
       "wseg": [
         [
@@ -146,8 +146,8 @@ window.SPK_LESSON_DATA["p010"] = {
       "cn": "我每天读我的故事书。",
       "en": "I read my storybook every day.",
       "seg": [
-        8.44,
-        10.36
+        9.826,
+        12.687
       ],
       "wseg": [
         [
@@ -180,8 +180,8 @@ window.SPK_LESSON_DATA["p010"] = {
       "cn": "我在笔记本上写字。",
       "en": "I write in my notebook.",
       "seg": [
-        11.26,
-        12.78
+        13.587,
+        15.83
       ],
       "wseg": [
         [
@@ -210,8 +210,8 @@ window.SPK_LESSON_DATA["p010"] = {
       "cn": "书是我的好朋友。",
       "en": "Books are my good friends.",
       "seg": [
-        13.68,
-        15.76
+        16.73,
+        19.406
       ],
       "wseg": [
         [

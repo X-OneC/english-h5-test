@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p001"] = {
       "en": "I have a new schoolbag.",
       "seg": [
         0.3,
-        2.162
+        3.002
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p001"] = {
       "cn": "它是蓝色的，很大。",
       "en": "It is blue and big.",
       "seg": [
-        3.062,
-        4.844
+        3.902,
+        6.8
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p001"] = {
       "cn": "我把书放进书包里。",
       "en": "I put my books in it.",
       "seg": [
-        5.744,
-        7.046
+        7.7,
+        9.891
       ],
       "wseg": [
         [
@@ -146,8 +146,8 @@ window.SPK_LESSON_DATA["p001"] = {
       "cn": "我也把铅笔放进去。",
       "en": "I put my pencils in it too.",
       "seg": [
-        7.946,
-        9.888
+        10.791,
+        13.695
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p001"] = {
       "cn": "我每天带它去上学。",
       "en": "I take it to school every day.",
       "seg": [
-        10.788,
-        12.97
+        14.595,
+        17.787
       ],
       "wseg": [
         [

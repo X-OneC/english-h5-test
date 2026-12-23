@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p019"] = {
       "en": "This is my dad.",
       "seg": [
         0.3,
-        1.58
+        2.809
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p019"] = {
       "cn": "他又高又壮。",
       "en": "He is tall and strong.",
       "seg": [
-        2.48,
-        4.48
+        3.709,
+        5.96
       ],
       "wseg": [
         [
@@ -108,8 +108,8 @@ window.SPK_LESSON_DATA["p019"] = {
       "cn": "他开车送我去学校。",
       "en": "He drives me to school.",
       "seg": [
-        5.38,
-        6.9
+        6.86,
+        8.33
       ],
       "wseg": [
         [
@@ -138,8 +138,8 @@ window.SPK_LESSON_DATA["p019"] = {
       "cn": "我们在公园踢足球。",
       "en": "We play football in the park.",
       "seg": [
-        7.8,
-        9.96
+        9.23,
+        13.223
       ],
       "wseg": [
         [
@@ -172,8 +172,8 @@ window.SPK_LESSON_DATA["p019"] = {
       "cn": "他给我讲有趣的故事。",
       "en": "He tells me fun stories.",
       "seg": [
-        10.86,
-        12.78
+        14.123,
+        16.103
       ],
       "wseg": [
         [
@@ -202,8 +202,8 @@ window.SPK_LESSON_DATA["p019"] = {
       "cn": "我非常爱我的爸爸。",
       "en": "I love my dad very much.",
       "seg": [
-        13.68,
-        15.6
+        17.003,
+        20.202
       ],
       "wseg": [
         [

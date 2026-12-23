@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p027"] = {
       "en": "I love family time at home.",
       "seg": [
         0.3,
-        2.38
+        3.071
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p027"] = {
       "cn": "我们一起吃美味的食物。",
       "en": "We eat yummy food together.",
       "seg": [
-        3.28,
-        5.2
+        3.971,
+        6.484
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p027"] = {
       "cn": "我们唱歌、玩游戏。",
       "en": "We sing songs and play games.",
       "seg": [
-        6.1,
-        8.26
+        7.384,
+        10.41
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p027"] = {
       "cn": "奶奶给我们讲老故事。",
       "en": "Grandma tells us old stories.",
       "seg": [
-        9.16,
-        11.24
+        11.31,
+        14.595
       ],
       "wseg": [
         [
@@ -180,8 +180,8 @@ window.SPK_LESSON_DATA["p027"] = {
       "cn": "我们一起说说笑笑。",
       "en": "We laugh and talk together.",
       "seg": [
-        12.14,
-        13.98
+        15.495,
+        17.836
       ],
       "wseg": [
         [
@@ -210,8 +210,8 @@ window.SPK_LESSON_DATA["p027"] = {
       "cn": "家庭时光是快乐时光。",
       "en": "Family time is happy time.",
       "seg": [
-        14.88,
-        17.04
+        18.736,
+        21.6
       ],
       "wseg": [
         [

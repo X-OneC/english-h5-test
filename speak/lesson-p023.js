@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p023"] = {
       "en": "This is my big brother.",
       "seg": [
         0.3,
-        1.82
+        3.16
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p023"] = {
       "cn": "他很高，跑得很快。",
       "en": "He is tall and runs very fast.",
       "seg": [
-        2.72,
-        5.2
+        4.06,
+        8.128
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p023"] = {
       "cn": "我们一起玩球。",
       "en": "We play with a ball together.",
       "seg": [
-        6.1,
-        7.78
+        9.028,
+        11.104
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p023"] = {
       "cn": "他帮我做作业。",
       "en": "He helps me with my homework.",
       "seg": [
-        8.68,
-        10.44
+        12.004,
+        14.515
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p023"] = {
       "cn": "他和我分享他的玩具。",
       "en": "He shares his toys with me.",
       "seg": [
-        11.34,
-        13.1
+        15.415,
+        18.269
       ],
       "wseg": [
         [
@@ -222,8 +222,8 @@ window.SPK_LESSON_DATA["p023"] = {
       "cn": "我爱我的哥哥。",
       "en": "I love my big brother.",
       "seg": [
-        14,
-        16.16
+        19.169,
+        21.5
       ],
       "wseg": [
         [

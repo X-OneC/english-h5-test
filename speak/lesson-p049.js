@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p049"] = {
       "en": "Good morning, mum and dad.",
       "seg": [
         0.3,
-        1.82
+        2.035
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p049"] = {
       "cn": "太阳升上天空了。",
       "en": "The sun is up in the sky.",
       "seg": [
-        2.72,
-        4.64
+        2.935,
+        5.881
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p049"] = {
       "cn": "我洗脸、刷牙。",
       "en": "I wash my face and brush my teeth.",
       "seg": [
-        5.54,
-        8.18
+        6.781,
+        10.503
       ],
       "wseg": [
         [
@@ -162,8 +162,8 @@ window.SPK_LESSON_DATA["p049"] = {
       "cn": "我和家人一起吃早餐。",
       "en": "I eat breakfast with my family.",
       "seg": [
-        9.08,
-        11.56
+        11.403,
+        14.688
       ],
       "wseg": [
         [
@@ -196,8 +196,8 @@ window.SPK_LESSON_DATA["p049"] = {
       "cn": "我背着书包去学校。",
       "en": "I take my schoolbag to school.",
       "seg": [
-        12.46,
-        14.46
+        15.588,
+        18.878
       ],
       "wseg": [
         [
@@ -230,8 +230,8 @@ window.SPK_LESSON_DATA["p049"] = {
       "cn": "新的一天开始了。",
       "en": "A new day starts now.",
       "seg": [
-        15.36,
-        17.36
+        19.778,
+        21.51
       ],
       "wseg": [
         [

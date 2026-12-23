@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p063"] = {
       "en": "I like rice for lunch.",
       "seg": [
         0.3,
-        2.22
+        2.44
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p063"] = {
       "cn": "米饭是白色的、热乎的。",
       "en": "Rice is white and warm.",
       "seg": [
-        3.12,
-        5.44
+        3.34,
+        6.002
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p063"] = {
       "cn": "我吃米饭配蔬菜。",
       "en": "I eat rice with vegetables.",
       "seg": [
-        6.34,
-        8.58
+        6.902,
+        9.336
       ],
       "wseg": [
         [
@@ -142,8 +142,8 @@ window.SPK_LESSON_DATA["p063"] = {
       "cn": "妈妈为家人做米饭。",
       "en": "Mum cooks rice for the family.",
       "seg": [
-        9.48,
-        11.88
+        10.236,
+        13.563
       ],
       "wseg": [
         [
@@ -176,8 +176,8 @@ window.SPK_LESSON_DATA["p063"] = {
       "cn": "米饭给我能量。",
       "en": "Rice gives me energy.",
       "seg": [
-        12.78,
-        14.54
+        14.463,
+        16.834
       ],
       "wseg": [
         [
@@ -202,8 +202,8 @@ window.SPK_LESSON_DATA["p063"] = {
       "cn": "我吃掉每一粒米饭。",
       "en": "I eat every grain of rice.",
       "seg": [
-        15.44,
-        17.52
+        17.734,
+        20.316
       ],
       "wseg": [
         [

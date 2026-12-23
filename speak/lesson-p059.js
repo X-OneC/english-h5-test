@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p059"] = {
       "en": "Pandas come from China.",
       "seg": [
         0.3,
-        2.14
+        2.462
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p059"] = {
       "cn": "它们是黑白色的。",
       "en": "They are black and white.",
       "seg": [
-        3.04,
-        4.56
+        3.362,
+        5.171
       ],
       "wseg": [
         [
@@ -108,8 +108,8 @@ window.SPK_LESSON_DATA["p059"] = {
       "cn": "它们每天吃竹子。",
       "en": "They eat bamboo every day.",
       "seg": [
-        5.46,
-        7.38
+        6.071,
+        9.019
       ],
       "wseg": [
         [
@@ -138,8 +138,8 @@ window.SPK_LESSON_DATA["p059"] = {
       "cn": "小熊猫又小又可爱。",
       "en": "The baby panda is small and cute.",
       "seg": [
-        8.28,
-        10.68
+        9.919,
+        13.386
       ],
       "wseg": [
         [
@@ -176,8 +176,8 @@ window.SPK_LESSON_DATA["p059"] = {
       "cn": "熊猫爬树，还睡很多觉。",
       "en": "Pandas climb trees and sleep a lot.",
       "seg": [
-        11.58,
-        14.46
+        14.286,
+        18.444
       ],
       "wseg": [
         [
@@ -214,8 +214,8 @@ window.SPK_LESSON_DATA["p059"] = {
       "cn": "大家都爱熊猫。",
       "en": "Everyone loves pandas.",
       "seg": [
-        15.36,
-        16.88
+        19.344,
+        21.324
       ],
       "wseg": [
         [

@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p064"] = {
       "en": "I drink milk in the morning.",
       "seg": [
         0.3,
-        1.98
+        2.99
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p064"] = {
       "cn": "我早餐吃一个鸡蛋。",
       "en": "I eat an egg for breakfast.",
       "seg": [
-        2.88,
-        4.8
+        3.89,
+        6.838
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p064"] = {
       "cn": "牛奶和鸡蛋让我强壮。",
       "en": "Milk and eggs make me strong.",
       "seg": [
-        5.7,
-        8.02
+        7.738,
+        11.552
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p064"] = {
       "cn": "鸡蛋在盒子里。",
       "en": "The egg is in the box.",
       "seg": [
-        8.92,
-        10.68
+        12.452,
+        14.352
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p064"] = {
       "cn": "妈妈给我煮鸡蛋。",
       "en": "Mum cooks eggs for me.",
       "seg": [
-        11.58,
-        13.5
+        15.252,
+        18.018
       ],
       "wseg": [
         [
@@ -218,8 +218,8 @@ window.SPK_LESSON_DATA["p064"] = {
       "cn": "我爱牛奶和鸡蛋。",
       "en": "I love milk and eggs.",
       "seg": [
-        14.4,
-        16.4
+        18.918,
+        21.339
       ],
       "wseg": [
         [

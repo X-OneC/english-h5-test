@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p041"] = {
       "en": "These are my hands.",
       "seg": [
         0.3,
-        2.06
+        2.894
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p041"] = {
       "cn": "我的手上有十根手指。",
       "en": "I have ten fingers on my hands.",
       "seg": [
-        2.96,
-        5.28
+        3.794,
+        6.732
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p041"] = {
       "cn": "我用手写字和画画。",
       "en": "I write and draw with my hands.",
       "seg": [
-        6.18,
-        8.5
+        7.633,
+        11.187
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p041"] = {
       "cn": "我开心的时候拍手。",
       "en": "I clap my hands when I am happy.",
       "seg": [
-        9.4,
-        11.72
+        12.087,
+        15.475
       ],
       "wseg": [
         [
@@ -196,8 +196,8 @@ window.SPK_LESSON_DATA["p041"] = {
       "cn": "我吃饭前洗手。",
       "en": "I wash my hands before meals.",
       "seg": [
-        12.62,
-        14.94
+        16.375,
+        19.576
       ],
       "wseg": [
         [
@@ -230,8 +230,8 @@ window.SPK_LESSON_DATA["p041"] = {
       "cn": "我的手帮我做很多事。",
       "en": "My hands help me do many things.",
       "seg": [
-        15.84,
-        18
+        20.476,
+        23.759
       ],
       "wseg": [
         [

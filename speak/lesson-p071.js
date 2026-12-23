@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p071"] = {
       "en": "I like oranges very much.",
       "seg": [
         0.3,
-        2.46
+        3.115
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p071"] = {
       "cn": "橙子是圆圆的、橙色的。",
       "en": "The orange is round and orange.",
       "seg": [
-        3.36,
-        5.84
+        4.015,
+        7.375
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p071"] = {
       "cn": "它的皮厚厚的、粗糙的。",
       "en": "Its skin is thick and rough.",
       "seg": [
-        6.74,
-        8.9
+        8.275,
+        11.084
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p071"] = {
       "cn": "橙子里面甜甜的、多汁。",
       "en": "The orange is sweet and juicy inside.",
       "seg": [
-        9.8,
-        12.6
+        11.984,
+        15.83
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p071"] = {
       "cn": "我和朋友分享一个橙子。",
       "en": "I share an orange with my friend.",
       "seg": [
-        13.5,
-        15.5
+        16.73,
+        19.373
       ],
       "wseg": [
         [
@@ -226,8 +226,8 @@ window.SPK_LESSON_DATA["p071"] = {
       "cn": "橙子让我健康。",
       "en": "Oranges keep me healthy.",
       "seg": [
-        16.4,
-        18.24
+        20.273,
+        22.518
       ],
       "wseg": [
         [

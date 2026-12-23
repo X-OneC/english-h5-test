@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p051"] = {
       "en": "I have a little cat at home.",
       "seg": [
         0.3,
-        2.22
+        2.72
       ],
       "wseg": [
         [
@@ -90,8 +90,8 @@ window.SPK_LESSON_DATA["p051"] = {
       "cn": "它的毛又软又白。",
       "en": "Its fur is soft and white.",
       "seg": [
-        3.12,
-        5.28
+        3.62,
+        6.822
       ],
       "wseg": [
         [
@@ -124,8 +124,8 @@ window.SPK_LESSON_DATA["p051"] = {
       "cn": "它有两只小耳朵。",
       "en": "It has two small ears.",
       "seg": [
-        6.18,
-        8.1
+        7.722,
+        10.052
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p051"] = {
       "cn": "它每天喝牛奶。",
       "en": "It drinks milk every day.",
       "seg": [
-        9,
-        11
+        10.952,
+        13.551
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p051"] = {
       "cn": "它在我的床上睡觉。",
       "en": "It sleeps on my bed.",
       "seg": [
-        11.9,
-        13.5
+        14.451,
+        16.432
       ],
       "wseg": [
         [
@@ -214,8 +214,8 @@ window.SPK_LESSON_DATA["p051"] = {
       "cn": "我爱我的小猫。",
       "en": "I love my little cat.",
       "seg": [
-        14.4,
-        16.16
+        17.332,
+        19.836
       ],
       "wseg": [
         [

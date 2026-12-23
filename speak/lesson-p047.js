@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p047"] = {
       "en": "I can run and I can jump.",
       "seg": [
         0.3,
-        2.46
+        2.282
       ],
       "wseg": [
         [
@@ -90,8 +90,8 @@ window.SPK_LESSON_DATA["p047"] = {
       "cn": "我会拍手、我会唱歌。",
       "en": "I can clap and I can sing.",
       "seg": [
-        3.36,
-        5.52
+        3.182,
+        5.776
       ],
       "wseg": [
         [
@@ -128,8 +128,8 @@ window.SPK_LESSON_DATA["p047"] = {
       "cn": "我会在水里游泳。",
       "en": "I can swim in the water.",
       "seg": [
-        6.42,
-        8.02
+        6.676,
+        8.928
       ],
       "wseg": [
         [
@@ -162,8 +162,8 @@ window.SPK_LESSON_DATA["p047"] = {
       "cn": "我会骑自行车骑得快。",
       "en": "I can ride my bike fast.",
       "seg": [
-        8.92,
-        10.76
+        9.828,
+        12.597
       ],
       "wseg": [
         [
@@ -196,8 +196,8 @@ window.SPK_LESSON_DATA["p047"] = {
       "cn": "我的身体强壮又健康。",
       "en": "My body is strong and healthy.",
       "seg": [
-        11.66,
-        13.9
+        13.497,
+        16.88
       ],
       "wseg": [
         [
@@ -230,8 +230,8 @@ window.SPK_LESSON_DATA["p047"] = {
       "cn": "我每天锻炼。",
       "en": "I exercise every day.",
       "seg": [
-        14.8,
-        16.8
+        17.78,
+        19.942
       ],
       "wseg": [
         [

@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p021"] = {
       "en": "This is my grandpa.",
       "seg": [
         0.3,
-        1.82
+        2.466
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p021"] = {
       "cn": "他有慈祥的脸和有力的手。",
       "en": "He has a kind face and strong hands.",
       "seg": [
-        2.72,
-        5.44
+        3.366,
+        7.352
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p021"] = {
       "cn": "他在花园里种花。",
       "en": "He grows flowers in the garden.",
       "seg": [
-        6.34,
-        8.5
+        8.252,
+        11.455
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p021"] = {
       "cn": "我们一起喂鸟。",
       "en": "We feed the birds together.",
       "seg": [
-        9.4,
-        11.24
+        12.355,
+        14.865
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p021"] = {
       "cn": "他教我骑自行车。",
       "en": "He teaches me to ride a bike.",
       "seg": [
-        12.14,
-        14.06
+        15.765,
+        17.92
       ],
       "wseg": [
         [
@@ -222,8 +222,8 @@ window.SPK_LESSON_DATA["p021"] = {
       "cn": "我非常爱我的爷爷。",
       "en": "I love my grandpa very much.",
       "seg": [
-        14.96,
-        17.2
+        18.82,
+        21.756
       ],
       "wseg": [
         [

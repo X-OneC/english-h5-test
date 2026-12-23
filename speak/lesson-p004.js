@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p004"] = {
       "en": "This is my body.",
       "seg": [
         0.3,
-        1.58
+        2.631
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p004"] = {
       "cn": "我有两只大眼睛。",
       "en": "I have two big eyes.",
       "seg": [
-        2.48,
-        4.56
+        3.531,
+        6.208
       ],
       "wseg": [
         [
@@ -108,8 +108,8 @@ window.SPK_LESSON_DATA["p004"] = {
       "cn": "我有一个小鼻子。",
       "en": "I have a small nose.",
       "seg": [
-        5.46,
-        6.98
+        7.108,
+        9.438
       ],
       "wseg": [
         [
@@ -138,8 +138,8 @@ window.SPK_LESSON_DATA["p004"] = {
       "cn": "我用耳朵听歌。",
       "en": "I hear songs with my ears.",
       "seg": [
-        7.88,
-        10.36
+        10.338,
+        14.589
       ],
       "wseg": [
         [
@@ -172,8 +172,8 @@ window.SPK_LESSON_DATA["p004"] = {
       "cn": "我会拍手。",
       "en": "I can clap my hands.",
       "seg": [
-        11.26,
-        12.86
+        15.489,
+        17.909
       ],
       "wseg": [
         [
@@ -202,8 +202,8 @@ window.SPK_LESSON_DATA["p004"] = {
       "cn": "我能跑得快、跳得高。",
       "en": "I can run and jump fast.",
       "seg": [
-        13.76,
-        15.68
+        18.809,
+        21.314
       ],
       "wseg": [
         [

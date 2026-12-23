@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p002"] = {
       "en": "This is my family.",
       "seg": [
         0.3,
-        1.42
+        2.198
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p002"] = {
       "cn": "我的爸爸又高又和善。",
       "en": "My father is tall and kind.",
       "seg": [
-        2.32,
-        4.32
+        3.098,
+        5.863
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p002"] = {
       "cn": "我的妈妈亲切又快乐。",
       "en": "My mother is nice and happy.",
       "seg": [
-        5.22,
-        7.3
+        6.763,
+        9.708
       ],
       "wseg": [
         [
@@ -146,8 +146,8 @@ window.SPK_LESSON_DATA["p002"] = {
       "cn": "我们一起玩游戏。",
       "en": "We play games together.",
       "seg": [
-        8.2,
-        9.64
+        10.608,
+        12.5
       ],
       "wseg": [
         [
@@ -172,8 +172,8 @@ window.SPK_LESSON_DATA["p002"] = {
       "cn": "我们在家一起读书、玩耍。",
       "en": "We read and play together at home.",
       "seg": [
-        10.54,
-        12.7
+        13.4,
+        16.435
       ],
       "wseg": [
         [
@@ -210,8 +210,8 @@ window.SPK_LESSON_DATA["p002"] = {
       "cn": "我非常爱我的家人。",
       "en": "I love my family very much.",
       "seg": [
-        13.6,
-        15.44
+        17.335,
+        20.889
       ],
       "wseg": [
         [

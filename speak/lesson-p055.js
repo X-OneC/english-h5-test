@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p055"] = {
       "en": "The rabbit has long ears.",
       "seg": [
         0.3,
-        2.62
+        2.894
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p055"] = {
       "cn": "它的毛又白又软。",
       "en": "Its fur is white and soft.",
       "seg": [
-        3.52,
-        5.84
+        3.794,
+        6.829
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p055"] = {
       "cn": "它有红眼睛。",
       "en": "It has red eyes.",
       "seg": [
-        6.74,
-        8.18
+        7.729,
+        9.637
       ],
       "wseg": [
         [
@@ -142,8 +142,8 @@ window.SPK_LESSON_DATA["p055"] = {
       "cn": "它喜欢胡萝卜和草。",
       "en": "It likes carrots and grass.",
       "seg": [
-        9.08,
-        11.24
+        10.537,
+        13.388
       ],
       "wseg": [
         [
@@ -172,8 +172,8 @@ window.SPK_LESSON_DATA["p055"] = {
       "cn": "它能跳得很高。",
       "en": "It can jump very high.",
       "seg": [
-        12.14,
-        13.74
+        14.288,
+        16.626
       ],
       "wseg": [
         [
@@ -202,8 +202,8 @@ window.SPK_LESSON_DATA["p055"] = {
       "cn": "兔子可爱又安静。",
       "en": "The rabbit is cute and quiet.",
       "seg": [
-        14.64,
-        16.56
+        17.526,
+        20.816
       ],
       "wseg": [
         [

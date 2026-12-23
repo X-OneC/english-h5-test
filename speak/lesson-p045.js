@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p045"] = {
       "en": "This is my hair.",
       "seg": [
         0.3,
-        1.66
+        2.115
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p045"] = {
       "cn": "我的头发又黑又长。",
       "en": "My hair is black and long.",
       "seg": [
-        2.56,
-        4.64
+        3.015,
+        5.877
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p045"] = {
       "cn": "妈妈每天早上给我梳头。",
       "en": "Mum combs my hair every morning.",
       "seg": [
-        5.54,
-        7.7
+        6.777,
+        9.98
       ],
       "wseg": [
         [
@@ -146,8 +146,8 @@ window.SPK_LESSON_DATA["p045"] = {
       "cn": "我用温水洗头。",
       "en": "I wash my hair with warm water.",
       "seg": [
-        8.6,
-        11
+        10.88,
+        13.39
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p045"] = {
       "cn": "我的头发干净又柔软。",
       "en": "My hair is clean and soft.",
       "seg": [
-        11.9,
-        14.22
+        14.29,
+        16.879
       ],
       "wseg": [
         [
@@ -218,8 +218,8 @@ window.SPK_LESSON_DATA["p045"] = {
       "cn": "我爱我的黑头发。",
       "en": "I love my black hair.",
       "seg": [
-        15.12,
-        16.8
+        17.779,
+        20.462
       ],
       "wseg": [
         [

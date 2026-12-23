@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p070"] = {
       "en": "I like grapes very much.",
       "seg": [
         0.3,
-        2.54
+        2.284
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p070"] = {
       "cn": "葡萄是紫色的、圆圆的。",
       "en": "The grapes are purple and round.",
       "seg": [
-        3.44,
-        5.6
+        3.184,
+        6.474
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p070"] = {
       "cn": "它们甜甜的、多汁。",
       "en": "They are sweet and juicy.",
       "seg": [
-        6.5,
-        8.82
+        7.374,
+        10.577
       ],
       "wseg": [
         [
@@ -146,8 +146,8 @@ window.SPK_LESSON_DATA["p070"] = {
       "cn": "妈妈给我洗葡萄。",
       "en": "Mum washes the grapes for me.",
       "seg": [
-        9.72,
-        11.64
+        11.477,
+        14.253
       ],
       "wseg": [
         [
@@ -180,8 +180,8 @@ window.SPK_LESSON_DATA["p070"] = {
       "cn": "我和妹妹分享葡萄。",
       "en": "I share grapes with my sister.",
       "seg": [
-        12.54,
-        14.54
+        15.153,
+        17.145
       ],
       "wseg": [
         [
@@ -214,8 +214,8 @@ window.SPK_LESSON_DATA["p070"] = {
       "cn": "葡萄是我最喜欢的水果。",
       "en": "Grapes are my favorite fruit.",
       "seg": [
-        15.44,
-        17.44
+        18.045,
+        20.461
       ],
       "wseg": [
         [

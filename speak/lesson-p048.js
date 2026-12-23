@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p048"] = {
       "en": "I want to be healthy and strong.",
       "seg": [
         0.3,
-        2.3
+        2.901
       ],
       "wseg": [
         [
@@ -90,8 +90,8 @@ window.SPK_LESSON_DATA["p048"] = {
       "cn": "我吃蔬菜和水果。",
       "en": "I eat vegetables and fruit.",
       "seg": [
-        3.2,
-        5.2
+        3.801,
+        6.311
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p048"] = {
       "cn": "我喝水和牛奶。",
       "en": "I drink water and milk.",
       "seg": [
-        6.1,
-        7.78
+        7.211,
+        9.713
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p048"] = {
       "cn": "我每天跑步和玩耍。",
       "en": "I run and play every day.",
       "seg": [
-        8.68,
-        10.6
+        10.613,
+        13.739
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p048"] = {
       "cn": "我晚上早睡。",
       "en": "I sleep early at night.",
       "seg": [
-        11.5,
-        13.18
+        14.639,
+        16.715
       ],
       "wseg": [
         [
@@ -214,8 +214,8 @@ window.SPK_LESSON_DATA["p048"] = {
       "cn": "健康的身体让我快乐。",
       "en": "A healthy body makes me happy.",
       "seg": [
-        14.08,
-        16.08
+        17.615,
+        20.134
       ],
       "wseg": [
         [

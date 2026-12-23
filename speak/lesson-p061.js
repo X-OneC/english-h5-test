@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p061"] = {
       "en": "I love animals very much.",
       "seg": [
         0.3,
-        2.22
+        3.327
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p061"] = {
       "cn": "猫和狗是我的朋友。",
       "en": "Cats and dogs are my friends.",
       "seg": [
-        3.12,
-        5.04
+        4.228,
+        7.511
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p061"] = {
       "cn": "鸟儿唱歌、鱼儿游泳。",
       "en": "Birds sing and fish swim.",
       "seg": [
-        5.94,
-        8.1
+        8.411,
+        11.092
       ],
       "wseg": [
         [
@@ -146,8 +146,8 @@ window.SPK_LESSON_DATA["p061"] = {
       "cn": "动物生活在我们的世界里。",
       "en": "Animals live in our world.",
       "seg": [
-        9,
-        10.84
+        11.992,
+        14.582
       ],
       "wseg": [
         [
@@ -176,8 +176,8 @@ window.SPK_LESSON_DATA["p061"] = {
       "cn": "我们要对动物友善。",
       "en": "We must be kind to animals.",
       "seg": [
-        11.74,
-        13.74
+        15.482,
+        18.598
       ],
       "wseg": [
         [
@@ -210,8 +210,8 @@ window.SPK_LESSON_DATA["p061"] = {
       "cn": "动物让世界变得快乐。",
       "en": "Animals make the world happy.",
       "seg": [
-        14.64,
-        16.4
+        19.498,
+        22.441
       ],
       "wseg": [
         [

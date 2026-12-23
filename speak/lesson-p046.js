@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p046"] = {
       "en": "I get dressed in the morning.",
       "seg": [
         0.3,
-        2.06
+        2.732
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p046"] = {
       "cn": "我穿衬衫和裤子。",
       "en": "I wear a shirt and trousers.",
       "seg": [
-        2.96,
-        5.2
+        3.632,
+        6.828
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p046"] = {
       "cn": "我穿上鞋、戴上帽子。",
       "en": "I wear my shoes and my hat.",
       "seg": [
-        6.1,
-        8.66
+        7.728,
+        11.2
       ],
       "wseg": [
         [
@@ -158,8 +158,8 @@ window.SPK_LESSON_DATA["p046"] = {
       "cn": "我的外套在冬天很暖和。",
       "en": "My coat is warm in winter.",
       "seg": [
-        9.56,
-        11.56
+        12.1,
+        14.43
       ],
       "wseg": [
         [
@@ -192,8 +192,8 @@ window.SPK_LESSON_DATA["p046"] = {
       "cn": "我每天自己穿衣服。",
       "en": "I dress myself every day.",
       "seg": [
-        12.46,
-        14.46
+        15.33,
+        17.4
       ],
       "wseg": [
         [
@@ -222,8 +222,8 @@ window.SPK_LESSON_DATA["p046"] = {
       "cn": "我看起来干净又好看。",
       "en": "I look clean and nice.",
       "seg": [
-        15.36,
-        17.76
+        18.3,
+        21.415
       ],
       "wseg": [
         [

@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p062"] = {
       "en": "I like apples and bananas.",
       "seg": [
         0.3,
-        2.22
+        2.986
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p062"] = {
       "cn": "苹果是红色的、甜甜的。",
       "en": "Apples are red and sweet.",
       "seg": [
-        3.12,
-        5.2
+        3.886,
+        6.57
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p062"] = {
       "cn": "香蕉是黄色的、软软的。",
       "en": "Bananas are yellow and soft.",
       "seg": [
-        6.1,
-        8.18
+        7.47,
+        10.414
       ],
       "wseg": [
         [
@@ -142,8 +142,8 @@ window.SPK_LESSON_DATA["p062"] = {
       "cn": "我每天吃一个苹果。",
       "en": "I eat an apple every day.",
       "seg": [
-        9.08,
-        11.24
+        11.314,
+        16.343
       ],
       "wseg": [
         [
@@ -176,8 +176,8 @@ window.SPK_LESSON_DATA["p062"] = {
       "cn": "水果让我健康。",
       "en": "Fruit keeps me healthy.",
       "seg": [
-        12.14,
-        13.82
+        17.243,
+        19.142
       ],
       "wseg": [
         [
@@ -202,8 +202,8 @@ window.SPK_LESSON_DATA["p062"] = {
       "cn": "美味的水果对我有好处。",
       "en": "Yummy fruit is good for me.",
       "seg": [
-        14.72,
-        16.4
+        20.042,
+        22.379
       ],
       "wseg": [
         [

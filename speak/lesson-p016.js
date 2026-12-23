@@ -57,7 +57,7 @@ window.SPK_LESSON_DATA["p016"] = {
       "en": "I can count in English now.",
       "seg": [
         0.3,
-        2.14
+        3.071
       ],
       "wseg": [
         [
@@ -90,8 +90,8 @@ window.SPK_LESSON_DATA["p016"] = {
       "cn": "一、二、三本书在我的课桌上。",
       "en": "One, two, three books on my desk.",
       "seg": [
-        3.04,
-        6
+        3.971,
+        7.257
       ],
       "wseg": [
         [
@@ -128,8 +128,8 @@ window.SPK_LESSON_DATA["p016"] = {
       "cn": "四、五支铅笔在我的铅笔盒里。",
       "en": "Four, five pencils in my case.",
       "seg": [
-        6.9,
-        9.46
+        8.157,
+        12.746
       ],
       "wseg": [
         [
@@ -162,8 +162,8 @@ window.SPK_LESSON_DATA["p016"] = {
       "cn": "六、七、八支蜡笔在这里。",
       "en": "Six, seven, eight crayons here.",
       "seg": [
-        10.36,
-        13.16
+        13.646,
+        16.678
       ],
       "wseg": [
         [
@@ -192,8 +192,8 @@ window.SPK_LESSON_DATA["p016"] = {
       "cn": "九和十，我全都能数。",
       "en": "Nine and ten, I can count them all.",
       "seg": [
-        14.06,
-        16.22
+        17.578,
+        22.172
       ],
       "wseg": [
         [
@@ -234,8 +234,8 @@ window.SPK_LESSON_DATA["p016"] = {
       "cn": "在学校数数真有趣。",
       "en": "Counting is fun at school.",
       "seg": [
-        17.12,
-        18.88
+        23.072,
+        25.839
       ],
       "wseg": [
         [

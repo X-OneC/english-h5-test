@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p008"] = {
       "en": "This is my classroom.",
       "seg": [
         0.3,
-        1.98
+        2.898
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p008"] = {
       "cn": "它又大又明亮。",
       "en": "It is big and bright.",
       "seg": [
-        2.88,
-        4.56
+        3.798,
+        6.051
       ],
       "wseg": [
         [
@@ -108,8 +108,8 @@ window.SPK_LESSON_DATA["p008"] = {
       "cn": "我看见一块黑板和许多课桌。",
       "en": "I see a blackboard and many desks.",
       "seg": [
-        5.46,
-        7.7
+        6.951,
+        10.588
       ],
       "wseg": [
         [
@@ -146,8 +146,8 @@ window.SPK_LESSON_DATA["p008"] = {
       "cn": "老师在黑板上写字。",
       "en": "My teacher writes on the blackboard.",
       "seg": [
-        8.6,
-        10.52
+        11.488,
+        14.783
       ],
       "wseg": [
         [
@@ -180,8 +180,8 @@ window.SPK_LESSON_DATA["p008"] = {
       "cn": "我们在教室里读书。",
       "en": "We read books in the classroom.",
       "seg": [
-        11.42,
-        13.42
+        15.683,
+        18.271
       ],
       "wseg": [
         [
@@ -214,8 +214,8 @@ window.SPK_LESSON_DATA["p008"] = {
       "cn": "我非常喜欢我的教室。",
       "en": "I like my classroom very much.",
       "seg": [
-        14.32,
-        16.8
+        19.171,
+        22.898
       ],
       "wseg": [
         [

@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p028"] = {
       "en": "I love my family very much.",
       "seg": [
         0.3,
-        2.38
+        4.113
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p028"] = {
       "cn": "爸爸妈妈为我们辛勤工作。",
       "en": "Mum and dad work hard for us.",
       "seg": [
-        3.28,
-        5.2
+        5.013,
+        8.126
       ],
       "wseg": [
         [
@@ -124,8 +124,8 @@ window.SPK_LESSON_DATA["p028"] = {
       "cn": "爷爷奶奶对我很好。",
       "en": "Grandma and grandpa are kind to me.",
       "seg": [
-        6.1,
-        8.98
+        9.026,
+        13.622
       ],
       "wseg": [
         [
@@ -162,8 +162,8 @@ window.SPK_LESSON_DATA["p028"] = {
       "cn": "我们每天互相帮助。",
       "en": "We help each other every day.",
       "seg": [
-        9.88,
-        11.8
+        14.522,
+        18.334
       ],
       "wseg": [
         [
@@ -196,8 +196,8 @@ window.SPK_LESSON_DATA["p028"] = {
       "cn": "我们在家一起很快乐。",
       "en": "We are happy together at home.",
       "seg": [
-        12.7,
-        14.54
+        19.234,
+        21.916
       ],
       "wseg": [
         [
@@ -230,8 +230,8 @@ window.SPK_LESSON_DATA["p028"] = {
       "cn": "我的家人就是我温暖的家。",
       "en": "My family is my warm home.",
       "seg": [
-        15.44,
-        17.92
+        22.816,
+        26.282
       ],
       "wseg": [
         [

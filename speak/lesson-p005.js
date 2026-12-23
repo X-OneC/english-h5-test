@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p005"] = {
       "en": "I like cute animals.",
       "seg": [
         0.3,
-        2.22
+        2.368
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p005"] = {
       "cn": "小猫小小的、软软的。",
       "en": "The cat is small and soft.",
       "seg": [
-        3.12,
-        5.76
+        3.268,
+        6.294
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p005"] = {
       "cn": "小狗跑得快。",
       "en": "The dog can run fast.",
       "seg": [
-        6.66,
-        8.34
+        7.194,
+        9.788
       ],
       "wseg": [
         [
@@ -142,8 +142,8 @@ window.SPK_LESSON_DATA["p005"] = {
       "cn": "兔子有长长的耳朵。",
       "en": "The rabbit has long ears.",
       "seg": [
-        9.24,
-        11.08
+        10.688,
+        13.453
       ],
       "wseg": [
         [
@@ -172,8 +172,8 @@ window.SPK_LESSON_DATA["p005"] = {
       "cn": "小鸟能在天上飞。",
       "en": "The bird can fly in the sky.",
       "seg": [
-        11.98,
-        13.82
+        14.353,
+        17.119
       ],
       "wseg": [
         [
@@ -210,8 +210,8 @@ window.SPK_LESSON_DATA["p005"] = {
       "cn": "小鱼能在水里游。",
       "en": "The fish can swim in water.",
       "seg": [
-        14.72,
-        16.48
+        18.019,
+        20.791
       ],
       "wseg": [
         [

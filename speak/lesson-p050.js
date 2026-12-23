@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p050"] = {
       "en": "The moon is in the sky.",
       "seg": [
         0.3,
-        1.82
+        2.978
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p050"] = {
       "cn": "星星在我家上方闪烁。",
       "en": "Stars shine over my home.",
       "seg": [
-        2.72,
-        4.72
+        3.878,
+        6.565
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p050"] = {
       "cn": "我洗脸、刷牙。",
       "en": "I wash my face and brush my teeth.",
       "seg": [
-        5.62,
-        8.02
+        7.465,
+        11.191
       ],
       "wseg": [
         [
@@ -158,8 +158,8 @@ window.SPK_LESSON_DATA["p050"] = {
       "cn": "妈妈给我讲故事。",
       "en": "Mum reads a story to me.",
       "seg": [
-        8.92,
-        10.84
+        12.091,
+        15.124
       ],
       "wseg": [
         [
@@ -192,8 +192,8 @@ window.SPK_LESSON_DATA["p050"] = {
       "cn": "我向家人道晚安。",
       "en": "I say good night to my family.",
       "seg": [
-        11.74,
-        13.74
+        16.024,
+        19.226
       ],
       "wseg": [
         [
@@ -230,8 +230,8 @@ window.SPK_LESSON_DATA["p050"] = {
       "cn": "我睡觉，做甜甜的梦。",
       "en": "I sleep and dream sweet dreams.",
       "seg": [
-        14.64,
-        17.52
+        20.126,
+        23.59
       ],
       "wseg": [
         [

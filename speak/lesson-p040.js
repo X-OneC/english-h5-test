@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p040"] = {
       "en": "These are my eyes.",
       "seg": [
         0.3,
-        1.74
+        2.894
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p040"] = {
       "cn": "我用眼睛看世界。",
       "en": "I see the world with my eyes.",
       "seg": [
-        2.64,
-        4.64
+        3.794,
+        6.652
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p040"] = {
       "cn": "我用眼睛看见爸爸妈妈。",
       "en": "I see mum and dad with my eyes.",
       "seg": [
-        5.54,
-        7.62
+        7.552,
+        11.621
       ],
       "wseg": [
         [
@@ -158,8 +158,8 @@ window.SPK_LESSON_DATA["p040"] = {
       "cn": "我用眼睛读书。",
       "en": "I read books with my eyes.",
       "seg": [
-        8.52,
-        10.44
+        12.521,
+        15.464
       ],
       "wseg": [
         [
@@ -192,8 +192,8 @@ window.SPK_LESSON_DATA["p040"] = {
       "cn": "我的眼睛黑黑的、亮亮的。",
       "en": "My eyes are black and bright.",
       "seg": [
-        11.34,
-        13.42
+        16.364,
+        19.824
       ],
       "wseg": [
         [
@@ -226,8 +226,8 @@ window.SPK_LESSON_DATA["p040"] = {
       "cn": "我爱护我的眼睛。",
       "en": "I take care of my eyes.",
       "seg": [
-        14.32,
-        16.08
+        20.724,
+        23.314
       ],
       "wseg": [
         [

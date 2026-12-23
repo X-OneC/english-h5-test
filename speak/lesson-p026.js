@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p026"] = {
       "en": "I help my mum at home.",
       "seg": [
         0.3,
-        1.9
+        2.979
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p026"] = {
       "cn": "我把玩具放进盒子里。",
       "en": "I put my toys in the box.",
       "seg": [
-        2.8,
-        4.96
+        3.879,
+        7.172
       ],
       "wseg": [
         [
@@ -124,8 +124,8 @@ window.SPK_LESSON_DATA["p026"] = {
       "cn": "我把书放在书桌上。",
       "en": "I put my books on the desk.",
       "seg": [
-        5.86,
-        7.54
+        8.072,
+        11.796
       ],
       "wseg": [
         [
@@ -162,8 +162,8 @@ window.SPK_LESSON_DATA["p026"] = {
       "cn": "我帮她洗杯子。",
       "en": "I help her wash the cups.",
       "seg": [
-        8.44,
-        10.44
+        12.696,
+        15.378
       ],
       "wseg": [
         [
@@ -196,8 +196,8 @@ window.SPK_LESSON_DATA["p026"] = {
       "cn": "我保持房间干净。",
       "en": "I keep my room clean.",
       "seg": [
-        11.34,
-        13.02
+        16.278,
+        18.618
       ],
       "wseg": [
         [
@@ -226,8 +226,8 @@ window.SPK_LESSON_DATA["p026"] = {
       "cn": "妈妈说我是好帮手。",
       "en": "Mum says I am a good helper.",
       "seg": [
-        13.92,
-        15.76
+        19.518,
+        22.284
       ],
       "wseg": [
         [

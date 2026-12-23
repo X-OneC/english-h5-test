@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p024"] = {
       "en": "Welcome to my home.",
       "seg": [
         0.3,
-        1.74
+        2.201
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p024"] = {
       "cn": "我的家温暖又干净。",
       "en": "My home is warm and clean.",
       "seg": [
-        2.64,
-        4.64
+        3.101,
+        6.135
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p024"] = {
       "cn": "我们有沙发和一张大桌子。",
       "en": "We have a sofa and a big table.",
       "seg": [
-        5.54,
-        7.86
+        7.035,
+        10.847
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p024"] = {
       "cn": "我在我的房间读书。",
       "en": "I read books in my room.",
       "seg": [
-        8.76,
-        10.44
+        11.747,
+        14.514
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p024"] = {
       "cn": "我们在家一起吃晚饭。",
       "en": "We eat dinner together at home.",
       "seg": [
-        11.34,
-        13.18
+        15.414,
+        18.963
       ],
       "wseg": [
         [
@@ -222,8 +222,8 @@ window.SPK_LESSON_DATA["p024"] = {
       "cn": "家是我快乐的地方。",
       "en": "Home is my happy place.",
       "seg": [
-        14.08,
-        15.68
+        19.863,
+        22.981
       ],
       "wseg": [
         [

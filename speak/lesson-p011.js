@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p011"] = {
       "en": "This is my teacher, Miss Green.",
       "seg": [
         0.3,
-        2.46
+        3.681
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p011"] = {
       "cn": "她亲切又和善。",
       "en": "She is kind and nice.",
       "seg": [
-        3.36,
-        5.04
+        4.581,
+        6.653
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p011"] = {
       "cn": "她在学校教我们英语。",
       "en": "She teaches us English at school.",
       "seg": [
-        5.94,
-        8.1
+        7.553,
+        10.498
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p011"] = {
       "cn": "我们和她一起读书、唱歌。",
       "en": "We read and sing with her.",
       "seg": [
-        9,
-        10.92
+        11.398,
+        14.774
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p011"] = {
       "cn": "我每天早上向她问好。",
       "en": "I say hello to her every morning.",
       "seg": [
-        11.82,
-        13.98
+        15.674,
+        19.054
       ],
       "wseg": [
         [
@@ -222,8 +222,8 @@ window.SPK_LESSON_DATA["p011"] = {
       "cn": "我非常爱我的老师。",
       "en": "I love my teacher very much.",
       "seg": [
-        14.88,
-        16.96
+        19.954,
+        23.065
       ],
       "wseg": [
         [

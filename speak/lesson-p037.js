@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p037"] = {
       "en": "I see many colors at school.",
       "seg": [
         0.3,
-        2.7
+        2.372
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p037"] = {
       "cn": "黑板是绿色的、很大。",
       "en": "The blackboard is green and big.",
       "seg": [
-        3.6,
-        6
+        3.272,
+        6.908
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p037"] = {
       "cn": "墙是白色的、很干净。",
       "en": "The wall is white and clean.",
       "seg": [
-        6.9,
-        8.74
+        7.808,
+        10.586
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p037"] = {
       "cn": "我的课桌是棕色的、很结实。",
       "en": "My desk is brown and strong.",
       "seg": [
-        9.64,
-        12.04
+        11.486,
+        14.172
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p037"] = {
       "cn": "旗子是红色的、很鲜艳。",
       "en": "The flag is red and bright.",
       "seg": [
-        12.94,
-        15.1
+        15.072,
+        17.574
       ],
       "wseg": [
         [
@@ -222,8 +222,8 @@ window.SPK_LESSON_DATA["p037"] = {
       "cn": "我的学校五彩缤纷、很漂亮。",
       "en": "My school is colorful and pretty.",
       "seg": [
-        16,
-        18.08
+        18.474,
+        21.506
       ],
       "wseg": [
         [

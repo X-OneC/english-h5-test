@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p042"] = {
       "en": "I wash my hands every day.",
       "seg": [
         0.3,
-        2.22
+        3.412
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p042"] = {
       "cn": "我吃饭前洗手。",
       "en": "I wash them before I eat.",
       "seg": [
-        3.12,
-        5.12
+        4.312,
+        7.162
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p042"] = {
       "cn": "我玩耍后洗手。",
       "en": "I wash them after I play.",
       "seg": [
-        6.02,
-        8.02
+        8.062,
+        11.011
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p042"] = {
       "cn": "干净的手让我健康。",
       "en": "Clean hands keep me healthy.",
       "seg": [
-        8.92,
-        10.68
+        11.911,
+        14.596
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p042"] = {
       "cn": "我用肥皂和水。",
       "en": "I use soap and water.",
       "seg": [
-        11.58,
-        12.94
+        15.496,
+        17.828
       ],
       "wseg": [
         [
@@ -214,8 +214,8 @@ window.SPK_LESSON_DATA["p042"] = {
       "cn": "洗手是个好习惯。",
       "en": "Washing hands is a good habit.",
       "seg": [
-        13.84,
-        15.68
+        18.728,
+        21.85
       ],
       "wseg": [
         [

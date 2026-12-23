@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p018"] = {
       "en": "This is my mum.",
       "seg": [
         0.3,
-        1.34
+        2.462
       ],
       "wseg": [
         [
@@ -78,8 +78,8 @@ window.SPK_LESSON_DATA["p018"] = {
       "cn": "她有长头发和温暖的笑容。",
       "en": "She has long hair and a warm smile.",
       "seg": [
-        2.24,
-        5.04
+        3.362,
+        7.086
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p018"] = {
       "cn": "她给我做美味的食物。",
       "en": "She cooks yummy food for me.",
       "seg": [
-        5.94,
-        7.86
+        7.986,
+        11.28
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p018"] = {
       "cn": "她晚上给我讲故事。",
       "en": "She reads stories to me at night.",
       "seg": [
-        8.76,
-        11.08
+        12.18,
+        14.856
       ],
       "wseg": [
         [
@@ -192,8 +192,8 @@ window.SPK_LESSON_DATA["p018"] = {
       "cn": "我在厨房帮她。",
       "en": "I help her in the kitchen.",
       "seg": [
-        11.98,
-        13.18
+        15.756,
+        17.57
       ],
       "wseg": [
         [
@@ -226,8 +226,8 @@ window.SPK_LESSON_DATA["p018"] = {
       "cn": "我非常爱我的妈妈。",
       "en": "I love my mum very much.",
       "seg": [
-        14.08,
-        16.16
+        18.47,
+        21.844
       ],
       "wseg": [
         [

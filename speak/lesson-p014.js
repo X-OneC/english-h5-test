@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p014"] = {
       "en": "I go to school in the morning.",
       "seg": [
         0.3,
-        1.9
+        3.329
       ],
       "wseg": [
         [
@@ -90,8 +90,8 @@ window.SPK_LESSON_DATA["p014"] = {
       "cn": "我向老师问好。",
       "en": "I say hello to my teacher.",
       "seg": [
-        2.8,
-        4.4
+        4.229,
+        7.175
       ],
       "wseg": [
         [
@@ -124,8 +124,8 @@ window.SPK_LESSON_DATA["p014"] = {
       "cn": "我们上语文课和数学课。",
       "en": "We have Chinese and math classes.",
       "seg": [
-        5.3,
-        7.7
+        8.075,
+        12.148
       ],
       "wseg": [
         [
@@ -158,8 +158,8 @@ window.SPK_LESSON_DATA["p014"] = {
       "cn": "我们也上英语课。",
       "en": "We have English class too.",
       "seg": [
-        8.6,
-        10.36
+        13.048,
+        15.819
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p014"] = {
       "cn": "我中午和朋友们玩。",
       "en": "I play with my friends at noon.",
       "seg": [
-        11.26,
-        13.66
+        16.719,
+        19.145
       ],
       "wseg": [
         [
@@ -226,8 +226,8 @@ window.SPK_LESSON_DATA["p014"] = {
       "cn": "我下午回家。",
       "en": "I go home in the afternoon.",
       "seg": [
-        14.56,
-        16.64
+        20.045,
+        22.476
       ],
       "wseg": [
         [

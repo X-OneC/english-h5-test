@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p039"] = {
       "en": "The world is full of colors.",
       "seg": [
         0.3,
-        2.14
+        2.279
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p039"] = {
       "cn": "花儿有红色、粉色和黄色。",
       "en": "Flowers are red, pink and yellow.",
       "seg": [
-        3.04,
-        5.68
+        3.179,
+        6.643
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p039"] = {
       "cn": "树和草是绿色的。",
       "en": "Trees and grass are green.",
       "seg": [
-        6.58,
-        8.26
+        7.543,
+        10.316
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p039"] = {
       "cn": "天空是蓝色的，有白云。",
       "en": "The sky is blue with white clouds.",
       "seg": [
-        9.16,
-        11.72
+        11.216,
+        14.242
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p039"] = {
       "cn": "颜色让世界变得美丽。",
       "en": "Colors make the world beautiful.",
       "seg": [
-        12.62,
-        14.38
+        15.142,
+        18.087
       ],
       "wseg": [
         [
@@ -218,8 +218,8 @@ window.SPK_LESSON_DATA["p039"] = {
       "cn": "我爱这个多彩的世界。",
       "en": "I love this colorful world.",
       "seg": [
-        15.28,
-        17.36
+        18.987,
+        21.235
       ],
       "wseg": [
         [

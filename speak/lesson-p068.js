@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p068"] = {
       "en": "It is breakfast time now.",
       "seg": [
         0.3,
-        2.06
+        2.465
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p068"] = {
       "cn": "我和家人坐在桌边。",
       "en": "I sit at the table with my family.",
       "seg": [
-        2.96,
-        5.36
+        3.365,
+        6.825
       ],
       "wseg": [
         [
@@ -124,8 +124,8 @@ window.SPK_LESSON_DATA["p068"] = {
       "cn": "我吃牛奶、鸡蛋和面包。",
       "en": "I have milk, eggs and bread.",
       "seg": [
-        6.26,
-        9.14
+        7.725,
+        11.185
       ],
       "wseg": [
         [
@@ -158,8 +158,8 @@ window.SPK_LESSON_DATA["p068"] = {
       "cn": "妈妈还做了热粥。",
       "en": "Mum makes warm porridge too.",
       "seg": [
-        10.04,
-        12.28
+        12.085,
+        14.503
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p068"] = {
       "cn": "早餐给我能量。",
       "en": "Breakfast gives me energy.",
       "seg": [
-        13.18,
-        14.86
+        15.403,
+        18.174
       ],
       "wseg": [
         [
@@ -214,8 +214,8 @@ window.SPK_LESSON_DATA["p068"] = {
       "cn": "我现在准备好去学校了。",
       "en": "I am ready for school now.",
       "seg": [
-        15.76,
-        17.36
+        19.074,
+        22.889
       ],
       "wseg": [
         [

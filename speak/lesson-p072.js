@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p072"] = {
       "en": "I eat healthy food every day.",
       "seg": [
         0.3,
-        2.22
+        3.16
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p072"] = {
       "cn": "水果和蔬菜对我有好处。",
       "en": "Fruit and vegetables are good for me.",
       "seg": [
-        3.12,
-        5.52
+        4.06,
+        6.828
       ],
       "wseg": [
         [
@@ -124,8 +124,8 @@ window.SPK_LESSON_DATA["p072"] = {
       "cn": "我喝牛奶和水。",
       "en": "I drink milk and water.",
       "seg": [
-        6.42,
-        8.18
+        7.728,
+        10.064
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p072"] = {
       "cn": "我不多吃糖果。",
       "en": "I do not eat too many sweets.",
       "seg": [
-        9.08,
-        11.24
+        10.964,
+        13.294
       ],
       "wseg": [
         [
@@ -192,8 +192,8 @@ window.SPK_LESSON_DATA["p072"] = {
       "cn": "健康食物让我强壮。",
       "en": "Healthy food makes me strong.",
       "seg": [
-        12.14,
-        14.54
+        14.194,
+        17.052
       ],
       "wseg": [
         [
@@ -222,8 +222,8 @@ window.SPK_LESSON_DATA["p072"] = {
       "cn": "我爱健康又美味的食物。",
       "en": "I love healthy yummy food.",
       "seg": [
-        15.44,
-        17.36
+        17.952,
+        20.46
       ],
       "wseg": [
         [

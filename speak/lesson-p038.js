@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p038"] = {
       "en": "My favorite color is blue.",
       "seg": [
         0.3,
-        2.22
+        2.465
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p038"] = {
       "cn": "天空和大海是蓝色的。",
       "en": "The sky and the sea are blue.",
       "seg": [
-        3.12,
-        5.28
+        3.365,
+        5.871
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p038"] = {
       "cn": "我有一个蓝色的书包。",
       "en": "I have a blue schoolbag.",
       "seg": [
-        6.18,
-        8.42
+        6.771,
+        9.629
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p038"] = {
       "cn": "我穿蓝色的鞋去上学。",
       "en": "I wear blue shoes to school.",
       "seg": [
-        9.32,
-        11.48
+        10.529,
+        13.303
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p038"] = {
       "cn": "蓝色平静又凉爽。",
       "en": "Blue is calm and cool.",
       "seg": [
-        12.38,
-        14.46
+        14.203,
+        16.454
       ],
       "wseg": [
         [
@@ -214,8 +214,8 @@ window.SPK_LESSON_DATA["p038"] = {
       "cn": "你最喜欢的颜色是什么？",
       "en": "What is your favorite color?",
       "seg": [
-        15.36,
-        16.88
+        17.354,
+        19.862
       ],
       "wseg": [
         [

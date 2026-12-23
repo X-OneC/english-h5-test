@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p034"] = {
       "en": "The panda is black and white.",
       "seg": [
         0.3,
-        2.22
+        3.673
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p034"] = {
       "cn": "它的耳朵和眼睛是黑色的。",
       "en": "Its ears and eyes are black.",
       "seg": [
-        3.12,
-        5.04
+        4.573,
+        7.954
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p034"] = {
       "cn": "它的脸和身体是白色的。",
       "en": "Its face and body are white.",
       "seg": [
-        5.94,
-        8.02
+        8.854,
+        11.444
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p034"] = {
       "cn": "我用蜡笔画一只熊猫。",
       "en": "I draw a panda with my crayons.",
       "seg": [
-        8.92,
-        11.16
+        12.344,
+        15.541
       ],
       "wseg": [
         [
@@ -192,8 +192,8 @@ window.SPK_LESSON_DATA["p034"] = {
       "cn": "黑色和白色在一起很好看。",
       "en": "Black and white look nice together.",
       "seg": [
-        12.06,
-        14.3
+        16.441,
+        19.823
       ],
       "wseg": [
         [
@@ -226,8 +226,8 @@ window.SPK_LESSON_DATA["p034"] = {
       "cn": "我爱可爱的熊猫。",
       "en": "I love the cute panda.",
       "seg": [
-        15.2,
-        16.64
+        20.723,
+        22.795
       ],
       "wseg": [
         [

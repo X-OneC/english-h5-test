@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p043"] = {
       "en": "I brush my teeth every morning.",
       "seg": [
         0.3,
-        2.7
+        3.503
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p043"] = {
       "cn": "我每天晚上也刷牙。",
       "en": "I brush them every night too.",
       "seg": [
-        3.6,
-        5.52
+        4.403,
+        6.735
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p043"] = {
       "cn": "我的牙齿又白又结实。",
       "en": "My teeth are white and strong.",
       "seg": [
-        6.42,
-        8.18
+        7.635,
+        11.19
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p043"] = {
       "cn": "我用一把小牙刷。",
       "en": "I use a small toothbrush.",
       "seg": [
-        9.08,
-        11.08
+        12.09,
+        14.421
       ],
       "wseg": [
         [
@@ -184,8 +184,8 @@ window.SPK_LESSON_DATA["p043"] = {
       "cn": "刷牙让我的牙齿健康。",
       "en": "Brushing keeps my teeth healthy.",
       "seg": [
-        11.98,
-        14.06
+        15.321,
+        18.351
       ],
       "wseg": [
         [
@@ -214,8 +214,8 @@ window.SPK_LESSON_DATA["p043"] = {
       "cn": "我用干净的牙齿微笑。",
       "en": "I smile with my clean teeth.",
       "seg": [
-        14.96,
-        16.96
+        19.251,
+        21.934
       ],
       "wseg": [
         [

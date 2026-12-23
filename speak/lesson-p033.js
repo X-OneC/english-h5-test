@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p033"] = {
       "en": "I see a rainbow after the rain.",
       "seg": [
         0.3,
-        2.54
+        3.153
       ],
       "wseg": [
         [
@@ -90,8 +90,8 @@ window.SPK_LESSON_DATA["p033"] = {
       "cn": "彩虹有七种颜色。",
       "en": "The rainbow has seven colors.",
       "seg": [
-        3.44,
-        5.76
+        4.053,
+        6.732
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p033"] = {
       "cn": "红色、橙色、黄色和绿色。",
       "en": "Red, orange, yellow and green.",
       "seg": [
-        6.66,
-        9.78
+        7.632,
+        10.491
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p033"] = {
       "cn": "蓝色和紫色也在里面。",
       "en": "Blue and purple are in it too.",
       "seg": [
-        10.68,
-        12.76
+        11.391,
+        14.856
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p033"] = {
       "cn": "彩虹高高地在天空中。",
       "en": "The rainbow is high in the sky.",
       "seg": [
-        13.66,
-        15.66
+        15.756,
+        18.179
       ],
       "wseg": [
         [
@@ -226,8 +226,8 @@ window.SPK_LESSON_DATA["p033"] = {
       "cn": "我爱美丽的彩虹。",
       "en": "I love the beautiful rainbow.",
       "seg": [
-        16.56,
-        18.24
+        19.079,
+        22.013
       ],
       "wseg": [
         [

@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p013"] = {
       "en": "My school is big and beautiful.",
       "seg": [
         0.3,
-        2.46
+        3.077
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p013"] = {
       "cn": "我看见高高的树和花。",
       "en": "I see tall trees and flowers.",
       "seg": [
-        3.36,
-        5.68
+        3.977,
+        7.014
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p013"] = {
       "cn": "我们在图书馆读书。",
       "en": "We read in the library.",
       "seg": [
-        6.58,
-        8.82
+        7.914,
+        10.419
       ],
       "wseg": [
         [
@@ -150,8 +150,8 @@ window.SPK_LESSON_DATA["p013"] = {
       "cn": "我们在操场上跑和跳。",
       "en": "We run and jump on the playground.",
       "seg": [
-        9.72,
-        12.04
+        11.319,
+        13.915
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p013"] = {
       "cn": "我们在音乐教室唱歌。",
       "en": "We sing songs in the music room.",
       "seg": [
-        12.94,
-        15.02
+        14.815,
+        17.157
       ],
       "wseg": [
         [
@@ -226,8 +226,8 @@ window.SPK_LESSON_DATA["p013"] = {
       "cn": "我在学校很开心。",
       "en": "I am happy at school.",
       "seg": [
-        15.92,
-        17.36
+        18.057,
+        19.61
       ],
       "wseg": [
         [

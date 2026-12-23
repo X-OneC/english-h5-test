@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p065"] = {
       "en": "I eat vegetables every day.",
       "seg": [
         0.3,
-        2.46
+        3.416
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p065"] = {
       "cn": "胡萝卜是橙色的、甜甜的。",
       "en": "Carrots are orange and sweet.",
       "seg": [
-        3.36,
-        5.36
+        4.316,
+        7.782
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p065"] = {
       "cn": "西红柿是红色的、圆圆的。",
       "en": "Tomatoes are red and round.",
       "seg": [
-        6.26,
-        8.18
+        8.682,
+        11.619
       ],
       "wseg": [
         [
@@ -142,8 +142,8 @@ window.SPK_LESSON_DATA["p065"] = {
       "cn": "绿色蔬菜对我有好处。",
       "en": "Green vegetables are good for me.",
       "seg": [
-        9.08,
-        11.16
+        12.519,
+        15.465
       ],
       "wseg": [
         [
@@ -176,8 +176,8 @@ window.SPK_LESSON_DATA["p065"] = {
       "cn": "妈妈为我们做美味的蔬菜。",
       "en": "Mum cooks yummy vegetables for us.",
       "seg": [
-        12.06,
-        14.86
+        16.365,
+        19.65
       ],
       "wseg": [
         [
@@ -210,8 +210,8 @@ window.SPK_LESSON_DATA["p065"] = {
       "cn": "蔬菜让我健康。",
       "en": "Vegetables keep me healthy.",
       "seg": [
-        15.76,
-        17.6
+        20.55,
+        23.06
       ],
       "wseg": [
         [

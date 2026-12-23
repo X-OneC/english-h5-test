@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p025"] = {
       "en": "This is my room at home.",
       "seg": [
         0.3,
-        2.14
+        3.159
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p025"] = {
       "cn": "我的床又软又暖。",
       "en": "My bed is soft and warm.",
       "seg": [
-        3.04,
-        5.12
+        4.059,
+        7.181
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p025"] = {
       "cn": "我有一张小书桌和一盏灯。",
       "en": "I have a small desk and a lamp.",
       "seg": [
-        6.02,
-        8.42
+        8.081,
+        11.546
       ],
       "wseg": [
         [
@@ -162,8 +162,8 @@ window.SPK_LESSON_DATA["p025"] = {
       "cn": "我的书在书桌上。",
       "en": "My books are on the desk.",
       "seg": [
-        9.32,
-        10.68
+        12.446,
+        15.481
       ],
       "wseg": [
         [
@@ -196,8 +196,8 @@ window.SPK_LESSON_DATA["p025"] = {
       "cn": "我的玩具在一个大盒子里。",
       "en": "My toys are in a big box.",
       "seg": [
-        11.58,
-        13.58
+        16.381,
+        19.578
       ],
       "wseg": [
         [
@@ -234,8 +234,8 @@ window.SPK_LESSON_DATA["p025"] = {
       "cn": "我爱我温馨的房间。",
       "en": "I love my cozy room.",
       "seg": [
-        14.48,
-        16.16
+        20.478,
+        23.163
       ],
       "wseg": [
         [

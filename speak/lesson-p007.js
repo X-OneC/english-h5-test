@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p007"] = {
       "en": "This is my pencil case.",
       "seg": [
         0.3,
-        2.06
+        2.837
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p007"] = {
       "cn": "里面有三支铅笔。",
       "en": "I have three pencils in it.",
       "seg": [
-        2.96,
-        4.8
+        3.737,
+        6.627
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p007"] = {
       "cn": "我有一把尺子和一块橡皮。",
       "en": "I have a ruler and an eraser.",
       "seg": [
-        5.7,
-        7.86
+        7.527,
+        10.589
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p007"] = {
       "cn": "尺子又长又黄。",
       "en": "The ruler is long and yellow.",
       "seg": [
-        8.76,
-        11
+        11.489,
+        14.46
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p007"] = {
       "cn": "我用尺子画直线。",
       "en": "I draw lines with my ruler.",
       "seg": [
-        11.9,
-        13.82
+        15.36,
+        19.819
       ],
       "wseg": [
         [
@@ -222,8 +222,8 @@ window.SPK_LESSON_DATA["p007"] = {
       "cn": "我爱我的铅笔盒。",
       "en": "I love my pencil case.",
       "seg": [
-        14.72,
-        16.72
+        20.719,
+        22.826
       ],
       "wseg": [
         [

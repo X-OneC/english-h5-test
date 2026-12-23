@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p017"] = {
       "en": "I love my school very much.",
       "seg": [
         0.3,
-        2.3
+        3.85
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p017"] = {
       "cn": "我每天读书、写字。",
       "en": "I read and write every day.",
       "seg": [
-        3.2,
-        5.68
+        4.75,
+        7.864
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p017"] = {
       "cn": "我在学校和朋友们玩。",
       "en": "I play with my friends at school.",
       "seg": [
-        6.58,
-        8.42
+        8.764,
+        11.877
       ],
       "wseg": [
         [
@@ -158,8 +158,8 @@ window.SPK_LESSON_DATA["p017"] = {
       "cn": "老师帮助我学新东西。",
       "en": "My teacher helps me learn new things.",
       "seg": [
-        9.32,
-        11.88
+        12.777,
+        15.805
       ],
       "wseg": [
         [
@@ -196,8 +196,8 @@ window.SPK_LESSON_DATA["p017"] = {
       "cn": "我每天保持课桌干净。",
       "en": "I keep my desk clean every day.",
       "seg": [
-        12.78,
-        14.94
+        16.705,
+        19.907
       ],
       "wseg": [
         [
@@ -234,8 +234,8 @@ window.SPK_LESSON_DATA["p017"] = {
       "cn": "学校是我快乐的家。",
       "en": "School is my happy home.",
       "seg": [
-        15.84,
-        17.76
+        20.807,
+        23.497
       ],
       "wseg": [
         [

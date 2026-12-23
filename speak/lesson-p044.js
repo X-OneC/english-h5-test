@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p044"] = {
       "en": "I wash my face in the morning.",
       "seg": [
         0.3,
-        2.46
+        3.59
       ],
       "wseg": [
         [
@@ -90,8 +90,8 @@ window.SPK_LESSON_DATA["p044"] = {
       "cn": "水凉凉的、很干净。",
       "en": "The water is cool and clean.",
       "seg": [
-        3.36,
-        5.2
+        4.49,
+        7.261
       ],
       "wseg": [
         [
@@ -124,8 +124,8 @@ window.SPK_LESSON_DATA["p044"] = {
       "cn": "我洗眼睛和鼻子。",
       "en": "I wash my eyes and my nose.",
       "seg": [
-        6.1,
-        8.34
+        8.161,
+        12.149
       ],
       "wseg": [
         [
@@ -162,8 +162,8 @@ window.SPK_LESSON_DATA["p044"] = {
       "cn": "我洗耳朵和嘴巴。",
       "en": "I wash my ears and my mouth.",
       "seg": [
-        9.24,
-        11.08
+        13.049,
+        16.077
       ],
       "wseg": [
         [
@@ -200,8 +200,8 @@ window.SPK_LESSON_DATA["p044"] = {
       "cn": "我的脸干净又清爽。",
       "en": "My face is clean and fresh.",
       "seg": [
-        11.98,
-        14.3
+        16.977,
+        19.831
       ],
       "wseg": [
         [
@@ -234,8 +234,8 @@ window.SPK_LESSON_DATA["p044"] = {
       "cn": "我微笑着开始新的一天。",
       "en": "I start the day with a smile.",
       "seg": [
-        15.2,
-        17.2
+        20.731,
+        24.026
       ],
       "wseg": [
         [

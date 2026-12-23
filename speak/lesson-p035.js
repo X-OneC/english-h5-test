@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p035"] = {
       "en": "I see pink flowers in spring.",
       "seg": [
         0.3,
-        2.78
+        2.983
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p035"] = {
       "cn": "花儿又软又漂亮。",
       "en": "The flowers are soft and pretty.",
       "seg": [
-        3.68,
-        5.76
+        3.883,
+        6.833
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p035"] = {
       "cn": "粉色的花瓣随风飘落。",
       "en": "Pink petals fall in the wind.",
       "seg": [
-        6.66,
-        8.74
+        7.733,
+        10.591
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p035"] = {
       "cn": "我妈妈有一条粉色的裙子。",
       "en": "My mum has a pink dress.",
       "seg": [
-        9.64,
-        11.4
+        11.491,
+        13.565
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p035"] = {
       "cn": "我为她画粉色的花。",
       "en": "I draw pink flowers for her.",
       "seg": [
-        12.3,
-        13.98
+        14.465,
+        17.499
       ],
       "wseg": [
         [
@@ -222,8 +222,8 @@ window.SPK_LESSON_DATA["p035"] = {
       "cn": "粉色是甜美又温柔的颜色。",
       "en": "Pink is a sweet and gentle color.",
       "seg": [
-        14.88,
-        17.52
+        18.399,
+        21.689
       ],
       "wseg": [
         [

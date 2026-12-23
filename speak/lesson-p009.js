@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p009"] = {
       "en": "This is my desk at school.",
       "seg": [
         0.3,
-        2.14
+        3.241
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p009"] = {
       "cn": "我的椅子在它旁边。",
       "en": "My chair is next to it.",
       "seg": [
-        3.04,
-        4.72
+        4.141,
+        6.567
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p009"] = {
       "cn": "我把书放在课桌上。",
       "en": "I put my book on the desk.",
       "seg": [
-        5.62,
-        7.3
+        7.467,
+        9.707
       ],
       "wseg": [
         [
@@ -158,8 +158,8 @@ window.SPK_LESSON_DATA["p009"] = {
       "cn": "我把铅笔放在书下面。",
       "en": "I put my pencil under the book.",
       "seg": [
-        8.2,
-        10.2
+        10.607,
+        13.982
       ],
       "wseg": [
         [
@@ -196,8 +196,8 @@ window.SPK_LESSON_DATA["p009"] = {
       "cn": "我的书包在椅子上。",
       "en": "My schoolbag is on the chair.",
       "seg": [
-        11.1,
-        13.18
+        14.882,
+        17.133
       ],
       "wseg": [
         [
@@ -230,8 +230,8 @@ window.SPK_LESSON_DATA["p009"] = {
       "cn": "我的课桌干净又好看。",
       "en": "My desk is clean and nice.",
       "seg": [
-        14.08,
-        16.48
+        18.033,
+        20.891
       ],
       "wseg": [
         [

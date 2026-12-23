@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p053"] = {
       "en": "Birds can fly in the sky.",
       "seg": [
         0.3,
-        2.54
+        3.502
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p053"] = {
       "cn": "它们有两只翅膀。",
       "en": "They have two wings.",
       "seg": [
-        3.44,
-        5.04
+        4.402,
+        6.738
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p053"] = {
       "cn": "它们在树上唱歌。",
       "en": "They sing songs in the trees.",
       "seg": [
-        5.94,
-        8.02
+        7.638,
+        10.4
       ],
       "wseg": [
         [
@@ -146,8 +146,8 @@ window.SPK_LESSON_DATA["p053"] = {
       "cn": "它们飞得又高又远。",
       "en": "They fly high and far.",
       "seg": [
-        8.92,
-        10.92
+        11.3,
+        14.068
       ],
       "wseg": [
         [
@@ -176,8 +176,8 @@ window.SPK_LESSON_DATA["p053"] = {
       "cn": "春天它们飞回家。",
       "en": "In spring they come back home.",
       "seg": [
-        11.82,
-        13.66
+        14.968,
+        17.741
       ],
       "wseg": [
         [
@@ -210,8 +210,8 @@ window.SPK_LESSON_DATA["p053"] = {
       "cn": "我爱鸟儿的歌声。",
       "en": "I love the songs of birds.",
       "seg": [
-        14.56,
-        16.64
+        18.641,
+        21.667
       ],
       "wseg": [
         [

@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p031"] = {
       "en": "I see green trees in spring.",
       "seg": [
         0.3,
-        2.54
+        3.254
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p031"] = {
       "cn": "树叶是绿色的、软软的。",
       "en": "The leaves are green and soft.",
       "seg": [
-        3.44,
-        5.28
+        4.154,
+        7.527
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p031"] = {
       "cn": "花园里的草是绿色的。",
       "en": "Grass is green in the garden.",
       "seg": [
-        6.18,
-        8.34
+        8.427,
+        11.717
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p031"] = {
       "cn": "一只绿青蛙坐在水边。",
       "en": "A green frog sits by the water.",
       "seg": [
-        9.24,
-        11.48
+        12.617,
+        15.644
       ],
       "wseg": [
         [
@@ -192,8 +192,8 @@ window.SPK_LESSON_DATA["p031"] = {
       "cn": "我们在学校种绿树。",
       "en": "We plant green trees at school.",
       "seg": [
-        12.38,
-        15.02
+        16.544,
+        19.658
       ],
       "wseg": [
         [
@@ -226,8 +226,8 @@ window.SPK_LESSON_DATA["p031"] = {
       "cn": "绿色是春天的颜色。",
       "en": "Green is the color of spring.",
       "seg": [
-        15.92,
-        17.92
+        20.558,
+        23.939
       ],
       "wseg": [
         [

@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p069"] = {
       "en": "We sit at the table for dinner.",
       "seg": [
         0.3,
-        1.9
+        3.243
       ],
       "wseg": [
         [
@@ -90,8 +90,8 @@ window.SPK_LESSON_DATA["p069"] = {
       "cn": "我晚饭前洗手。",
       "en": "I wash my hands before dinner.",
       "seg": [
-        2.8,
-        4.88
+        4.143,
+        6.735
       ],
       "wseg": [
         [
@@ -124,8 +124,8 @@ window.SPK_LESSON_DATA["p069"] = {
       "cn": "我用筷子和碗。",
       "en": "I use chopsticks and a bowl.",
       "seg": [
-        5.78,
-        7.94
+        7.635,
+        10.661
       ],
       "wseg": [
         [
@@ -158,8 +158,8 @@ window.SPK_LESSON_DATA["p069"] = {
       "cn": "我嘴里有食物时不说话。",
       "en": "I do not talk with food in my mouth.",
       "seg": [
-        8.84,
-        11
+        11.561,
+        15.285
       ],
       "wseg": [
         [
@@ -204,8 +204,8 @@ window.SPK_LESSON_DATA["p069"] = {
       "cn": "我对妈妈说谢谢。",
       "en": "I say thank you to mum.",
       "seg": [
-        11.9,
-        13.82
+        16.185,
+        18.089
       ],
       "wseg": [
         [
@@ -238,8 +238,8 @@ window.SPK_LESSON_DATA["p069"] = {
       "cn": "好习惯让吃饭变得快乐。",
       "en": "Good habits make meals happy.",
       "seg": [
-        14.72,
-        16.72
+        18.989,
+        21.854
       ],
       "wseg": [
         [

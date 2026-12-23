@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p012"] = {
       "en": "This is my classmate, Tom.",
       "seg": [
         0.3,
-        2.46
+        3.328
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p012"] = {
       "cn": "他坐在我旁边。",
       "en": "He sits next to me.",
       "seg": [
-        3.36,
-        4.56
+        4.228,
+        6.044
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p012"] = {
       "cn": "我们在学校一起读书。",
       "en": "We read books together at school.",
       "seg": [
-        5.46,
-        7.46
+        6.944,
+        9.541
       ],
       "wseg": [
         [
@@ -146,8 +146,8 @@ window.SPK_LESSON_DATA["p012"] = {
       "cn": "我们也一起画画、玩耍。",
       "en": "We draw and play together too.",
       "seg": [
-        8.36,
-        10.44
+        10.441,
+        13.382
       ],
       "wseg": [
         [
@@ -180,8 +180,8 @@ window.SPK_LESSON_DATA["p012"] = {
       "cn": "他和我分享他的铅笔。",
       "en": "He shares his pencils with me.",
       "seg": [
-        11.34,
-        13.26
+        14.282,
+        17.311
       ],
       "wseg": [
         [
@@ -214,8 +214,8 @@ window.SPK_LESSON_DATA["p012"] = {
       "cn": "汤姆是我的好朋友。",
       "en": "Tom is my good friend.",
       "seg": [
-        14.16,
-        15.84
+        18.211,
+        20.81
       ],
       "wseg": [
         [

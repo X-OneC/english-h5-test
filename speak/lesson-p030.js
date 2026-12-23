@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p030"] = {
       "en": "I look at the blue sky.",
       "seg": [
         0.3,
-        1.9
+        2.113
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p030"] = {
       "cn": "天空又大又蓝。",
       "en": "The sky is big and blue.",
       "seg": [
-        2.8,
-        4.88
+        3.013,
+        5.96
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p030"] = {
       "cn": "白云飘在天空中。",
       "en": "White clouds float in the sky.",
       "seg": [
-        5.78,
-        8.34
+        6.86,
+        10.414
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p030"] = {
       "cn": "鸟儿在天空中飞得高高的。",
       "en": "Birds fly high in the sky.",
       "seg": [
-        9.24,
-        11.4
+        11.314,
+        14.257
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p030"] = {
       "cn": "大海也是蓝色的。",
       "en": "The sea is blue too.",
       "seg": [
-        12.3,
-        14.14
+        15.157,
+        16.791
       ],
       "wseg": [
         [
@@ -218,8 +218,8 @@ window.SPK_LESSON_DATA["p030"] = {
       "cn": "蓝色让我感到平静。",
       "en": "Blue makes me feel calm.",
       "seg": [
-        15.04,
-        17.12
+        17.691,
+        19.941
       ],
       "wseg": [
         [

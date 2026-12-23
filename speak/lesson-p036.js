@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p036"] = {
       "en": "The orange is orange and round.",
       "seg": [
         0.3,
-        2.3
+        3.675
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p036"] = {
       "cn": "我今天吃一个甜橙子。",
       "en": "I eat a sweet orange today.",
       "seg": [
-        3.2,
-        5.36
+        4.575,
+        7.511
       ],
       "wseg": [
         [
@@ -120,8 +120,8 @@ window.SPK_LESSON_DATA["p036"] = {
       "cn": "葡萄是紫色的、小小的。",
       "en": "The grapes are purple and small.",
       "seg": [
-        6.26,
-        8.42
+        8.412,
+        10.92
       ],
       "wseg": [
         [
@@ -154,8 +154,8 @@ window.SPK_LESSON_DATA["p036"] = {
       "cn": "我妈妈穿一条紫色的裙子。",
       "en": "My mum wears a purple dress.",
       "seg": [
-        9.32,
-        11.4
+        11.82,
+        14.24
       ],
       "wseg": [
         [
@@ -188,8 +188,8 @@ window.SPK_LESSON_DATA["p036"] = {
       "cn": "橙色和紫色都很好看。",
       "en": "Orange and purple are both pretty.",
       "seg": [
-        12.3,
-        14.54
+        15.14,
+        18.952
       ],
       "wseg": [
         [
@@ -222,8 +222,8 @@ window.SPK_LESSON_DATA["p036"] = {
       "cn": "我把它们画进我的画里。",
       "en": "I draw them in my picture.",
       "seg": [
-        15.44,
-        17.2
+        19.852,
+        22.446
       ],
       "wseg": [
         [

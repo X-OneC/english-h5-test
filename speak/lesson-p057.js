@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p057"] = {
       "en": "The elephant is very big.",
       "seg": [
         0.3,
-        2.38
+        2.806
       ],
       "wseg": [
         [
@@ -82,8 +82,8 @@ window.SPK_LESSON_DATA["p057"] = {
       "cn": "它有长长的鼻子。",
       "en": "It has a long nose.",
       "seg": [
-        3.28,
-        5.04
+        3.706,
+        6.472
       ],
       "wseg": [
         [
@@ -112,8 +112,8 @@ window.SPK_LESSON_DATA["p057"] = {
       "cn": "它有两只大耳朵。",
       "en": "It has two big ears.",
       "seg": [
-        5.94,
-        7.86
+        7.372,
+        9.449
       ],
       "wseg": [
         [
@@ -142,8 +142,8 @@ window.SPK_LESSON_DATA["p057"] = {
       "cn": "它在动物园里慢慢走。",
       "en": "It walks slowly in the zoo.",
       "seg": [
-        8.76,
-        10.76
+        10.349,
+        13.467
       ],
       "wseg": [
         [
@@ -176,8 +176,8 @@ window.SPK_LESSON_DATA["p057"] = {
       "cn": "它吃树叶和草。",
       "en": "It eats leaves and grass.",
       "seg": [
-        11.66,
-        13.58
+        14.367,
+        16.87
       ],
       "wseg": [
         [
@@ -206,8 +206,8 @@ window.SPK_LESSON_DATA["p057"] = {
       "cn": "大象强壮又友善。",
       "en": "The elephant is strong and kind.",
       "seg": [
-        14.48,
-        16.96
+        17.77,
+        20.628
       ],
       "wseg": [
         [
