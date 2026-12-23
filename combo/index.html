@@ -21,17 +21,14 @@
          scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
   .row::-webkit-scrollbar { display:none; }
   .book { flex:none; width:216px; scroll-snap-align:start; perspective:1200px; }
-  .cover { display:block; position:relative; width:100%; aspect-ratio:2.2/1; text-decoration:none;
+  .cover { display:block; position:relative; width:100%; text-decoration:none;
            transform-style:preserve-3d; transform:rotateY(-24deg); }
-  .face { position:absolute; inset:0; border-radius:4px 9px 9px 4px; overflow:hidden; background:#dceefb;
+  .face { position:relative; border-radius:4px 9px 9px 4px; overflow:hidden; background:#dceefb;
           box-shadow:inset 0 0 0 2px rgba(255,255,255,.55), inset 0 0 0 3px rgba(120,90,50,.10); }
-  .face img { width:100%; height:100%; object-fit:cover; display:block; }
-  .face::after { content:""; position:absolute; inset:0;
-           background:linear-gradient(0deg, rgba(255,252,244,.97) 0 33%, rgba(255,252,244,0) 34%); }
-  .title { position:absolute; left:0; right:0; bottom:0; height:33%; z-index:2; display:flex; flex-direction:column;
-           align-items:center; justify-content:center; text-align:center; padding:0 8px; }
-  .title .en { font-size:16px; font-weight:800; color:#3a3125; line-height:1.18; }
-  .title .cn { font-size:11.5px; color:#8a7d68; margin-top:1px; }
+  .face img { width:100%; aspect-ratio:2.2/1; object-fit:cover; display:block; }
+  .strip { height:32px; background:#fffcf4; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .strip .en { font-size:13.5px; font-weight:700; color:#4a3f30; line-height:1.15; }
+  .strip .cn { font-size:10.5px; color:#8a7d68; line-height:1.15; }
   .sticker { position:absolute; top:7px; left:7px; z-index:2; width:25px; height:25px; border-radius:50%;
            background:#a5763f; color:#fff; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center;
            box-shadow:0 1px 3px rgba(60,40,10,.35), inset 0 0 0 2px rgba(255,255,255,.55); }
@@ -50,9 +47,9 @@
     h1 { font-size:25px; }
     .book { width:164px; }
     .row { gap:24px; }
-    .title { height:36%; }
-    .title .en { font-size:12.5px; }
-    .title .cn { font-size:10px; }
+    .strip { height:28px; }
+    .strip .en { font-size:12px; }
+    .strip .cn { font-size:10px; }
     .sticker { width:22px; height:22px; font-size:10.5px; top:6px; left:6px; }
   }
 </style>
@@ -69,7 +66,8 @@
       <a class="cover" href="../p001-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p001.jpg" alt="My Schoolbag" loading="lazy">
-          <span class="sticker">1</span><div class="title"><div class="en">My Schoolbag</div><div class="cn">我的书包</div></div>
+          <span class="sticker">1</span>
+          <div class="strip"><div class="en">My Schoolbag</div><div class="cn">我的书包</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -78,7 +76,8 @@
       <a class="cover" href="../p007-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p007.jpg" alt="In My Pencil Case" loading="lazy">
-          <span class="sticker">2</span><div class="title"><div class="en">In My Pencil Case</div><div class="cn">铅笔盒里有什么</div></div>
+          <span class="sticker">2</span>
+          <div class="strip"><div class="en">In My Pencil Case</div><div class="cn">铅笔盒里有什么</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -87,7 +86,8 @@
       <a class="cover" href="../p008-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p008.jpg" alt="My Classroom" loading="lazy">
-          <span class="sticker">3</span><div class="title"><div class="en">My Classroom</div><div class="cn">我的教室</div></div>
+          <span class="sticker">3</span>
+          <div class="strip"><div class="en">My Classroom</div><div class="cn">我的教室</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -96,7 +96,8 @@
       <a class="cover" href="../p009-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p009.jpg" alt="My Desk" loading="lazy">
-          <span class="sticker">4</span><div class="title"><div class="en">My Desk</div><div class="cn">我的课桌</div></div>
+          <span class="sticker">4</span>
+          <div class="strip"><div class="en">My Desk</div><div class="cn">我的课桌</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -105,7 +106,8 @@
       <a class="cover" href="../p010-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p010.jpg" alt="My Books" loading="lazy">
-          <span class="sticker">5</span><div class="title"><div class="en">My Books</div><div class="cn">我的书</div></div>
+          <span class="sticker">5</span>
+          <div class="strip"><div class="en">My Books</div><div class="cn">我的书</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -114,7 +116,8 @@
       <a class="cover" href="../p011-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p011.jpg" alt="My Teacher" loading="lazy">
-          <span class="sticker">6</span><div class="title"><div class="en">My Teacher</div><div class="cn">我的老师</div></div>
+          <span class="sticker">6</span>
+          <div class="strip"><div class="en">My Teacher</div><div class="cn">我的老师</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -123,7 +126,8 @@
       <a class="cover" href="../p012-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p012.jpg" alt="My Classmate" loading="lazy">
-          <span class="sticker">7</span><div class="title"><div class="en">My Classmate</div><div class="cn">我的同学</div></div>
+          <span class="sticker">7</span>
+          <div class="strip"><div class="en">My Classmate</div><div class="cn">我的同学</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -132,7 +136,8 @@
       <a class="cover" href="../p013-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p013.jpg" alt="At School" loading="lazy">
-          <span class="sticker">8</span><div class="title"><div class="en">At School</div><div class="cn">在学校</div></div>
+          <span class="sticker">8</span>
+          <div class="strip"><div class="en">At School</div><div class="cn">在学校</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -141,7 +146,8 @@
       <a class="cover" href="../p014-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p014.jpg" alt="My School Day" loading="lazy">
-          <span class="sticker">9</span><div class="title"><div class="en">My School Day</div><div class="cn">我的上学日</div></div>
+          <span class="sticker">9</span>
+          <div class="strip"><div class="en">My School Day</div><div class="cn">我的上学日</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -150,7 +156,8 @@
       <a class="cover" href="../p015-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p015.jpg" alt="Art Class" loading="lazy">
-          <span class="sticker">10</span><div class="title"><div class="en">Art Class</div><div class="cn">美术课</div></div>
+          <span class="sticker">10</span>
+          <div class="strip"><div class="en">Art Class</div><div class="cn">美术课</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -159,7 +166,8 @@
       <a class="cover" href="../p016-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p016.jpg" alt="Numbers in Class" loading="lazy">
-          <span class="sticker">11</span><div class="title"><div class="en">Numbers in Class</div><div class="cn">课堂上的数字</div></div>
+          <span class="sticker">11</span>
+          <div class="strip"><div class="en">Numbers in Class</div><div class="cn">课堂上的数字</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -168,7 +176,8 @@
       <a class="cover" href="../p017-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p017.jpg" alt="I Love My School" loading="lazy">
-          <span class="sticker">12</span><div class="title"><div class="en">I Love My School</div><div class="cn">我爱我的学校</div></div>
+          <span class="sticker">12</span>
+          <div class="strip"><div class="en">I Love My School</div><div class="cn">我爱我的学校</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -183,7 +192,8 @@
       <a class="cover" href="../p002-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p002.jpg" alt="My Family" loading="lazy">
-          <span class="sticker">13</span><div class="title"><div class="en">My Family</div><div class="cn">我的家人</div></div>
+          <span class="sticker">13</span>
+          <div class="strip"><div class="en">My Family</div><div class="cn">我的家人</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -192,7 +202,8 @@
       <a class="cover" href="../p018-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p018.jpg" alt="My Mum" loading="lazy">
-          <span class="sticker">14</span><div class="title"><div class="en">My Mum</div><div class="cn">我的妈妈</div></div>
+          <span class="sticker">14</span>
+          <div class="strip"><div class="en">My Mum</div><div class="cn">我的妈妈</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -201,7 +212,8 @@
       <a class="cover" href="../p019-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p019.jpg" alt="My Dad" loading="lazy">
-          <span class="sticker">15</span><div class="title"><div class="en">My Dad</div><div class="cn">我的爸爸</div></div>
+          <span class="sticker">15</span>
+          <div class="strip"><div class="en">My Dad</div><div class="cn">我的爸爸</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -210,7 +222,8 @@
       <a class="cover" href="../p020-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p020.jpg" alt="My Grandma" loading="lazy">
-          <span class="sticker">16</span><div class="title"><div class="en">My Grandma</div><div class="cn">我的奶奶</div></div>
+          <span class="sticker">16</span>
+          <div class="strip"><div class="en">My Grandma</div><div class="cn">我的奶奶</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -219,7 +232,8 @@
       <a class="cover" href="../p021-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p021.jpg" alt="My Grandpa" loading="lazy">
-          <span class="sticker">17</span><div class="title"><div class="en">My Grandpa</div><div class="cn">我的爷爷</div></div>
+          <span class="sticker">17</span>
+          <div class="strip"><div class="en">My Grandpa</div><div class="cn">我的爷爷</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -228,7 +242,8 @@
       <a class="cover" href="../p022-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p022.jpg" alt="My Sister" loading="lazy">
-          <span class="sticker">18</span><div class="title"><div class="en">My Sister</div><div class="cn">我的妹妹</div></div>
+          <span class="sticker">18</span>
+          <div class="strip"><div class="en">My Sister</div><div class="cn">我的妹妹</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -237,7 +252,8 @@
       <a class="cover" href="../p023-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p023.jpg" alt="My Brother" loading="lazy">
-          <span class="sticker">19</span><div class="title"><div class="en">My Brother</div><div class="cn">我的哥哥</div></div>
+          <span class="sticker">19</span>
+          <div class="strip"><div class="en">My Brother</div><div class="cn">我的哥哥</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -246,7 +262,8 @@
       <a class="cover" href="../p024-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p024.jpg" alt="At Home" loading="lazy">
-          <span class="sticker">20</span><div class="title"><div class="en">At Home</div><div class="cn">在家里</div></div>
+          <span class="sticker">20</span>
+          <div class="strip"><div class="en">At Home</div><div class="cn">在家里</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -255,7 +272,8 @@
       <a class="cover" href="../p025-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p025.jpg" alt="My Room" loading="lazy">
-          <span class="sticker">21</span><div class="title"><div class="en">My Room</div><div class="cn">我的房间</div></div>
+          <span class="sticker">21</span>
+          <div class="strip"><div class="en">My Room</div><div class="cn">我的房间</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -264,7 +282,8 @@
       <a class="cover" href="../p026-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p026.jpg" alt="Helping Mum" loading="lazy">
-          <span class="sticker">22</span><div class="title"><div class="en">Helping Mum</div><div class="cn">帮妈妈</div></div>
+          <span class="sticker">22</span>
+          <div class="strip"><div class="en">Helping Mum</div><div class="cn">帮妈妈</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -273,7 +292,8 @@
       <a class="cover" href="../p027-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p027.jpg" alt="Family Time" loading="lazy">
-          <span class="sticker">23</span><div class="title"><div class="en">Family Time</div><div class="cn">家庭时光</div></div>
+          <span class="sticker">23</span>
+          <div class="strip"><div class="en">Family Time</div><div class="cn">家庭时光</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -282,7 +302,8 @@
       <a class="cover" href="../p028-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p028.jpg" alt="I Love My Family" loading="lazy">
-          <span class="sticker">24</span><div class="title"><div class="en">I Love My Family</div><div class="cn">我爱我家</div></div>
+          <span class="sticker">24</span>
+          <div class="strip"><div class="en">I Love My Family</div><div class="cn">我爱我家</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -297,7 +318,8 @@
       <a class="cover" href="../p003-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p003.jpg" alt="Colors Around Me" loading="lazy">
-          <span class="sticker">25</span><div class="title"><div class="en">Colors Around Me</div><div class="cn">我身边的颜色</div></div>
+          <span class="sticker">25</span>
+          <div class="strip"><div class="en">Colors Around Me</div><div class="cn">我身边的颜色</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -306,7 +328,8 @@
       <a class="cover" href="../p029-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p029.jpg" alt="Red Things" loading="lazy">
-          <span class="sticker">26</span><div class="title"><div class="en">Red Things</div><div class="cn">红色的东西</div></div>
+          <span class="sticker">26</span>
+          <div class="strip"><div class="en">Red Things</div><div class="cn">红色的东西</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -315,7 +338,8 @@
       <a class="cover" href="../p030-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p030.jpg" alt="Blue Sky" loading="lazy">
-          <span class="sticker">27</span><div class="title"><div class="en">Blue Sky</div><div class="cn">蓝色的天空</div></div>
+          <span class="sticker">27</span>
+          <div class="strip"><div class="en">Blue Sky</div><div class="cn">蓝色的天空</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -324,7 +348,8 @@
       <a class="cover" href="../p031-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p031.jpg" alt="Green Trees" loading="lazy">
-          <span class="sticker">28</span><div class="title"><div class="en">Green Trees</div><div class="cn">绿色的树</div></div>
+          <span class="sticker">28</span>
+          <div class="strip"><div class="en">Green Trees</div><div class="cn">绿色的树</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -333,7 +358,8 @@
       <a class="cover" href="../p032-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p032.jpg" alt="Yellow Sun" loading="lazy">
-          <span class="sticker">29</span><div class="title"><div class="en">Yellow Sun</div><div class="cn">黄色的太阳</div></div>
+          <span class="sticker">29</span>
+          <div class="strip"><div class="en">Yellow Sun</div><div class="cn">黄色的太阳</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -342,7 +368,8 @@
       <a class="cover" href="../p033-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p033.jpg" alt="My Rainbow" loading="lazy">
-          <span class="sticker">30</span><div class="title"><div class="en">My Rainbow</div><div class="cn">我的彩虹</div></div>
+          <span class="sticker">30</span>
+          <div class="strip"><div class="en">My Rainbow</div><div class="cn">我的彩虹</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -351,7 +378,8 @@
       <a class="cover" href="../p034-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p034.jpg" alt="Black and White" loading="lazy">
-          <span class="sticker">31</span><div class="title"><div class="en">Black and White</div><div class="cn">黑色和白色</div></div>
+          <span class="sticker">31</span>
+          <div class="strip"><div class="en">Black and White</div><div class="cn">黑色和白色</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -360,7 +388,8 @@
       <a class="cover" href="../p035-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p035.jpg" alt="Pink Flowers" loading="lazy">
-          <span class="sticker">32</span><div class="title"><div class="en">Pink Flowers</div><div class="cn">粉色的花</div></div>
+          <span class="sticker">32</span>
+          <div class="strip"><div class="en">Pink Flowers</div><div class="cn">粉色的花</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -369,7 +398,8 @@
       <a class="cover" href="../p036-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p036.jpg" alt="Orange and Purple" loading="lazy">
-          <span class="sticker">33</span><div class="title"><div class="en">Orange and Purple</div><div class="cn">橙色和紫色</div></div>
+          <span class="sticker">33</span>
+          <div class="strip"><div class="en">Orange and Purple</div><div class="cn">橙色和紫色</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -378,7 +408,8 @@
       <a class="cover" href="../p037-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p037.jpg" alt="Colors at School" loading="lazy">
-          <span class="sticker">34</span><div class="title"><div class="en">Colors at School</div><div class="cn">学校里的颜色</div></div>
+          <span class="sticker">34</span>
+          <div class="strip"><div class="en">Colors at School</div><div class="cn">学校里的颜色</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -387,7 +418,8 @@
       <a class="cover" href="../p038-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p038.jpg" alt="My Favorite Color" loading="lazy">
-          <span class="sticker">35</span><div class="title"><div class="en">My Favorite Color</div><div class="cn">我最喜欢的颜色</div></div>
+          <span class="sticker">35</span>
+          <div class="strip"><div class="en">My Favorite Color</div><div class="cn">我最喜欢的颜色</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -396,7 +428,8 @@
       <a class="cover" href="../p039-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p039.jpg" alt="The Colorful World" loading="lazy">
-          <span class="sticker">36</span><div class="title"><div class="en">The Colorful World</div><div class="cn">多彩的世界</div></div>
+          <span class="sticker">36</span>
+          <div class="strip"><div class="en">The Colorful World</div><div class="cn">多彩的世界</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -411,7 +444,8 @@
       <a class="cover" href="../p004-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p004.jpg" alt="My Body" loading="lazy">
-          <span class="sticker">37</span><div class="title"><div class="en">My Body</div><div class="cn">我的身体</div></div>
+          <span class="sticker">37</span>
+          <div class="strip"><div class="en">My Body</div><div class="cn">我的身体</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -420,7 +454,8 @@
       <a class="cover" href="../p040-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p040.jpg" alt="My Eyes" loading="lazy">
-          <span class="sticker">38</span><div class="title"><div class="en">My Eyes</div><div class="cn">我的眼睛</div></div>
+          <span class="sticker">38</span>
+          <div class="strip"><div class="en">My Eyes</div><div class="cn">我的眼睛</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -429,7 +464,8 @@
       <a class="cover" href="../p041-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p041.jpg" alt="My Hands" loading="lazy">
-          <span class="sticker">39</span><div class="title"><div class="en">My Hands</div><div class="cn">我的手</div></div>
+          <span class="sticker">39</span>
+          <div class="strip"><div class="en">My Hands</div><div class="cn">我的手</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -438,7 +474,8 @@
       <a class="cover" href="../p042-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p042.jpg" alt="Wash My Hands" loading="lazy">
-          <span class="sticker">40</span><div class="title"><div class="en">Wash My Hands</div><div class="cn">洗手</div></div>
+          <span class="sticker">40</span>
+          <div class="strip"><div class="en">Wash My Hands</div><div class="cn">洗手</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -447,7 +484,8 @@
       <a class="cover" href="../p043-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p043.jpg" alt="Brush My Teeth" loading="lazy">
-          <span class="sticker">41</span><div class="title"><div class="en">Brush My Teeth</div><div class="cn">刷牙</div></div>
+          <span class="sticker">41</span>
+          <div class="strip"><div class="en">Brush My Teeth</div><div class="cn">刷牙</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -456,7 +494,8 @@
       <a class="cover" href="../p044-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p044.jpg" alt="Wash My Face" loading="lazy">
-          <span class="sticker">42</span><div class="title"><div class="en">Wash My Face</div><div class="cn">洗脸</div></div>
+          <span class="sticker">42</span>
+          <div class="strip"><div class="en">Wash My Face</div><div class="cn">洗脸</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -465,7 +504,8 @@
       <a class="cover" href="../p045-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p045.jpg" alt="My Hair" loading="lazy">
-          <span class="sticker">43</span><div class="title"><div class="en">My Hair</div><div class="cn">我的头发</div></div>
+          <span class="sticker">43</span>
+          <div class="strip"><div class="en">My Hair</div><div class="cn">我的头发</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -474,7 +514,8 @@
       <a class="cover" href="../p046-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p046.jpg" alt="Get Dressed" loading="lazy">
-          <span class="sticker">44</span><div class="title"><div class="en">Get Dressed</div><div class="cn">穿衣服</div></div>
+          <span class="sticker">44</span>
+          <div class="strip"><div class="en">Get Dressed</div><div class="cn">穿衣服</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -483,7 +524,8 @@
       <a class="cover" href="../p047-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p047.jpg" alt="I Can Jump" loading="lazy">
-          <span class="sticker">45</span><div class="title"><div class="en">I Can Jump</div><div class="cn">我会跳</div></div>
+          <span class="sticker">45</span>
+          <div class="strip"><div class="en">I Can Jump</div><div class="cn">我会跳</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -492,7 +534,8 @@
       <a class="cover" href="../p048-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p048.jpg" alt="Healthy Me" loading="lazy">
-          <span class="sticker">46</span><div class="title"><div class="en">Healthy Me</div><div class="cn">健康的我</div></div>
+          <span class="sticker">46</span>
+          <div class="strip"><div class="en">Healthy Me</div><div class="cn">健康的我</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -501,7 +544,8 @@
       <a class="cover" href="../p049-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p049.jpg" alt="Good Morning" loading="lazy">
-          <span class="sticker">47</span><div class="title"><div class="en">Good Morning</div><div class="cn">早上好</div></div>
+          <span class="sticker">47</span>
+          <div class="strip"><div class="en">Good Morning</div><div class="cn">早上好</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -510,7 +554,8 @@
       <a class="cover" href="../p050-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p050.jpg" alt="Good Night" loading="lazy">
-          <span class="sticker">48</span><div class="title"><div class="en">Good Night</div><div class="cn">晚安</div></div>
+          <span class="sticker">48</span>
+          <div class="strip"><div class="en">Good Night</div><div class="cn">晚安</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -525,7 +570,8 @@
       <a class="cover" href="../p005-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p005.jpg" alt="Cute Animals" loading="lazy">
-          <span class="sticker">49</span><div class="title"><div class="en">Cute Animals</div><div class="cn">可爱的小动物</div></div>
+          <span class="sticker">49</span>
+          <div class="strip"><div class="en">Cute Animals</div><div class="cn">可爱的小动物</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -534,7 +580,8 @@
       <a class="cover" href="../p051-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p051.jpg" alt="My Cat" loading="lazy">
-          <span class="sticker">50</span><div class="title"><div class="en">My Cat</div><div class="cn">我的猫</div></div>
+          <span class="sticker">50</span>
+          <div class="strip"><div class="en">My Cat</div><div class="cn">我的猫</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -543,7 +590,8 @@
       <a class="cover" href="../p052-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p052.jpg" alt="My Dog" loading="lazy">
-          <span class="sticker">51</span><div class="title"><div class="en">My Dog</div><div class="cn">我的狗</div></div>
+          <span class="sticker">51</span>
+          <div class="strip"><div class="en">My Dog</div><div class="cn">我的狗</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -552,7 +600,8 @@
       <a class="cover" href="../p053-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p053.jpg" alt="Birds Can Fly" loading="lazy">
-          <span class="sticker">52</span><div class="title"><div class="en">Birds Can Fly</div><div class="cn">鸟儿会飞</div></div>
+          <span class="sticker">52</span>
+          <div class="strip"><div class="en">Birds Can Fly</div><div class="cn">鸟儿会飞</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -561,7 +610,8 @@
       <a class="cover" href="../p054-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p054.jpg" alt="Fish Can Swim" loading="lazy">
-          <span class="sticker">53</span><div class="title"><div class="en">Fish Can Swim</div><div class="cn">鱼儿会游泳</div></div>
+          <span class="sticker">53</span>
+          <div class="strip"><div class="en">Fish Can Swim</div><div class="cn">鱼儿会游泳</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -570,7 +620,8 @@
       <a class="cover" href="../p055-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p055.jpg" alt="Rabbits" loading="lazy">
-          <span class="sticker">54</span><div class="title"><div class="en">Rabbits</div><div class="cn">兔子</div></div>
+          <span class="sticker">54</span>
+          <div class="strip"><div class="en">Rabbits</div><div class="cn">兔子</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -579,7 +630,8 @@
       <a class="cover" href="../p056-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p056.jpg" alt="Ducks on the Farm" loading="lazy">
-          <span class="sticker">55</span><div class="title"><div class="en">Ducks on the Farm</div><div class="cn">农场里的鸭子</div></div>
+          <span class="sticker">55</span>
+          <div class="strip"><div class="en">Ducks on the Farm</div><div class="cn">农场里的鸭子</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -588,7 +640,8 @@
       <a class="cover" href="../p057-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p057.jpg" alt="Big Elephants" loading="lazy">
-          <span class="sticker">56</span><div class="title"><div class="en">Big Elephants</div><div class="cn">大象</div></div>
+          <span class="sticker">56</span>
+          <div class="strip"><div class="en">Big Elephants</div><div class="cn">大象</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -597,7 +650,8 @@
       <a class="cover" href="../p058-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p058.jpg" alt="Monkeys" loading="lazy">
-          <span class="sticker">57</span><div class="title"><div class="en">Monkeys</div><div class="cn">猴子</div></div>
+          <span class="sticker">57</span>
+          <div class="strip"><div class="en">Monkeys</div><div class="cn">猴子</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -606,7 +660,8 @@
       <a class="cover" href="../p059-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p059.jpg" alt="Pandas" loading="lazy">
-          <span class="sticker">58</span><div class="title"><div class="en">Pandas</div><div class="cn">熊猫</div></div>
+          <span class="sticker">58</span>
+          <div class="strip"><div class="en">Pandas</div><div class="cn">熊猫</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -615,7 +670,8 @@
       <a class="cover" href="../p060-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p060.jpg" alt="At the Zoo" loading="lazy">
-          <span class="sticker">59</span><div class="title"><div class="en">At the Zoo</div><div class="cn">在动物园</div></div>
+          <span class="sticker">59</span>
+          <div class="strip"><div class="en">At the Zoo</div><div class="cn">在动物园</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -624,7 +680,8 @@
       <a class="cover" href="../p061-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p061.jpg" alt="I Love Animals" loading="lazy">
-          <span class="sticker">60</span><div class="title"><div class="en">I Love Animals</div><div class="cn">我爱动物</div></div>
+          <span class="sticker">60</span>
+          <div class="strip"><div class="en">I Love Animals</div><div class="cn">我爱动物</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -639,7 +696,8 @@
       <a class="cover" href="../p006-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p006.jpg" alt="Yummy Fruit" loading="lazy">
-          <span class="sticker">61</span><div class="title"><div class="en">Yummy Fruit</div><div class="cn">好吃的水果</div></div>
+          <span class="sticker">61</span>
+          <div class="strip"><div class="en">Yummy Fruit</div><div class="cn">好吃的水果</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -648,7 +706,8 @@
       <a class="cover" href="../p062-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p062.jpg" alt="Apples and Bananas" loading="lazy">
-          <span class="sticker">62</span><div class="title"><div class="en">Apples and Bananas</div><div class="cn">苹果和香蕉</div></div>
+          <span class="sticker">62</span>
+          <div class="strip"><div class="en">Apples and Bananas</div><div class="cn">苹果和香蕉</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -657,7 +716,8 @@
       <a class="cover" href="../p063-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p063.jpg" alt="I Like Rice" loading="lazy">
-          <span class="sticker">63</span><div class="title"><div class="en">I Like Rice</div><div class="cn">我喜欢米饭</div></div>
+          <span class="sticker">63</span>
+          <div class="strip"><div class="en">I Like Rice</div><div class="cn">我喜欢米饭</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -666,7 +726,8 @@
       <a class="cover" href="../p064-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p064.jpg" alt="Milk and Eggs" loading="lazy">
-          <span class="sticker">64</span><div class="title"><div class="en">Milk and Eggs</div><div class="cn">牛奶和鸡蛋</div></div>
+          <span class="sticker">64</span>
+          <div class="strip"><div class="en">Milk and Eggs</div><div class="cn">牛奶和鸡蛋</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -675,7 +736,8 @@
       <a class="cover" href="../p065-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p065.jpg" alt="Vegetables" loading="lazy">
-          <span class="sticker">65</span><div class="title"><div class="en">Vegetables</div><div class="cn">蔬菜</div></div>
+          <span class="sticker">65</span>
+          <div class="strip"><div class="en">Vegetables</div><div class="cn">蔬菜</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -684,7 +746,8 @@
       <a class="cover" href="../p066-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p066.jpg" alt="Yummy Noodles" loading="lazy">
-          <span class="sticker">66</span><div class="title"><div class="en">Yummy Noodles</div><div class="cn">美味的面条</div></div>
+          <span class="sticker">66</span>
+          <div class="strip"><div class="en">Yummy Noodles</div><div class="cn">美味的面条</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -693,7 +756,8 @@
       <a class="cover" href="../p067-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p067.jpg" alt="Drink Water" loading="lazy">
-          <span class="sticker">67</span><div class="title"><div class="en">Drink Water</div><div class="cn">喝水</div></div>
+          <span class="sticker">67</span>
+          <div class="strip"><div class="en">Drink Water</div><div class="cn">喝水</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -702,7 +766,8 @@
       <a class="cover" href="../p068-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p068.jpg" alt="Breakfast Time" loading="lazy">
-          <span class="sticker">68</span><div class="title"><div class="en">Breakfast Time</div><div class="cn">早餐时间</div></div>
+          <span class="sticker">68</span>
+          <div class="strip"><div class="en">Breakfast Time</div><div class="cn">早餐时间</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -711,7 +776,8 @@
       <a class="cover" href="../p069-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p069.jpg" alt="At the Table" loading="lazy">
-          <span class="sticker">69</span><div class="title"><div class="en">At the Table</div><div class="cn">在餐桌边</div></div>
+          <span class="sticker">69</span>
+          <div class="strip"><div class="en">At the Table</div><div class="cn">在餐桌边</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -720,7 +786,8 @@
       <a class="cover" href="../p070-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p070.jpg" alt="Sweet Grapes" loading="lazy">
-          <span class="sticker">70</span><div class="title"><div class="en">Sweet Grapes</div><div class="cn">甜葡萄</div></div>
+          <span class="sticker">70</span>
+          <div class="strip"><div class="en">Sweet Grapes</div><div class="cn">甜葡萄</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -729,7 +796,8 @@
       <a class="cover" href="../p071-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p071.jpg" alt="Oranges" loading="lazy">
-          <span class="sticker">71</span><div class="title"><div class="en">Oranges</div><div class="cn">橙子</div></div>
+          <span class="sticker">71</span>
+          <div class="strip"><div class="en">Oranges</div><div class="cn">橙子</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
@@ -738,7 +806,8 @@
       <a class="cover" href="../p072-flow/">
         <div class="spine"></div><div class="pages"></div>
         <div class="face"><img src="thumbs/p072.jpg" alt="Healthy Food" loading="lazy">
-          <span class="sticker">72</span><div class="title"><div class="en">Healthy Food</div><div class="cn">健康食物</div></div>
+          <span class="sticker">72</span>
+          <div class="strip"><div class="en">Healthy Food</div><div class="cn">健康食物</div></div>
         </div>
       </a>
       <div class="bkshadow"></div>
