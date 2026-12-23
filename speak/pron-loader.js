@@ -1,11 +1,14 @@
-// Pronunciada 模型组合预加载（l 2026-12-21 定版）：
-// ①跟读页/完整版路径停留时后台低优先级预下载（静默、saveData/2G 不抢流量）；
-// ②口语页打开先查缓存，有则直接初始化、无则立刻下载并显示进度，下完自动初始化；
-// ③只下一次：模型与语言包都进 Cache Storage（缓存名与 pronunciada 官方
+// Pronunciada 模型组合预加载（l 2026-12-21 定版；2026-12-23 改分片续传）：
+// ①跟读页/完整版路径停留时后台预下载（静默、saveData/2G 不抢流量），页面一打开就
+//   起步（旧版等 requestIdleCallback 起步晚、整份下完才入缓存，中途切页全作废——
+//   2026-12-23 日志实证：跟读页下了 13~16MB 中断、口语页又整份重下）；
+// ②分片续传：每 4MB 一片、下完一片存一片（独立 chunks 缓存），跨页面/跨次打开
+//   都能接着下；全部到齐后组装成整份写入主缓存，引擎按 URL 直接命中；
+// ③口语页打开先查缓存，有则直接初始化、无则接着下并显示进度，下完自动初始化；
+// ④只下一次：模型与语言包都进 Cache Storage（缓存名与 pronunciada 官方
 //   WASM 包 index.mjs 内的 CACHE 常量对齐，createScorer 会直接命中）。
 // 模型源：同源托管（2026-12-21 l 23:11 紧急修：HF 源国内下不动、真机卡 0%）。
-// 模型文件就放在本脚本同目录的 models/ 下（随仓库走 GitHub Pages 同源）：
-// 页面能打开，模型就能下。源仍是常量：备案后迁自有 CDN 只改下面两行
+// 模型文件就放在本脚本同目录的 models/ 下：页面能打开，模型就能下。
 //（缓存按 URL 命中，换源后会重新下载一次，属预期）。
 'use strict';
 (function () {
@@ -14,8 +17,13 @@
   var MODEL_URL = SCRIPT_BASE + 'models/model.onnx';            // 约 52MB，全语言共用
   var BUNDLE_URL = SCRIPT_BASE + 'models/pronunciada-en.bin';    // 英语语言包
   var CACHE_NAME = 'pronunciada-1';                      // 与官方 index.mjs 的 CACHE 对齐，勿改
+  var CHUNK_CACHE = 'pron-chunks-1';                     // 分片暂存（组装后清空）
+  var CHUNK = 4 * 1024 * 1024;                           // 4MB 一片
 
   function urls() { return [MODEL_URL, BUNDLE_URL]; }
+  // 分片缓存键必须用 query 不能用 fragment：Cache API 会剥掉 URL 的 # 片段，
+  // 13 片会塌成同一个键互相覆盖（2026-12-23 本地实测：组装长度对不上）。
+  function chunkKey(url, i) { return url + '?pronchunk=' + i; }
 
   // 缓存留不住的环境（配额/浏览器策略清缓存等）：写入后读回校验，写不进就打标，
   // 24 小时内不再反复下载烧流量（2026-12-23 主窗口急件：l 反馈「一直在下」）。
@@ -50,9 +58,9 @@
     } catch (e) { return false; }
   }
 
-  // 把一个文件下进缓存（已有则跳过）；onProgress(loaded,total) 按字节汇报（两文件合计由调用方聚合）
-  // 返回 false = 本环境缓存不可用（caches 缺失/写入读回失败），调用方应停止缓存路径。
-  async function fetchToCache(url, onProgress) {
+  // 整份流式下载入主缓存（分片不可用时的回退路径：HEAD 失败/服务器不回 206）。
+  // 返回 false = 本环境缓存不可用，调用方应停止缓存路径。
+  async function fetchWhole(url, onProgress) {
     var cache;
     try { cache = await caches.open(CACHE_NAME); }
     catch (e) { markCacheBroken(); return false; }
@@ -80,13 +88,76 @@
     }
     var out = new Uint8Array(got), at = 0;
     parts.forEach(function (p) { out.set(p, at); at += p.length; });
-    // 注意：GitHub Pages 对模型文件开 gzip，content-length 是压缩后大小、流里是
-    // 解压后字节，got 恒大于 total——旧条件 got===total 永不成立、缓存永远写不进，
-    // 导致每次打开都重下（2026-12-22 l 实测+复现后定位）。完整性只看 got>=total。
+    // 注意：gzip 托管下 content-length 是压缩后大小、流里是解压后字节，got 恒大于
+    // total——完整性只看 got>=total（2026-12-22 定位的旧坑，勿改回 ===）。
     if (!total || got >= total) {
       try { await cache.put(url, new Response(out.slice())); } catch (e) { markCacheBroken(); return false; }
       if (!(await verifyPut(cache, url, got))) { markCacheBroken(); return false; }
     }
+    return true;
+  }
+
+  // 分片续传：缺哪片下哪片，每片落 chunks 缓存；全齐后组装进主缓存并清片。
+  // onProgress(loadedBytes, totalBytes, url)，loaded 含此前已下好的片。
+  async function fetchChunked(url, onProgress) {
+    var main;
+    try { main = await caches.open(CACHE_NAME); }
+    catch (e) { markCacheBroken(); return false; }
+    if (await main.match(url)) {
+      if (onProgress) onProgress(1, 1, url);
+      return true;
+    }
+    var total = 0;
+    try {
+      var hr = await fetch(url, { method: 'HEAD', mode: 'cors', credentials: 'omit' });
+      if (hr.ok) total = Number(hr.headers.get('content-length')) || 0;
+    } catch (e) { /* HEAD 不通走回退 */ }
+    if (!total) return fetchWhole(url, onProgress);
+    var cc;
+    try { cc = await caches.open(CHUNK_CACHE); }
+    catch (e) { markCacheBroken(); return false; }
+    var n = Math.ceil(total / CHUNK), i, have = 0;
+    var missing = [];
+    for (i = 0; i < n; i++) {
+      if (await cc.match(chunkKey(url, i))) have++;
+      else missing.push(i);
+    }
+    if (onProgress) onProgress(Math.min(total, have * CHUNK), total, url);
+    // 4 路并行下缺片（l 2026-12-23 定：压下载时长，目标 10–30 秒；单路顺序下
+    // 吃不满带宽）。任一片回非 206 说明服务器不支持分片，停并行走整份回退。
+    var CONC = 4, cursor = 0, fallback = false, broken = false;
+    async function worker() {
+      while (!fallback && !broken) {
+        var idx = missing[cursor++];
+        if (idx === undefined) return;
+        var start = idx * CHUNK, end = Math.min(total, start + CHUNK) - 1;
+        var resp = await fetch(url, { headers: { Range: 'bytes=' + start + '-' + end }, mode: 'cors', credentials: 'omit' });
+        if (resp.status !== 206) { fallback = true; return; }
+        var buf = await resp.arrayBuffer();
+        if (buf.byteLength !== end - start + 1) throw new Error('chunk size mismatch ' + url + ' #' + idx);
+        try { await cc.put(chunkKey(url, idx), new Response(buf)); }
+        catch (e) { broken = true; return; }
+        have++;
+        if (onProgress) onProgress(Math.min(total, have * CHUNK), total, url);
+      }
+    }
+    var workers = [];
+    for (i = 0; i < Math.min(CONC, missing.length); i++) workers.push(worker());
+    await Promise.all(workers);
+    if (broken) { markCacheBroken(); return false; }
+    if (fallback) return fetchWhole(url, onProgress);   // 不支持分片，回退整份
+    var out = new Uint8Array(total), at = 0;
+    for (i = 0; i < n; i++) {
+      var hit = await cc.match(chunkKey(url, i));
+      if (!hit) throw new Error('chunk lost ' + url + ' #' + i);
+      var b = new Uint8Array(await hit.arrayBuffer());
+      out.set(b, at); at += b.byteLength;
+    }
+    if (at !== total) throw new Error('assemble mismatch ' + url);
+    try { await main.put(url, new Response(out.slice())); } catch (e) { markCacheBroken(); return false; }
+    if (!(await verifyPut(main, url, total))) { markCacheBroken(); return false; }
+    for (i = 0; i < n; i++) { try { await cc.delete(chunkKey(url, i)); } catch (e) { /* 忽略 */ } }
+    if (onProgress) onProgress(total, total, url);
     return true;
   }
 
@@ -104,7 +175,7 @@
       if (onProgress) onProgress(n ? (done + sum) / urls().length : 0);
     }
     for (var i = 0; i < urls().length; i++) {
-      var ok = await fetchToCache(urls()[i], function (l, t, u) { agg(u, l, t); });
+      var ok = await fetchChunked(urls()[i], function (l, t, u) { agg(u, l, t); });
       if (!ok) return false;
       done++;
     }
@@ -130,19 +201,44 @@
   }
 
   // 跨页面下载锁：多个跟读页同时开着时只让一个下，其余跳过（日志实证：同机
-  // 6 分钟内两整份 52MB 并行重下）。锁 10 分钟过期，防一页关掉后锁死。
+  // 6 分钟内两整份 52MB 并行重下）。锁的释放方式见 acquireDownload。
+  // 分片续传后锁的语义放宽：持锁页关掉，下一页凭已存分片接着下，不浪费。
   var LOCK_KEY = 'pron-dl-lock';
-  function takeLock() {
+  function dropLock() { try { localStorage.removeItem(LOCK_KEY); } catch (e) { /* 忽略 */ } }
+  // 取下载锁，成功返回释放函数、被占用返回 null（Promise）。
+  // 优先 Web Locks：页面关掉锁自动释放——旧版时间戳锁关页不释放，重开的页面
+  // 被自己留下的锁挡满 10 分钟、续传无从谈起（2026-12-23 本地实测实锤）。
+  // 不支持 Web Locks 的环境回退时间戳锁：25 秒过期 + 8 秒心跳续期，关页后
+  // 最多 25 秒下一页就能接上。
+  function acquireDownload() {
+    if (navigator.locks && navigator.locks.request) {
+      return new Promise(function (resolve) {
+        var settled = false;
+        navigator.locks.request(LOCK_KEY, { ifAvailable: true }, function (lock) {
+          if (!lock) { settled = true; resolve(null); return Promise.resolve(); }
+          return new Promise(function (holdRelease) {
+            settled = true;
+            resolve(function () { holdRelease(); });
+          });
+        }).catch(function () { if (!settled) resolve(null); });
+      });
+    }
     try {
       var t = Number(localStorage.getItem(LOCK_KEY) || 0);
-      if (t && Date.now() - t < 10 * 60 * 1000) return false;
+      if (t && Date.now() - t < 25 * 1000) return Promise.resolve(null);
       localStorage.setItem(LOCK_KEY, String(Date.now()));
-      return true;
-    } catch (e) { return true; }
+      var iv = setInterval(function () {
+        try { localStorage.setItem(LOCK_KEY, String(Date.now())); } catch (e) { /* 忽略 */ }
+      }, 8000);
+      return Promise.resolve(function () { clearInterval(iv); dropLock(); });
+    } catch (e) {
+      return Promise.resolve(function () { /* 无痕等环境：无锁直下 */ });
+    }
   }
-  function dropLock() { try { localStorage.removeItem(LOCK_KEY); } catch (e) { /* 忽略 */ } }
 
-  // 预加载（跟读页用）：无口语入口直接不下；低优先级、静默失败；省流模式/2G 跳过
+  // 预加载（跟读页用）：无口语入口直接不下；静默失败；省流模式/2G 跳过。
+  // 起步时机（2026-12-23 改）：页面 load 后约 0.8 秒就开下——旧版等空闲回调，
+  // 跟读页停留时间本就不长，等空闲等于没下完就走人。
   function preload() {
     try {
       if (cacheBroken()) return;
@@ -152,10 +248,27 @@
       if (/2g/.test(conn.effectiveType || '')) return;
       cached().then(function (has) {
         if (has) return;
-        if (!takeLock()) return;
-        var run = function () { ensureCached(null).then(dropLock, dropLock); };
-        if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 8000 });
-        else setTimeout(run, 3000);
+        var started = false;
+        var attempt = function (n) {
+          acquireDownload().then(function (release) {
+            if (!release) {
+              // 别的页面正在下：30 秒后回看，还没齐就接手（对方可能已关页）
+              if (n < 2) setTimeout(function () {
+                cached().then(function (h) { if (!h) attempt(n + 1); });
+              }, 30000);
+              return;
+            }
+            ensureCached(null).then(release, release);
+          });
+        };
+        var run = function () {
+          if (started) return; started = true;
+          attempt(0);
+        };
+        if (document.readyState === 'complete') setTimeout(run, 800);
+        else window.addEventListener('load', function () { setTimeout(run, 800); });
+        // 兜底：load 事件异常不来时 6 秒后也起步（分片不怕重复起步，缺片才下）
+        setTimeout(run, 6000);
       });
     } catch (e) { /* 静默 */ }
   }
