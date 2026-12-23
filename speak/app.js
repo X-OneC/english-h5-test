@@ -25,6 +25,7 @@
   // 标题区走数据（大标题=课名；标题下无副题/说明行，2026-12-21 l 定减法，模式说明靠句子区任务标签）
   const titleEl = document.getElementById('spkTitle');
   if (titleEl) titleEl.textContent = L.title;
+  document.title = '口语训练 · ' + L.title;
   // 底部条是唯一操作面（我来读/听带读/听我的/上下句），作用于当前句；
   // els[i].mic 等引用统一指向条上按钮，录音链的文案/状态切换因此自动落在条上。
   // 录音入口全局唯一（2026-12-21 l 定）：反馈区不再放再录/再读按钮，重读只走这里。
