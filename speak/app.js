@@ -45,7 +45,7 @@
     if (prevBtn) prevBtn.classList.toggle('off', curIdx === 0);
     if (nextBtn) {
       nextBtn.classList.toggle('off', onSummary);
-      nextBtn.textContent = (!onSummary && curIdx === els.length - 1) ? '看小结 →' : '下一句 →';
+      nextBtn.textContent = (!onSummary && curIdx === els.length - 1) ? '看小结' : '下一句';
     }
     if (!onSummary) {
       // 先试后帮（2026-12-21 l 定）：每句没尝试过之前，听带读锁住（置灰+真禁用），
