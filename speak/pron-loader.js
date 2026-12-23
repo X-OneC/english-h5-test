@@ -10,6 +10,13 @@
 // 模型源：同源托管（2026-12-21 l 23:11 紧急修：HF 源国内下不动、真机卡 0%）。
 // 模型文件就放在本脚本同目录的 models/ 下：页面能打开，模型就能下。
 //（缓存按 URL 命中，换源后会重新下载一次，属预期）。
+// 2026-12-23 接阿里云 OSS（l 拍板）：下载走 OSS 私有桶的 30 分钟签名地址
+// （ECS 带宽实测 300–400KB/s、全程 2 分 45 秒，突破不了；OSS 目标 10–30 秒）。
+// 关键解耦：缓存键与引擎取址永远用下面的规范 URL（MODEL_URL/BUNDLE_URL，
+// 与旧版一字不变，老用户已缓存的 62MB 继续命中）；签名地址只在 loader
+// 内部发网络请求用、绝不进 Cache Storage——引擎（vendor index.mjs 的
+// download()）按传入 URL 原样查缓存，若把每次都不同的签名地址传给它，
+// 「只下一次」会被打碎。领签失败自动回退规范 URL 同源直下（ECS 文件保留）。
 'use strict';
 (function () {
   var SCRIPT_BASE = (document.currentScript && document.currentScript.src)
@@ -21,6 +28,48 @@
   var CHUNK = 4 * 1024 * 1024;                           // 4MB 一片
 
   function urls() { return [MODEL_URL, BUNDLE_URL]; }
+
+  // ===== OSS 签名取址（2026-12-23）：向 ECS 上的签名服务领短时地址 =====
+  // 签名服务由 nginx 反代在站点根 /api/model-sign（RAM 角色签发、按 IP 限频）。
+  var SIGN_API = SCRIPT_BASE.replace(/speak\/?$/, '') + 'api/model-sign';
+  var SIGN_MARGIN = 5 * 60 * 1000;               // 过期前 5 分钟视为不可用
+  var signCache = null;                          // {model:{url,size}, bundle:{url,size}, expiresAt(ms)}
+  var signPromise = null;
+  function getSign(force) {
+    if (force) signCache = null;
+    else if (signCache && signCache.expiresAt - Date.now() > SIGN_MARGIN) return Promise.resolve(signCache);
+    if (signPromise) return signPromise;
+    signPromise = (async function () {
+      try {
+        var resp = await fetch(SIGN_API, { mode: 'cors', credentials: 'omit' });
+        if (!resp.ok) throw new Error('sign ' + resp.status);
+        var j = await resp.json();
+        if (!j.model || !j.model.url || !j.bundle || !j.bundle.url) throw new Error('sign shape');
+        signCache = {
+          model: j.model, bundle: j.bundle,
+          expiresAt: j.expiresAt ? j.expiresAt * 1000 : Date.now() + 25 * 60 * 1000,
+        };
+        return signCache;
+      } catch (e) { signCache = null; return null; }
+      finally { signPromise = null; }
+    })();
+    return signPromise;
+  }
+  function signEntryFor(sign, url) {
+    if (!sign) return null;
+    return url === MODEL_URL ? sign.model : (url === BUNDLE_URL ? sign.bundle : null);
+  }
+  // 本次网络请求实际用的地址：有签名用签名，没有（服务未就绪/领签失败）回退规范 URL。
+  async function downloadUrlFor(url, forceSign) {
+    var entry = signEntryFor(await getSign(forceSign), url);
+    return entry ? entry.url : url;
+  }
+  // 签名服务回包里带的文件大小（部署时核定的常量）：省掉一次 HEAD，
+  // 且 HEAD 一个 GET 签名地址在 OSS 上口径不稳，不依赖它。
+  async function knownSize(url) {
+    var entry = signEntryFor(await getSign(false), url);
+    return entry && entry.size ? Number(entry.size) : 0;
+  }
   // 分片缓存键必须用 query 不能用 fragment：Cache API 会剥掉 URL 的 # 片段，
   // 13 片会塌成同一个键互相覆盖（2026-12-23 本地实测：组装长度对不上）。
   function chunkKey(url, i) { return url + '?pronchunk=' + i; }
@@ -68,7 +117,12 @@
       if (onProgress) onProgress(1, 1, url);
       return true;
     }
-    var resp = await fetch(url, { mode: 'cors', credentials: 'omit' });
+    var dl = await downloadUrlFor(url, false);
+    var resp = await fetch(dl, { mode: 'cors', credentials: 'omit' });
+    if (resp.status === 403 && dl !== url) {           // 签名过期：重领一次再下
+      dl = await downloadUrlFor(url, true);
+      resp = await fetch(dl, { mode: 'cors', credentials: 'omit' });
+    }
     if (!resp.ok) throw new Error('download ' + url + ' -> ' + resp.status);
     var total = Number(resp.headers.get('content-length')) || 0;
     if (!resp.body || !resp.body.getReader) {
@@ -107,11 +161,14 @@
       if (onProgress) onProgress(1, 1, url);
       return true;
     }
-    var total = 0;
-    try {
-      var hr = await fetch(url, { method: 'HEAD', mode: 'cors', credentials: 'omit' });
-      if (hr.ok) total = Number(hr.headers.get('content-length')) || 0;
-    } catch (e) { /* HEAD 不通走回退 */ }
+    var total = await knownSize(url);                   // 签名回包带大小，免 HEAD
+    var dl = await downloadUrlFor(url, false);          // 实际下载地址（签名或回退规范 URL）
+    if (!total) {
+      try {
+        var hr = await fetch(dl, { method: 'HEAD', mode: 'cors', credentials: 'omit' });
+        if (hr.ok) total = Number(hr.headers.get('content-length')) || 0;
+      } catch (e) { /* HEAD 不通走回退 */ }
+    }
     if (!total) return fetchWhole(url, onProgress);
     var cc;
     try { cc = await caches.open(CHUNK_CACHE); }
@@ -138,12 +195,20 @@
       for (var k in inflight) sum += inflight[k];
       onProgress(Math.min(total, sum), total, url);
     }
+    var signRefreshed = false;                          // 一轮下载最多重领一次签名
     async function worker() {
       while (!fallback && !broken) {
         var idx = missing[cursor++];
         if (idx === undefined) return;
         var start = idx * CHUNK, end = Math.min(total, start + CHUNK) - 1;
-        var resp = await fetch(url, { headers: { Range: 'bytes=' + start + '-' + end }, mode: 'cors', credentials: 'omit' });
+        var range = { Range: 'bytes=' + start + '-' + end };
+        var resp = await fetch(dl, { headers: range, mode: 'cors', credentials: 'omit' });
+        if (resp.status === 403 && dl !== url && !signRefreshed) {
+          // 签名在下载途中过期：重领后只重试本片，分片键按规范 URL 不受影响
+          signRefreshed = true;
+          dl = await downloadUrlFor(url, true);
+          resp = await fetch(dl, { headers: range, mode: 'cors', credentials: 'omit' });
+        }
         if (resp.status !== 206) { fallback = true; return; }
         var buf;
         if (resp.body && resp.body.getReader) {
@@ -333,6 +398,7 @@
   window.PronLoader = {
     MODEL_URL: MODEL_URL, BUNDLE_URL: BUNDLE_URL, CACHE_NAME: CACHE_NAME,
     cached: cached, ensureCached: ensureCached, preload: preload, hasSpeakEntry: hasSpeakEntry, cacheBroken: cacheBroken,
+    getSign: getSign,
     pillShow: pillShow, pillHide: pillHide, pillError: pillError,
   };
 })();
