@@ -62,7 +62,23 @@
   // 本次网络请求实际用的地址：有签名用签名，没有（服务未就绪/领签失败）回退规范 URL。
   async function downloadUrlFor(url, forceSign) {
     var entry = signEntryFor(await getSign(forceSign), url);
+    if (entry) statSrc = 'oss';
     return entry ? entry.url : url;
+  }
+
+  // ===== 下载埋点（2026-12-23 l 令「自己想办法测试、或者埋点」）：下载结果以
+  // 信标回传站点 /api/model-stat（nginx 单独记日志），Muse 读日志对账真实
+  // 时长与来源，不再让用户开控制台配合测试。埋点失败绝不影响下载本身。
+  var STAT_API = SCRIPT_BASE.replace(/speak\/?$/, '') + 'api/model-stat';
+  var statSrc = 'ecs';                       // 本页任一文件走过签名地址即记 oss
+  var statSent = {};
+  function stat(q) {
+    if (statSent[q]) return; statSent[q] = 1;
+    try {
+      var u = STAT_API + '?' + q + '&ua=' + encodeURIComponent((navigator.userAgent || '').slice(0, 60));
+      if (navigator.sendBeacon) navigator.sendBeacon(u);
+      else fetch(u, { mode: 'no-cors', credentials: 'omit', keepalive: true }).catch(function () {});
+    } catch (e) { /* 静默 */ }
   }
   // 签名服务回包里带的文件大小（部署时核定的常量）：省掉一次 HEAD，
   // 且 HEAD 一个 GET 签名地址在 OSS 上口径不稳，不依赖它。
@@ -259,6 +275,8 @@
   async function ensureCached(onProgress) {
     if (cacheBroken()) return false;
     await persistStorage();
+    if (await cached()) { stat('ev=hit'); return true; }   // 已缓存：记一次命中，不走网络
+    var statT0 = Date.now();
     var done = 0;
     var per = {};
     function agg(url, loaded, total) {
@@ -275,7 +293,9 @@
       done++;
     }
     if (onProgress) onProgress(1);
-    return cached();
+    var okAll = await cached();
+    if (okAll) stat('ev=done&sec=' + ((Date.now() - statT0) / 1000).toFixed(1) + '&src=' + statSrc);
+    return okAll;
   }
 
   // 页面有没有口语版入口（l 2026-12-21 定）：有入口才预下载——完整版跟读页带
