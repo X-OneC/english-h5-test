@@ -53,7 +53,7 @@ window.SPK_LESSON_DATA["p032"] = {
       "en": "The sun is yellow and warm.",
       "seg": [
         0.3,
-        2.22
+        3.148
       ],
       "wseg": [
         [
@@ -86,8 +86,8 @@ window.SPK_LESSON_DATA["p032"] = {
       "cn": "它照耀着学校。",
       "en": "It shines over the school.",
       "seg": [
-        3.12,
-        4.88
+        4.048,
+        6.298
       ],
       "wseg": [
         [
@@ -116,8 +116,8 @@ window.SPK_LESSON_DATA["p032"] = {
       "cn": "黄色的香蕉很好吃。",
       "en": "Yellow bananas are yummy.",
       "seg": [
-        5.78,
-        7.54
+        7.198,
+        9.45
       ],
       "wseg": [
         [
@@ -142,8 +142,8 @@ window.SPK_LESSON_DATA["p032"] = {
       "cn": "我的小黄鸭又小又可爱。",
       "en": "My yellow duck is small and cute.",
       "seg": [
-        8.44,
-        10.68
+        10.35,
+        13.288
       ],
       "wseg": [
         [
@@ -180,8 +180,8 @@ window.SPK_LESSON_DATA["p032"] = {
       "cn": "我今天戴一顶黄帽子。",
       "en": "I wear a yellow hat today.",
       "seg": [
-        11.58,
-        13.34
+        14.188,
+        16.527
       ],
       "wseg": [
         [
@@ -214,8 +214,8 @@ window.SPK_LESSON_DATA["p032"] = {
       "cn": "黄色明亮又快乐。",
       "en": "Yellow is bright and happy.",
       "seg": [
-        14.24,
-        16.32
+        17.427,
+        19.934
       ],
       "wseg": [
         [
