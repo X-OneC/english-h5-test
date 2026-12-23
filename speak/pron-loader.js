@@ -126,6 +126,18 @@
     // 4 路并行下缺片（l 2026-12-23 定：压下载时长，目标 10–30 秒；单路顺序下
     // 吃不满带宽）。任一片回非 206 说明服务器不支持分片，停并行走整份回退。
     var CONC = 4, cursor = 0, fallback = false, broken = false;
+    // 进度按字节实时报：整片完成才跳格的话，第一片落下前一直显示 0%，用户会
+    // 以为卡死（2026-12-23 l 真机截图实锤：下了半分钟还 0%）。completed 是已
+    // 落片字节，inflight 是各路在途字节，合计即实时进度。
+    var completed = 0;
+    for (i = 0; i < n; i++) { if (missing.indexOf(i) === -1) completed += Math.min(CHUNK, total - i * CHUNK); }
+    var inflight = {};
+    function report() {
+      if (!onProgress) return;
+      var sum = completed;
+      for (var k in inflight) sum += inflight[k];
+      onProgress(Math.min(total, sum), total, url);
+    }
     async function worker() {
       while (!fallback && !broken) {
         var idx = missing[cursor++];
@@ -133,12 +145,28 @@
         var start = idx * CHUNK, end = Math.min(total, start + CHUNK) - 1;
         var resp = await fetch(url, { headers: { Range: 'bytes=' + start + '-' + end }, mode: 'cors', credentials: 'omit' });
         if (resp.status !== 206) { fallback = true; return; }
-        var buf = await resp.arrayBuffer();
+        var buf;
+        if (resp.body && resp.body.getReader) {
+          var reader = resp.body.getReader(), parts = [], got = 0;
+          for (;;) {
+            var r = await reader.read();
+            if (r.done) break;
+            parts.push(r.value); got += r.value.length;
+            inflight[idx] = got; report();
+          }
+          var out = new Uint8Array(got), at2 = 0;
+          parts.forEach(function (p) { out.set(p, at2); at2 += p.length; });
+          buf = out.buffer;
+        } else {
+          buf = await resp.arrayBuffer();
+        }
+        delete inflight[idx];
         if (buf.byteLength !== end - start + 1) throw new Error('chunk size mismatch ' + url + ' #' + idx);
         try { await cc.put(chunkKey(url, idx), new Response(buf)); }
         catch (e) { broken = true; return; }
         have++;
-        if (onProgress) onProgress(Math.min(total, have * CHUNK), total, url);
+        completed += buf.byteLength;
+        report();
       }
     }
     var workers = [];
