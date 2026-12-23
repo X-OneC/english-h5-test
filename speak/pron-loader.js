@@ -115,10 +115,15 @@
 
   // 写入后读回校验：put 不报错不等于落盘（配额回收/策略清理都会让 match 读不到）。
   // 读回长度对不上就打标「本环境不保留缓存」，避免每页重复预下载（2026-12-23）。
+  // 大文件（>16MB）只验存在不整份读回（2026-12-23 review 修正）：整份读回
+  // 要再占一份 52MB 内存，叠加组装缓冲与引擎加载，低端机峰值过高有被杀
+  // 页面风险；大文件的完整性已由分片逐片长度校验 + 组装总长对账在写入前
+  // 保证，这里防的是「put 静默没落盘」，存在性检查足够。
   async function verifyPut(cache, url, expectLen) {
     try {
       var hit = await cache.match(url);
       if (!hit) return false;
+      if (expectLen > 16 * 1024 * 1024) return true;
       var buf = await hit.arrayBuffer();
       return buf.byteLength === expectLen;
     } catch (e) { return false; }
@@ -162,7 +167,7 @@
     // 注意：gzip 托管下 content-length 是压缩后大小、流里是解压后字节，got 恒大于
     // total——完整性只看 got>=total（2026-12-22 定位的旧坑，勿改回 ===）。
     if (!total || got >= total) {
-      try { await cache.put(url, new Response(out.slice())); } catch (e) { markCacheBroken(); return false; }
+      try { await cache.put(url, new Response(out)); } catch (e) { markCacheBroken(); return false; }
       if (!(await verifyPut(cache, url, got))) { markCacheBroken(); return false; }
     }
     return true;
@@ -264,7 +269,7 @@
       out.set(b, at); at += b.byteLength;
     }
     if (at !== total) throw new Error('assemble mismatch ' + url);
-    try { await main.put(url, new Response(out.slice())); } catch (e) { markCacheBroken(); return false; }
+    try { await main.put(url, new Response(out)); } catch (e) { markCacheBroken(); return false; }
     if (!(await verifyPut(main, url, total))) { markCacheBroken(); return false; }
     for (i = 0; i < n; i++) { try { await cc.delete(chunkKey(url, i)); } catch (e) { /* 忽略 */ } }
     if (onProgress) onProgress(total, total, url);
