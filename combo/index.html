@@ -2,25 +2,52 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>英语慢速跟读 · 完整版</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif; background:#fff; color:#2b2b2b; }
-  .wrap { max-width:640px; margin:0 auto; padding:36px 20px 40px; }
-  .brand { font-size:12px; font-weight:700; color:#b08d57; letter-spacing:1px; text-align:center; }
-  h1 { font-size:24px; font-weight:700; color:#222; text-align:center; margin-top:6px; }
-  .sub { font-size:14px; color:#5a5a5a; text-align:center; margin-top:6px; line-height:1.6; }
-  .theme { font-size:16px; font-weight:700; color:#8e6cc8; text-align:center; margin-top:40px; letter-spacing:1px; }
-  .lesson { margin-top:26px; padding-top:22px; border-top:1px solid #eee; }
-  .no { font-size:12px; font-weight:700; color:#b08d57; letter-spacing:1px; text-align:center; }
-  .lesson h2 { font-size:21px; font-weight:700; color:#222; text-align:center; margin-top:5px; }
-  .cn { font-size:15px; color:#5a5a5a; text-align:center; margin-top:3px; }
-  .btns { margin-top:16px; display:flex; flex-direction:column; gap:12px; }
-  .btn { display:block; text-align:center; text-decoration:none; font-size:17px; font-weight:700; padding:15px 0; border-radius:999px; }
-  .btn.flow { background:#8e6cc8; color:#fff; }
-  .btn.speak { background:#1f8a70; color:#fff; }
-  .copy { font-size:11px; color:#aaa; text-align:center; margin-top:38px; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color:#33302a;
+         background:linear-gradient(180deg, #f8f2e4 0%, #f3ead6 55%, #eee0c6 100%); min-height:100dvh; }
+  .wrap { max-width:1060px; margin:0 auto; padding:30px 18px 46px; }
+  .brand { text-align:center; font-size:13px; letter-spacing:.22em; color:#a07c46; font-weight:700; }
+  h1 { text-align:center; font-size:30px; margin:8px 0 10px; color:#3a3125; }
+  .sub { text-align:center; font-size:14px; line-height:1.75; color:#7d7261; max-width:560px; margin:0 auto 6px; }
+  .shelf { margin-top:30px; }
+  .plate { display:flex; align-items:center; gap:10px; background:linear-gradient(180deg,#b3814a,#96622c);
+           color:#fff; border-radius:8px; padding:9px 16px; box-shadow:0 2px 5px rgba(90,60,25,.35), inset 0 1px 0 rgba(255,255,255,.35); }
+  .plate .t { font-size:17px; font-weight:800; letter-spacing:.04em; }
+  .plate .n { margin-left:auto; font-size:12px; opacity:.85; white-space:nowrap; }
+  .row { display:flex; gap:20px; overflow-x:auto; padding:20px 6px 4px; scrollbar-width:none;
+         scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
+  .row::-webkit-scrollbar { display:none; }
+  .book { flex:none; width:186px; scroll-snap-align:start; }
+  .cover { display:block; position:relative; border-radius:7px; overflow:hidden; background:#dceefb;
+           border:4px solid #fffdf6; aspect-ratio:2.2/1;
+           box-shadow:0 2px 4px rgba(90,70,40,.22), 0 12px 24px -6px rgba(90,70,40,.14); }
+  .cover::after { content:""; position:absolute; inset:0;
+           background:linear-gradient(90deg, rgba(90,60,20,.20) 0, rgba(90,60,20,0) 14px); }
+  .cover img { width:100%; height:100%; object-fit:cover; display:block; }
+  .cover .no { position:absolute; top:6px; left:8px; z-index:1; font-size:11px; font-weight:700; color:#fff;
+           background:rgba(70,50,25,.55); padding:2px 8px; border-radius:999px; }
+  .bt { margin-top:10px; text-align:center; }
+  .bt .en { font-size:15.5px; font-weight:800; color:#3a3125; line-height:1.3; }
+  .bt .cn { font-size:12.5px; color:#8a7d68; margin-top:2px; }
+  .chips { display:flex; gap:8px; margin-top:9px; }
+  .chip { flex:1; text-align:center; text-decoration:none; font-size:13.5px; font-weight:700; color:#fff;
+          padding:8px 0; border-radius:999px; box-shadow:0 2px 5px rgba(90,70,40,.20); }
+  .chip.flow { background:#8e6cc8; }
+  .chip.speak { background:#1f8a70; }
+  .plank { height:15px; border-radius:3px; margin-top:12px;
+           background:linear-gradient(180deg,#c08d51 0%, #a06c33 45%, #7d5223 100%);
+           box-shadow:0 12px 20px -6px rgba(90,60,25,.45), inset 0 1px 0 rgba(255,255,255,.5); }
+  .copy { font-size:11px; color:#b3a284; text-align:center; margin-top:42px; }
+  @media (max-width:640px) {
+    .wrap { padding:24px 12px 38px; }
+    h1 { font-size:25px; }
+    .book { width:152px; }
+    .row { gap:16px; }
+    .bt .en { font-size:14.5px; }
+  }
 </style>
 </head>
 <body>
@@ -28,739 +55,402 @@
   <div class="brand">小小奶爸 · 英语慢速跟读</div>
   <h1>完整版 · 一年级</h1>
   <div class="sub">全 72 课，6 大主题。每课两个版本：跟读版先听、先跟读；口语版看中文、说英文，机器判定打分。</div>
-
-  <div class="theme">T1 学校与文具</div>
-
-  <div class="lesson">
-    <div class="no">第 1 课</div>
-    <h2>My Schoolbag</h2>
-    <div class="cn">我的书包</div>
-    <div class="btns">
-      <a class="btn flow" href="../p001-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p001">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 2 课</div>
-    <h2>In My Pencil Case</h2>
-    <div class="cn">铅笔盒里有什么</div>
-    <div class="btns">
-      <a class="btn flow" href="../p007-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p007">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 3 课</div>
-    <h2>My Classroom</h2>
-    <div class="cn">我的教室</div>
-    <div class="btns">
-      <a class="btn flow" href="../p008-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p008">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 4 课</div>
-    <h2>My Desk</h2>
-    <div class="cn">我的课桌</div>
-    <div class="btns">
-      <a class="btn flow" href="../p009-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p009">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 5 课</div>
-    <h2>My Books</h2>
-    <div class="cn">我的书</div>
-    <div class="btns">
-      <a class="btn flow" href="../p010-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p010">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 6 课</div>
-    <h2>My Teacher</h2>
-    <div class="cn">我的老师</div>
-    <div class="btns">
-      <a class="btn flow" href="../p011-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p011">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 7 课</div>
-    <h2>My Classmate</h2>
-    <div class="cn">我的同学</div>
-    <div class="btns">
-      <a class="btn flow" href="../p012-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p012">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 8 课</div>
-    <h2>At School</h2>
-    <div class="cn">在学校</div>
-    <div class="btns">
-      <a class="btn flow" href="../p013-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p013">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 9 课</div>
-    <h2>My School Day</h2>
-    <div class="cn">我的上学日</div>
-    <div class="btns">
-      <a class="btn flow" href="../p014-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p014">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 10 课</div>
-    <h2>Art Class</h2>
-    <div class="cn">美术课</div>
-    <div class="btns">
-      <a class="btn flow" href="../p015-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p015">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 11 课</div>
-    <h2>Numbers in Class</h2>
-    <div class="cn">课堂上的数字</div>
-    <div class="btns">
-      <a class="btn flow" href="../p016-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p016">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 12 课</div>
-    <h2>I Love My School</h2>
-    <div class="cn">我爱我的学校</div>
-    <div class="btns">
-      <a class="btn flow" href="../p017-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p017">口语版</a>
-    </div>
-  </div>
-
-  <div class="theme">T2 家庭与家人</div>
-
-  <div class="lesson">
-    <div class="no">第 13 课</div>
-    <h2>My Family</h2>
-    <div class="cn">我的家人</div>
-    <div class="btns">
-      <a class="btn flow" href="../p002-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p002">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 14 课</div>
-    <h2>My Mum</h2>
-    <div class="cn">我的妈妈</div>
-    <div class="btns">
-      <a class="btn flow" href="../p018-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p018">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 15 课</div>
-    <h2>My Dad</h2>
-    <div class="cn">我的爸爸</div>
-    <div class="btns">
-      <a class="btn flow" href="../p019-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p019">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 16 课</div>
-    <h2>My Grandma</h2>
-    <div class="cn">我的奶奶</div>
-    <div class="btns">
-      <a class="btn flow" href="../p020-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p020">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 17 课</div>
-    <h2>My Grandpa</h2>
-    <div class="cn">我的爷爷</div>
-    <div class="btns">
-      <a class="btn flow" href="../p021-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p021">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 18 课</div>
-    <h2>My Sister</h2>
-    <div class="cn">我的妹妹</div>
-    <div class="btns">
-      <a class="btn flow" href="../p022-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p022">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 19 课</div>
-    <h2>My Brother</h2>
-    <div class="cn">我的哥哥</div>
-    <div class="btns">
-      <a class="btn flow" href="../p023-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p023">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 20 课</div>
-    <h2>At Home</h2>
-    <div class="cn">在家里</div>
-    <div class="btns">
-      <a class="btn flow" href="../p024-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p024">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 21 课</div>
-    <h2>My Room</h2>
-    <div class="cn">我的房间</div>
-    <div class="btns">
-      <a class="btn flow" href="../p025-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p025">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 22 课</div>
-    <h2>Helping Mum</h2>
-    <div class="cn">帮妈妈</div>
-    <div class="btns">
-      <a class="btn flow" href="../p026-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p026">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 23 课</div>
-    <h2>Family Time</h2>
-    <div class="cn">家庭时光</div>
-    <div class="btns">
-      <a class="btn flow" href="../p027-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p027">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 24 课</div>
-    <h2>I Love My Family</h2>
-    <div class="cn">我爱我家</div>
-    <div class="btns">
-      <a class="btn flow" href="../p028-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p028">口语版</a>
-    </div>
-  </div>
-
-  <div class="theme">T3 颜色与身边世界</div>
-
-  <div class="lesson">
-    <div class="no">第 25 课</div>
-    <h2>Colors Around Me</h2>
-    <div class="cn">我身边的颜色</div>
-    <div class="btns">
-      <a class="btn flow" href="../p003-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p003">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 26 课</div>
-    <h2>Red Things</h2>
-    <div class="cn">红色的东西</div>
-    <div class="btns">
-      <a class="btn flow" href="../p029-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p029">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 27 课</div>
-    <h2>Blue Sky</h2>
-    <div class="cn">蓝色的天空</div>
-    <div class="btns">
-      <a class="btn flow" href="../p030-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p030">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 28 课</div>
-    <h2>Green Trees</h2>
-    <div class="cn">绿色的树</div>
-    <div class="btns">
-      <a class="btn flow" href="../p031-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p031">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 29 课</div>
-    <h2>Yellow Sun</h2>
-    <div class="cn">黄色的太阳</div>
-    <div class="btns">
-      <a class="btn flow" href="../p032-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p032">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 30 课</div>
-    <h2>My Rainbow</h2>
-    <div class="cn">我的彩虹</div>
-    <div class="btns">
-      <a class="btn flow" href="../p033-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p033">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 31 课</div>
-    <h2>Black and White</h2>
-    <div class="cn">黑色和白色</div>
-    <div class="btns">
-      <a class="btn flow" href="../p034-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p034">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 32 课</div>
-    <h2>Pink Flowers</h2>
-    <div class="cn">粉色的花</div>
-    <div class="btns">
-      <a class="btn flow" href="../p035-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p035">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 33 课</div>
-    <h2>Orange and Purple</h2>
-    <div class="cn">橙色和紫色</div>
-    <div class="btns">
-      <a class="btn flow" href="../p036-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p036">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 34 课</div>
-    <h2>Colors at School</h2>
-    <div class="cn">学校里的颜色</div>
-    <div class="btns">
-      <a class="btn flow" href="../p037-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p037">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 35 课</div>
-    <h2>My Favorite Color</h2>
-    <div class="cn">我最喜欢的颜色</div>
-    <div class="btns">
-      <a class="btn flow" href="../p038-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p038">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 36 课</div>
-    <h2>The Colorful World</h2>
-    <div class="cn">多彩的世界</div>
-    <div class="btns">
-      <a class="btn flow" href="../p039-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p039">口语版</a>
-    </div>
-  </div>
-
-  <div class="theme">T4 身体与日常</div>
-
-  <div class="lesson">
-    <div class="no">第 37 课</div>
-    <h2>My Body</h2>
-    <div class="cn">我的身体</div>
-    <div class="btns">
-      <a class="btn flow" href="../p004-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p004">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 38 课</div>
-    <h2>My Eyes</h2>
-    <div class="cn">我的眼睛</div>
-    <div class="btns">
-      <a class="btn flow" href="../p040-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p040">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 39 课</div>
-    <h2>My Hands</h2>
-    <div class="cn">我的手</div>
-    <div class="btns">
-      <a class="btn flow" href="../p041-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p041">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 40 课</div>
-    <h2>Wash My Hands</h2>
-    <div class="cn">洗手</div>
-    <div class="btns">
-      <a class="btn flow" href="../p042-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p042">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 41 课</div>
-    <h2>Brush My Teeth</h2>
-    <div class="cn">刷牙</div>
-    <div class="btns">
-      <a class="btn flow" href="../p043-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p043">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 42 课</div>
-    <h2>Wash My Face</h2>
-    <div class="cn">洗脸</div>
-    <div class="btns">
-      <a class="btn flow" href="../p044-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p044">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 43 课</div>
-    <h2>My Hair</h2>
-    <div class="cn">我的头发</div>
-    <div class="btns">
-      <a class="btn flow" href="../p045-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p045">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 44 课</div>
-    <h2>Get Dressed</h2>
-    <div class="cn">穿衣服</div>
-    <div class="btns">
-      <a class="btn flow" href="../p046-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p046">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 45 课</div>
-    <h2>I Can Jump</h2>
-    <div class="cn">我会跳</div>
-    <div class="btns">
-      <a class="btn flow" href="../p047-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p047">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 46 课</div>
-    <h2>Healthy Me</h2>
-    <div class="cn">健康的我</div>
-    <div class="btns">
-      <a class="btn flow" href="../p048-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p048">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 47 课</div>
-    <h2>Good Morning</h2>
-    <div class="cn">早上好</div>
-    <div class="btns">
-      <a class="btn flow" href="../p049-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p049">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 48 课</div>
-    <h2>Good Night</h2>
-    <div class="cn">晚安</div>
-    <div class="btns">
-      <a class="btn flow" href="../p050-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p050">口语版</a>
-    </div>
-  </div>
-
-  <div class="theme">T5 动物</div>
-
-  <div class="lesson">
-    <div class="no">第 49 课</div>
-    <h2>Cute Animals</h2>
-    <div class="cn">可爱的小动物</div>
-    <div class="btns">
-      <a class="btn flow" href="../p005-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p005">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 50 课</div>
-    <h2>My Cat</h2>
-    <div class="cn">我的猫</div>
-    <div class="btns">
-      <a class="btn flow" href="../p051-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p051">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 51 课</div>
-    <h2>My Dog</h2>
-    <div class="cn">我的狗</div>
-    <div class="btns">
-      <a class="btn flow" href="../p052-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p052">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 52 课</div>
-    <h2>Birds Can Fly</h2>
-    <div class="cn">鸟儿会飞</div>
-    <div class="btns">
-      <a class="btn flow" href="../p053-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p053">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 53 课</div>
-    <h2>Fish Can Swim</h2>
-    <div class="cn">鱼儿会游泳</div>
-    <div class="btns">
-      <a class="btn flow" href="../p054-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p054">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 54 课</div>
-    <h2>Rabbits</h2>
-    <div class="cn">兔子</div>
-    <div class="btns">
-      <a class="btn flow" href="../p055-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p055">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 55 课</div>
-    <h2>Ducks on the Farm</h2>
-    <div class="cn">农场里的鸭子</div>
-    <div class="btns">
-      <a class="btn flow" href="../p056-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p056">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 56 课</div>
-    <h2>Big Elephants</h2>
-    <div class="cn">大象</div>
-    <div class="btns">
-      <a class="btn flow" href="../p057-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p057">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 57 课</div>
-    <h2>Monkeys</h2>
-    <div class="cn">猴子</div>
-    <div class="btns">
-      <a class="btn flow" href="../p058-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p058">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 58 课</div>
-    <h2>Pandas</h2>
-    <div class="cn">熊猫</div>
-    <div class="btns">
-      <a class="btn flow" href="../p059-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p059">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 59 课</div>
-    <h2>At the Zoo</h2>
-    <div class="cn">在动物园</div>
-    <div class="btns">
-      <a class="btn flow" href="../p060-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p060">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 60 课</div>
-    <h2>I Love Animals</h2>
-    <div class="cn">我爱动物</div>
-    <div class="btns">
-      <a class="btn flow" href="../p061-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p061">口语版</a>
-    </div>
-  </div>
-
-  <div class="theme">T6 食物与水果</div>
-
-  <div class="lesson">
-    <div class="no">第 61 课</div>
-    <h2>Yummy Fruit</h2>
-    <div class="cn">好吃的水果</div>
-    <div class="btns">
-      <a class="btn flow" href="../p006-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p006">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 62 课</div>
-    <h2>Apples and Bananas</h2>
-    <div class="cn">苹果和香蕉</div>
-    <div class="btns">
-      <a class="btn flow" href="../p062-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p062">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 63 课</div>
-    <h2>I Like Rice</h2>
-    <div class="cn">我喜欢米饭</div>
-    <div class="btns">
-      <a class="btn flow" href="../p063-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p063">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 64 课</div>
-    <h2>Milk and Eggs</h2>
-    <div class="cn">牛奶和鸡蛋</div>
-    <div class="btns">
-      <a class="btn flow" href="../p064-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p064">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 65 课</div>
-    <h2>Vegetables</h2>
-    <div class="cn">蔬菜</div>
-    <div class="btns">
-      <a class="btn flow" href="../p065-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p065">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 66 课</div>
-    <h2>Yummy Noodles</h2>
-    <div class="cn">美味的面条</div>
-    <div class="btns">
-      <a class="btn flow" href="../p066-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p066">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 67 课</div>
-    <h2>Drink Water</h2>
-    <div class="cn">喝水</div>
-    <div class="btns">
-      <a class="btn flow" href="../p067-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p067">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 68 课</div>
-    <h2>Breakfast Time</h2>
-    <div class="cn">早餐时间</div>
-    <div class="btns">
-      <a class="btn flow" href="../p068-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p068">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 69 课</div>
-    <h2>At the Table</h2>
-    <div class="cn">在餐桌边</div>
-    <div class="btns">
-      <a class="btn flow" href="../p069-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p069">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 70 课</div>
-    <h2>Sweet Grapes</h2>
-    <div class="cn">甜葡萄</div>
-    <div class="btns">
-      <a class="btn flow" href="../p070-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p070">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 71 课</div>
-    <h2>Oranges</h2>
-    <div class="cn">橙子</div>
-    <div class="btns">
-      <a class="btn flow" href="../p071-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p071">口语版</a>
-    </div>
-  </div>
-
-  <div class="lesson">
-    <div class="no">第 72 课</div>
-    <h2>Healthy Food</h2>
-    <div class="cn">健康食物</div>
-    <div class="btns">
-      <a class="btn flow" href="../p072-flow/">跟读版</a>
-      <a class="btn speak" href="../speak/?lesson=p072">口语版</a>
-    </div>
-  </div>
-
+  <section class="shelf">
+    <div class="plate"><span class="t">T1 学校与文具</span><span class="n">12 课 · 左右滑动看全 ›</span></div>
+    <div class="row">
+    <div class="book">
+      <a class="cover" href="../p001-flow/"><img src="thumbs/p001.jpg" alt="My Schoolbag" loading="lazy"><span class="no">第 1 课</span></a>
+      <div class="bt"><div class="en">My Schoolbag</div><div class="cn">我的书包</div></div>
+      <div class="chips"><a class="chip flow" href="../p001-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p001">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p007-flow/"><img src="thumbs/p007.jpg" alt="In My Pencil Case" loading="lazy"><span class="no">第 2 课</span></a>
+      <div class="bt"><div class="en">In My Pencil Case</div><div class="cn">铅笔盒里有什么</div></div>
+      <div class="chips"><a class="chip flow" href="../p007-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p007">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p008-flow/"><img src="thumbs/p008.jpg" alt="My Classroom" loading="lazy"><span class="no">第 3 课</span></a>
+      <div class="bt"><div class="en">My Classroom</div><div class="cn">我的教室</div></div>
+      <div class="chips"><a class="chip flow" href="../p008-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p008">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p009-flow/"><img src="thumbs/p009.jpg" alt="My Desk" loading="lazy"><span class="no">第 4 课</span></a>
+      <div class="bt"><div class="en">My Desk</div><div class="cn">我的课桌</div></div>
+      <div class="chips"><a class="chip flow" href="../p009-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p009">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p010-flow/"><img src="thumbs/p010.jpg" alt="My Books" loading="lazy"><span class="no">第 5 课</span></a>
+      <div class="bt"><div class="en">My Books</div><div class="cn">我的书</div></div>
+      <div class="chips"><a class="chip flow" href="../p010-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p010">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p011-flow/"><img src="thumbs/p011.jpg" alt="My Teacher" loading="lazy"><span class="no">第 6 课</span></a>
+      <div class="bt"><div class="en">My Teacher</div><div class="cn">我的老师</div></div>
+      <div class="chips"><a class="chip flow" href="../p011-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p011">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p012-flow/"><img src="thumbs/p012.jpg" alt="My Classmate" loading="lazy"><span class="no">第 7 课</span></a>
+      <div class="bt"><div class="en">My Classmate</div><div class="cn">我的同学</div></div>
+      <div class="chips"><a class="chip flow" href="../p012-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p012">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p013-flow/"><img src="thumbs/p013.jpg" alt="At School" loading="lazy"><span class="no">第 8 课</span></a>
+      <div class="bt"><div class="en">At School</div><div class="cn">在学校</div></div>
+      <div class="chips"><a class="chip flow" href="../p013-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p013">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p014-flow/"><img src="thumbs/p014.jpg" alt="My School Day" loading="lazy"><span class="no">第 9 课</span></a>
+      <div class="bt"><div class="en">My School Day</div><div class="cn">我的上学日</div></div>
+      <div class="chips"><a class="chip flow" href="../p014-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p014">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p015-flow/"><img src="thumbs/p015.jpg" alt="Art Class" loading="lazy"><span class="no">第 10 课</span></a>
+      <div class="bt"><div class="en">Art Class</div><div class="cn">美术课</div></div>
+      <div class="chips"><a class="chip flow" href="../p015-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p015">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p016-flow/"><img src="thumbs/p016.jpg" alt="Numbers in Class" loading="lazy"><span class="no">第 11 课</span></a>
+      <div class="bt"><div class="en">Numbers in Class</div><div class="cn">课堂上的数字</div></div>
+      <div class="chips"><a class="chip flow" href="../p016-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p016">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p017-flow/"><img src="thumbs/p017.jpg" alt="I Love My School" loading="lazy"><span class="no">第 12 课</span></a>
+      <div class="bt"><div class="en">I Love My School</div><div class="cn">我爱我的学校</div></div>
+      <div class="chips"><a class="chip flow" href="../p017-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p017">口语版</a></div>
+    </div>
+    </div>
+    <div class="plank"></div>
+  </section>
+  <section class="shelf">
+    <div class="plate"><span class="t">T2 家庭与家人</span><span class="n">12 课 · 左右滑动看全 ›</span></div>
+    <div class="row">
+    <div class="book">
+      <a class="cover" href="../p002-flow/"><img src="thumbs/p002.jpg" alt="My Family" loading="lazy"><span class="no">第 13 课</span></a>
+      <div class="bt"><div class="en">My Family</div><div class="cn">我的家人</div></div>
+      <div class="chips"><a class="chip flow" href="../p002-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p002">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p018-flow/"><img src="thumbs/p018.jpg" alt="My Mum" loading="lazy"><span class="no">第 14 课</span></a>
+      <div class="bt"><div class="en">My Mum</div><div class="cn">我的妈妈</div></div>
+      <div class="chips"><a class="chip flow" href="../p018-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p018">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p019-flow/"><img src="thumbs/p019.jpg" alt="My Dad" loading="lazy"><span class="no">第 15 课</span></a>
+      <div class="bt"><div class="en">My Dad</div><div class="cn">我的爸爸</div></div>
+      <div class="chips"><a class="chip flow" href="../p019-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p019">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p020-flow/"><img src="thumbs/p020.jpg" alt="My Grandma" loading="lazy"><span class="no">第 16 课</span></a>
+      <div class="bt"><div class="en">My Grandma</div><div class="cn">我的奶奶</div></div>
+      <div class="chips"><a class="chip flow" href="../p020-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p020">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p021-flow/"><img src="thumbs/p021.jpg" alt="My Grandpa" loading="lazy"><span class="no">第 17 课</span></a>
+      <div class="bt"><div class="en">My Grandpa</div><div class="cn">我的爷爷</div></div>
+      <div class="chips"><a class="chip flow" href="../p021-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p021">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p022-flow/"><img src="thumbs/p022.jpg" alt="My Sister" loading="lazy"><span class="no">第 18 课</span></a>
+      <div class="bt"><div class="en">My Sister</div><div class="cn">我的妹妹</div></div>
+      <div class="chips"><a class="chip flow" href="../p022-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p022">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p023-flow/"><img src="thumbs/p023.jpg" alt="My Brother" loading="lazy"><span class="no">第 19 课</span></a>
+      <div class="bt"><div class="en">My Brother</div><div class="cn">我的哥哥</div></div>
+      <div class="chips"><a class="chip flow" href="../p023-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p023">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p024-flow/"><img src="thumbs/p024.jpg" alt="At Home" loading="lazy"><span class="no">第 20 课</span></a>
+      <div class="bt"><div class="en">At Home</div><div class="cn">在家里</div></div>
+      <div class="chips"><a class="chip flow" href="../p024-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p024">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p025-flow/"><img src="thumbs/p025.jpg" alt="My Room" loading="lazy"><span class="no">第 21 课</span></a>
+      <div class="bt"><div class="en">My Room</div><div class="cn">我的房间</div></div>
+      <div class="chips"><a class="chip flow" href="../p025-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p025">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p026-flow/"><img src="thumbs/p026.jpg" alt="Helping Mum" loading="lazy"><span class="no">第 22 课</span></a>
+      <div class="bt"><div class="en">Helping Mum</div><div class="cn">帮妈妈</div></div>
+      <div class="chips"><a class="chip flow" href="../p026-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p026">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p027-flow/"><img src="thumbs/p027.jpg" alt="Family Time" loading="lazy"><span class="no">第 23 课</span></a>
+      <div class="bt"><div class="en">Family Time</div><div class="cn">家庭时光</div></div>
+      <div class="chips"><a class="chip flow" href="../p027-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p027">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p028-flow/"><img src="thumbs/p028.jpg" alt="I Love My Family" loading="lazy"><span class="no">第 24 课</span></a>
+      <div class="bt"><div class="en">I Love My Family</div><div class="cn">我爱我家</div></div>
+      <div class="chips"><a class="chip flow" href="../p028-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p028">口语版</a></div>
+    </div>
+    </div>
+    <div class="plank"></div>
+  </section>
+  <section class="shelf">
+    <div class="plate"><span class="t">T3 颜色与身边世界</span><span class="n">12 课 · 左右滑动看全 ›</span></div>
+    <div class="row">
+    <div class="book">
+      <a class="cover" href="../p003-flow/"><img src="thumbs/p003.jpg" alt="Colors Around Me" loading="lazy"><span class="no">第 25 课</span></a>
+      <div class="bt"><div class="en">Colors Around Me</div><div class="cn">我身边的颜色</div></div>
+      <div class="chips"><a class="chip flow" href="../p003-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p003">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p029-flow/"><img src="thumbs/p029.jpg" alt="Red Things" loading="lazy"><span class="no">第 26 课</span></a>
+      <div class="bt"><div class="en">Red Things</div><div class="cn">红色的东西</div></div>
+      <div class="chips"><a class="chip flow" href="../p029-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p029">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p030-flow/"><img src="thumbs/p030.jpg" alt="Blue Sky" loading="lazy"><span class="no">第 27 课</span></a>
+      <div class="bt"><div class="en">Blue Sky</div><div class="cn">蓝色的天空</div></div>
+      <div class="chips"><a class="chip flow" href="../p030-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p030">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p031-flow/"><img src="thumbs/p031.jpg" alt="Green Trees" loading="lazy"><span class="no">第 28 课</span></a>
+      <div class="bt"><div class="en">Green Trees</div><div class="cn">绿色的树</div></div>
+      <div class="chips"><a class="chip flow" href="../p031-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p031">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p032-flow/"><img src="thumbs/p032.jpg" alt="Yellow Sun" loading="lazy"><span class="no">第 29 课</span></a>
+      <div class="bt"><div class="en">Yellow Sun</div><div class="cn">黄色的太阳</div></div>
+      <div class="chips"><a class="chip flow" href="../p032-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p032">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p033-flow/"><img src="thumbs/p033.jpg" alt="My Rainbow" loading="lazy"><span class="no">第 30 课</span></a>
+      <div class="bt"><div class="en">My Rainbow</div><div class="cn">我的彩虹</div></div>
+      <div class="chips"><a class="chip flow" href="../p033-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p033">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p034-flow/"><img src="thumbs/p034.jpg" alt="Black and White" loading="lazy"><span class="no">第 31 课</span></a>
+      <div class="bt"><div class="en">Black and White</div><div class="cn">黑色和白色</div></div>
+      <div class="chips"><a class="chip flow" href="../p034-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p034">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p035-flow/"><img src="thumbs/p035.jpg" alt="Pink Flowers" loading="lazy"><span class="no">第 32 课</span></a>
+      <div class="bt"><div class="en">Pink Flowers</div><div class="cn">粉色的花</div></div>
+      <div class="chips"><a class="chip flow" href="../p035-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p035">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p036-flow/"><img src="thumbs/p036.jpg" alt="Orange and Purple" loading="lazy"><span class="no">第 33 课</span></a>
+      <div class="bt"><div class="en">Orange and Purple</div><div class="cn">橙色和紫色</div></div>
+      <div class="chips"><a class="chip flow" href="../p036-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p036">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p037-flow/"><img src="thumbs/p037.jpg" alt="Colors at School" loading="lazy"><span class="no">第 34 课</span></a>
+      <div class="bt"><div class="en">Colors at School</div><div class="cn">学校里的颜色</div></div>
+      <div class="chips"><a class="chip flow" href="../p037-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p037">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p038-flow/"><img src="thumbs/p038.jpg" alt="My Favorite Color" loading="lazy"><span class="no">第 35 课</span></a>
+      <div class="bt"><div class="en">My Favorite Color</div><div class="cn">我最喜欢的颜色</div></div>
+      <div class="chips"><a class="chip flow" href="../p038-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p038">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p039-flow/"><img src="thumbs/p039.jpg" alt="The Colorful World" loading="lazy"><span class="no">第 36 课</span></a>
+      <div class="bt"><div class="en">The Colorful World</div><div class="cn">多彩的世界</div></div>
+      <div class="chips"><a class="chip flow" href="../p039-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p039">口语版</a></div>
+    </div>
+    </div>
+    <div class="plank"></div>
+  </section>
+  <section class="shelf">
+    <div class="plate"><span class="t">T4 身体与日常</span><span class="n">12 课 · 左右滑动看全 ›</span></div>
+    <div class="row">
+    <div class="book">
+      <a class="cover" href="../p004-flow/"><img src="thumbs/p004.jpg" alt="My Body" loading="lazy"><span class="no">第 37 课</span></a>
+      <div class="bt"><div class="en">My Body</div><div class="cn">我的身体</div></div>
+      <div class="chips"><a class="chip flow" href="../p004-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p004">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p040-flow/"><img src="thumbs/p040.jpg" alt="My Eyes" loading="lazy"><span class="no">第 38 课</span></a>
+      <div class="bt"><div class="en">My Eyes</div><div class="cn">我的眼睛</div></div>
+      <div class="chips"><a class="chip flow" href="../p040-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p040">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p041-flow/"><img src="thumbs/p041.jpg" alt="My Hands" loading="lazy"><span class="no">第 39 课</span></a>
+      <div class="bt"><div class="en">My Hands</div><div class="cn">我的手</div></div>
+      <div class="chips"><a class="chip flow" href="../p041-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p041">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p042-flow/"><img src="thumbs/p042.jpg" alt="Wash My Hands" loading="lazy"><span class="no">第 40 课</span></a>
+      <div class="bt"><div class="en">Wash My Hands</div><div class="cn">洗手</div></div>
+      <div class="chips"><a class="chip flow" href="../p042-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p042">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p043-flow/"><img src="thumbs/p043.jpg" alt="Brush My Teeth" loading="lazy"><span class="no">第 41 课</span></a>
+      <div class="bt"><div class="en">Brush My Teeth</div><div class="cn">刷牙</div></div>
+      <div class="chips"><a class="chip flow" href="../p043-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p043">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p044-flow/"><img src="thumbs/p044.jpg" alt="Wash My Face" loading="lazy"><span class="no">第 42 课</span></a>
+      <div class="bt"><div class="en">Wash My Face</div><div class="cn">洗脸</div></div>
+      <div class="chips"><a class="chip flow" href="../p044-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p044">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p045-flow/"><img src="thumbs/p045.jpg" alt="My Hair" loading="lazy"><span class="no">第 43 课</span></a>
+      <div class="bt"><div class="en">My Hair</div><div class="cn">我的头发</div></div>
+      <div class="chips"><a class="chip flow" href="../p045-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p045">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p046-flow/"><img src="thumbs/p046.jpg" alt="Get Dressed" loading="lazy"><span class="no">第 44 课</span></a>
+      <div class="bt"><div class="en">Get Dressed</div><div class="cn">穿衣服</div></div>
+      <div class="chips"><a class="chip flow" href="../p046-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p046">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p047-flow/"><img src="thumbs/p047.jpg" alt="I Can Jump" loading="lazy"><span class="no">第 45 课</span></a>
+      <div class="bt"><div class="en">I Can Jump</div><div class="cn">我会跳</div></div>
+      <div class="chips"><a class="chip flow" href="../p047-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p047">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p048-flow/"><img src="thumbs/p048.jpg" alt="Healthy Me" loading="lazy"><span class="no">第 46 课</span></a>
+      <div class="bt"><div class="en">Healthy Me</div><div class="cn">健康的我</div></div>
+      <div class="chips"><a class="chip flow" href="../p048-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p048">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p049-flow/"><img src="thumbs/p049.jpg" alt="Good Morning" loading="lazy"><span class="no">第 47 课</span></a>
+      <div class="bt"><div class="en">Good Morning</div><div class="cn">早上好</div></div>
+      <div class="chips"><a class="chip flow" href="../p049-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p049">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p050-flow/"><img src="thumbs/p050.jpg" alt="Good Night" loading="lazy"><span class="no">第 48 课</span></a>
+      <div class="bt"><div class="en">Good Night</div><div class="cn">晚安</div></div>
+      <div class="chips"><a class="chip flow" href="../p050-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p050">口语版</a></div>
+    </div>
+    </div>
+    <div class="plank"></div>
+  </section>
+  <section class="shelf">
+    <div class="plate"><span class="t">T5 动物</span><span class="n">12 课 · 左右滑动看全 ›</span></div>
+    <div class="row">
+    <div class="book">
+      <a class="cover" href="../p005-flow/"><img src="thumbs/p005.jpg" alt="Cute Animals" loading="lazy"><span class="no">第 49 课</span></a>
+      <div class="bt"><div class="en">Cute Animals</div><div class="cn">可爱的小动物</div></div>
+      <div class="chips"><a class="chip flow" href="../p005-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p005">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p051-flow/"><img src="thumbs/p051.jpg" alt="My Cat" loading="lazy"><span class="no">第 50 课</span></a>
+      <div class="bt"><div class="en">My Cat</div><div class="cn">我的猫</div></div>
+      <div class="chips"><a class="chip flow" href="../p051-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p051">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p052-flow/"><img src="thumbs/p052.jpg" alt="My Dog" loading="lazy"><span class="no">第 51 课</span></a>
+      <div class="bt"><div class="en">My Dog</div><div class="cn">我的狗</div></div>
+      <div class="chips"><a class="chip flow" href="../p052-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p052">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p053-flow/"><img src="thumbs/p053.jpg" alt="Birds Can Fly" loading="lazy"><span class="no">第 52 课</span></a>
+      <div class="bt"><div class="en">Birds Can Fly</div><div class="cn">鸟儿会飞</div></div>
+      <div class="chips"><a class="chip flow" href="../p053-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p053">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p054-flow/"><img src="thumbs/p054.jpg" alt="Fish Can Swim" loading="lazy"><span class="no">第 53 课</span></a>
+      <div class="bt"><div class="en">Fish Can Swim</div><div class="cn">鱼儿会游泳</div></div>
+      <div class="chips"><a class="chip flow" href="../p054-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p054">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p055-flow/"><img src="thumbs/p055.jpg" alt="Rabbits" loading="lazy"><span class="no">第 54 课</span></a>
+      <div class="bt"><div class="en">Rabbits</div><div class="cn">兔子</div></div>
+      <div class="chips"><a class="chip flow" href="../p055-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p055">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p056-flow/"><img src="thumbs/p056.jpg" alt="Ducks on the Farm" loading="lazy"><span class="no">第 55 课</span></a>
+      <div class="bt"><div class="en">Ducks on the Farm</div><div class="cn">农场里的鸭子</div></div>
+      <div class="chips"><a class="chip flow" href="../p056-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p056">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p057-flow/"><img src="thumbs/p057.jpg" alt="Big Elephants" loading="lazy"><span class="no">第 56 课</span></a>
+      <div class="bt"><div class="en">Big Elephants</div><div class="cn">大象</div></div>
+      <div class="chips"><a class="chip flow" href="../p057-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p057">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p058-flow/"><img src="thumbs/p058.jpg" alt="Monkeys" loading="lazy"><span class="no">第 57 课</span></a>
+      <div class="bt"><div class="en">Monkeys</div><div class="cn">猴子</div></div>
+      <div class="chips"><a class="chip flow" href="../p058-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p058">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p059-flow/"><img src="thumbs/p059.jpg" alt="Pandas" loading="lazy"><span class="no">第 58 课</span></a>
+      <div class="bt"><div class="en">Pandas</div><div class="cn">熊猫</div></div>
+      <div class="chips"><a class="chip flow" href="../p059-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p059">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p060-flow/"><img src="thumbs/p060.jpg" alt="At the Zoo" loading="lazy"><span class="no">第 59 课</span></a>
+      <div class="bt"><div class="en">At the Zoo</div><div class="cn">在动物园</div></div>
+      <div class="chips"><a class="chip flow" href="../p060-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p060">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p061-flow/"><img src="thumbs/p061.jpg" alt="I Love Animals" loading="lazy"><span class="no">第 60 课</span></a>
+      <div class="bt"><div class="en">I Love Animals</div><div class="cn">我爱动物</div></div>
+      <div class="chips"><a class="chip flow" href="../p061-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p061">口语版</a></div>
+    </div>
+    </div>
+    <div class="plank"></div>
+  </section>
+  <section class="shelf">
+    <div class="plate"><span class="t">T6 食物与水果</span><span class="n">12 课 · 左右滑动看全 ›</span></div>
+    <div class="row">
+    <div class="book">
+      <a class="cover" href="../p006-flow/"><img src="thumbs/p006.jpg" alt="Yummy Fruit" loading="lazy"><span class="no">第 61 课</span></a>
+      <div class="bt"><div class="en">Yummy Fruit</div><div class="cn">好吃的水果</div></div>
+      <div class="chips"><a class="chip flow" href="../p006-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p006">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p062-flow/"><img src="thumbs/p062.jpg" alt="Apples and Bananas" loading="lazy"><span class="no">第 62 课</span></a>
+      <div class="bt"><div class="en">Apples and Bananas</div><div class="cn">苹果和香蕉</div></div>
+      <div class="chips"><a class="chip flow" href="../p062-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p062">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p063-flow/"><img src="thumbs/p063.jpg" alt="I Like Rice" loading="lazy"><span class="no">第 63 课</span></a>
+      <div class="bt"><div class="en">I Like Rice</div><div class="cn">我喜欢米饭</div></div>
+      <div class="chips"><a class="chip flow" href="../p063-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p063">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p064-flow/"><img src="thumbs/p064.jpg" alt="Milk and Eggs" loading="lazy"><span class="no">第 64 课</span></a>
+      <div class="bt"><div class="en">Milk and Eggs</div><div class="cn">牛奶和鸡蛋</div></div>
+      <div class="chips"><a class="chip flow" href="../p064-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p064">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p065-flow/"><img src="thumbs/p065.jpg" alt="Vegetables" loading="lazy"><span class="no">第 65 课</span></a>
+      <div class="bt"><div class="en">Vegetables</div><div class="cn">蔬菜</div></div>
+      <div class="chips"><a class="chip flow" href="../p065-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p065">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p066-flow/"><img src="thumbs/p066.jpg" alt="Yummy Noodles" loading="lazy"><span class="no">第 66 课</span></a>
+      <div class="bt"><div class="en">Yummy Noodles</div><div class="cn">美味的面条</div></div>
+      <div class="chips"><a class="chip flow" href="../p066-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p066">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p067-flow/"><img src="thumbs/p067.jpg" alt="Drink Water" loading="lazy"><span class="no">第 67 课</span></a>
+      <div class="bt"><div class="en">Drink Water</div><div class="cn">喝水</div></div>
+      <div class="chips"><a class="chip flow" href="../p067-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p067">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p068-flow/"><img src="thumbs/p068.jpg" alt="Breakfast Time" loading="lazy"><span class="no">第 68 课</span></a>
+      <div class="bt"><div class="en">Breakfast Time</div><div class="cn">早餐时间</div></div>
+      <div class="chips"><a class="chip flow" href="../p068-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p068">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p069-flow/"><img src="thumbs/p069.jpg" alt="At the Table" loading="lazy"><span class="no">第 69 课</span></a>
+      <div class="bt"><div class="en">At the Table</div><div class="cn">在餐桌边</div></div>
+      <div class="chips"><a class="chip flow" href="../p069-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p069">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p070-flow/"><img src="thumbs/p070.jpg" alt="Sweet Grapes" loading="lazy"><span class="no">第 70 课</span></a>
+      <div class="bt"><div class="en">Sweet Grapes</div><div class="cn">甜葡萄</div></div>
+      <div class="chips"><a class="chip flow" href="../p070-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p070">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p071-flow/"><img src="thumbs/p071.jpg" alt="Oranges" loading="lazy"><span class="no">第 71 课</span></a>
+      <div class="bt"><div class="en">Oranges</div><div class="cn">橙子</div></div>
+      <div class="chips"><a class="chip flow" href="../p071-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p071">口语版</a></div>
+    </div>
+    <div class="book">
+      <a class="cover" href="../p072-flow/"><img src="thumbs/p072.jpg" alt="Healthy Food" loading="lazy"><span class="no">第 72 课</span></a>
+      <div class="bt"><div class="en">Healthy Food</div><div class="cn">健康食物</div></div>
+      <div class="chips"><a class="chip flow" href="../p072-flow/">跟读版</a><a class="chip speak" href="../speak/?lesson=p072">口语版</a></div>
+    </div>
+    </div>
+    <div class="plank"></div>
+  </section>
   <div class="copy">原创整理，AI辅助生成 · 小小奶爸英语慢速跟读</div>
 </div>
 </body>
