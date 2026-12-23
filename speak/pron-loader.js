@@ -108,6 +108,7 @@
       for (var i = 0; i < urls().length; i++) {
         if (!(await cache.match(urls()[i]))) return false;
       }
+      stat('ev=hit');   // 命中也上报（stat 内部按页去重）：证明「只下一次」在真实访问里成立
       return true;
     } catch (e) { return false; }
   }
