@@ -198,9 +198,11 @@
     var per = {};
     function agg(url, loaded, total) {
       per[url] = total > 0 ? Math.min(1, loaded / total) : 0;
-      var sum = 0, n = 0;
-      urls().forEach(function (u) { if (per[u] != null) { sum += per[u]; n++; } });
-      if (onProgress) onProgress(n ? (done + sum) / urls().length : 0);
+      // 总进度 = 两文件各自完成率之和 / 文件数。旧公式又加了一遍 done，
+      // 第二个文件下到 44% 时总进度报出 122%（2026-12-23 l 真机实锤）。
+      var sum = 0;
+      urls().forEach(function (u) { sum += per[u] || 0; });
+      if (onProgress) onProgress(Math.min(1, sum / urls().length));
     }
     for (var i = 0; i < urls().length; i++) {
       var ok = await fetchChunked(urls()[i], function (l, t, u) { agg(u, l, t); });
