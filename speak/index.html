@@ -16,11 +16,14 @@
      插图/标题排版逐项对齐跟读页实测值（见 .spk-illuswrap/.spk-title 注释）。 */
   html, body { height:100vh; height:100dvh; }
   body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:#fff; color:#2b2b2b; display:flex; flex-direction:column; align-items:center; overflow:hidden; }
+  /* 纸面层（2026-12-23 l 定，与跟读页统一背景与 A4 纸大小）：默认（竖向）即现行白底满高 flex，行为与改前逐项一致；
+     横向（pad 横屏/电脑）切到跟读页同款纸面，规则见样式末尾的 min-aspect-ratio 媒体块。 */
+  .spk-sheet { flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; background:#fff; }
   .spk-page { flex:1 1 auto; min-height:0; width:100%; max-width:640px; padding:24px 18px 0; padding:3dvh 18px 0; display:flex; flex-direction:column; }
   /* 跟读页实测对齐（390×844，cqw 基准=跟读页内容宽 354.9px）：
      插图宽=内容宽 100%、高=min(48cqw,25dvh)=170.3px、圆角 3.5cqw=12.4px、顶距 3dvh、阴影 0 1.4cqw 3.5cqw rgba(90,70,40,.14)、底色 #dceefb；
      本页内容宽≈视口宽−36px，故高写作 min(43.6vw,25dvh)（48%×内容宽），同值复现。 */
-  .spk-illuswrap { flex:none; width:100%; aspect-ratio:2.2/1; height:min(43.6vw, 25dvh); border-radius:12.5px; overflow:hidden; background:#dceefb; box-shadow:0 5px 13px rgba(90,70,40,.14); }
+  .spk-illuswrap { flex:none; width:100%; aspect-ratio:2.2/1; height:min(43.6vw, 25dvh); border-radius:12.5px; overflow:hidden; background:#dceefb; box-shadow:0 2px 4px rgba(90,70,40,.20), 0 12px 24px -6px rgba(90,70,40,.12); }
   .spk-illus { display:block; width:100%; height:100%; object-fit:cover; object-position:center 50%; }
   /* 标题对齐跟读页实测：居中、字号 min(7.4cqw,4.4dvh)=26.3px（@390×844）、字重 700、色 #222、行高 1.15；
      插图→标题间距实测 24.9px（跟读页 flex 分布值，本页以 margin-top:25px 复现）；副题随标题居中成组、上距 3px（跟读页 .title-cn 的 .8cqw≈2.8px）。 */
@@ -125,9 +128,22 @@
   #spkMicBtn.recording { background:#ffb3d1; animation:spkpulse 1.2s infinite; }
   #spkMicBtn:disabled { background:#cfc9ba; box-shadow:none; cursor:default; }
   @keyframes spkpulse { 50% { opacity:.7; } }
+  /* 横向与跟读页统一（2026-12-23 l 定）：pad 横屏/电脑上同款米色底 #e9e4d8 + A4 纸面——
+     宽 min(99vw, 99dvh*0.7071, 900px)、比例 210/297、阴影 0 4px 24px rgba(0,0,0,.18)，与跟读页 .sheet 逐项同值；
+     纸内仍是满高 flex（滑动区吃剩余高度、底部条贴纸底），交互布局不变。
+     竖向（手机/pad 竖屏）跟读页本身即白底满屏，本页保持现样；阈值与跟读页的 max-aspect-ratio:1/1 对齐取 1001/1000。 */
+  @media (min-aspect-ratio: 1001/1000) {
+    body { background:#e9e4d8; }
+    .spk-sheet { flex:none; width:min(99vw, 99dvh * 0.7071, 900px); aspect-ratio:210/297; margin:2px auto 0; box-shadow:0 2px 6px rgba(90,70,40,.14), 0 16px 40px -12px rgba(90,70,40,.20); }
+    .spk-page { max-width:none; padding:3dvh 2.5% 0; }
+    .spk-illuswrap { height:auto; }
+    .spk-bottombar { padding-left:2.5%; padding-right:2.5%; }
+    .spk-bottominner { max-width:none; }
+  }
 </style>
 </head>
 <body>
+<div class="spk-sheet">
 <div class="spk-page">
   <div class="spk-illuswrap" id="spkIllusWrap" hidden><img class="spk-illus" id="spkIllus" alt=""></div>
   <h1 class="spk-title" id="spkTitle"></h1>
@@ -155,6 +171,7 @@
       <button class="spk-actbtn spk-sidebtn" id="spkMineBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>听我的</button>
     </div>
   </div>
+</div>
 </div>
 <audio id="spkPlayer" playsinline style="display:none"></audio>
 <script>window.SPK_V="2026122203";</script>
