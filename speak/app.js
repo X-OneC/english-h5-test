@@ -520,7 +520,7 @@
     setChip(i, '没听清', 'sys');
     showFb(i, 'sys',
       '<span class="spk-ftitle sys-t">👂 老师没听清</span><br>' + line +
-      btnsHtml([{ act: 'skip', txt: '先跳过 →', cls: 'ghostb' }])); // 录音入口全局唯一：反馈只留状态决策「先跳过」，重读走底部条
+      btnsHtml([{ act: 'skip', txt: '先跳过', cls: 'ghostb' }])); // 录音入口全局唯一：反馈只留状态决策「先跳过」，重读走底部条
     wireBtns(i, { skip: () => markDone(i, 'unjudged') });
     syncBottomBar();
     maybeSummary(); // 结果出口全覆盖：没听清（未判定）一出，小结计数即时刷新（不点跳过切走也算未判定）
@@ -531,7 +531,7 @@
     setChip(i, '未就绪', 'sys');
     showFb(i, 'sys',
       '<span class="spk-ftitle sys-t">☁️ 评分还没准备好</span><br>评分模型没有加载完成，现在不能判定。你的录音还在，准备好后可以再判一次。' +
-      btnsHtml([{ act: 'retry', txt: '重新加载评分模型', cls: 'sysb' }, { act: 'rejudge', txt: '用刚才的录音再判一次', cls: 'sysb' }, { act: 'skip', txt: '先跳过 →', cls: 'ghostb' }]));
+      btnsHtml([{ act: 'retry', txt: '重新加载评分模型', cls: 'sysb' }, { act: 'rejudge', txt: '用刚才的录音再判一次', cls: 'sysb' }, { act: 'skip', txt: '先跳过', cls: 'ghostb' }]));
     wireBtns(i, {
       retry: () => { pronState = 'idle'; initPron(); hideFb(i); if (!st[i].best) setChip(i, '未读', ''); },
       rejudge: () => { if (st[i].lastSamples) judge(i, st[i].lastSamples); },
