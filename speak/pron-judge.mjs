@@ -23,7 +23,7 @@
 //   噪声正样本原始分全已 fail（豁免与否不计压分），豁免在现有样本里实际只
 //   会漏过错句（线 20 时漏 6 例、线 15 时漏 3 例）。故线压到极端噪声区 <10：
 //   只保护烂到 SNR 个位数的录音，红线（错句高分清零）优先。
-import { createScorer } from './vendor/pronunciada/index.mjs?v=2026122204';
+import { createScorer } from './vendor/pronunciada/index.mjs?v=2026122302';
 
 export const PASS_LINE = 60;
 export const WEAK_WORD_LINE = 80;

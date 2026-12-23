@@ -129,7 +129,7 @@
       startJudge();
     });
     function startJudge() {
-    import('./pron-judge.mjs?v=2026122204').then(m => m.createPronJudge({
+    import('./pron-judge.mjs?v=2026122302').then(m => m.createPronJudge({
       targets,
       modelUrl: PL.MODEL_URL, bundleUrl: PL.BUNDLE_URL,
       onProgress: (p) => {
