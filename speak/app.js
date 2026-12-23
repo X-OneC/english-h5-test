@@ -127,12 +127,22 @@
         PL.pillShow('正在下载评分模型… 0%');
         try { await PL.ensureCached(f => { if (pronState === 'loading') PL.pillShow('正在下载评分模型… ' + Math.round(100 * f) + '%'); }); } catch (e) { /* 失败走引擎下载/未就绪态 */ }
       }
-      startJudge();
+      // 缓存仍未命中（iOS 微信等环境 loader 写不进缓存，2026-12-24 日志实锤：
+      // 引擎按规范 URL 从 ECS 直下 62MB 要 3 分钟以上）：引擎改走 OSS 签名地址
+      // 直下，先保证本次能用；规范缓存由 loader 后续访问再补齐。
+      let judgeUrls = { modelUrl: PL.MODEL_URL, bundleUrl: PL.BUNDLE_URL };
+      try {
+        if (!(await PL.cached())) {
+          const s = PL.getSign ? await PL.getSign(false) : null;
+          if (s && s.model && s.model.url && s.bundle && s.bundle.url) judgeUrls = { modelUrl: s.model.url, bundleUrl: s.bundle.url };
+        }
+      } catch (e) { /* 领签失败保持规范 URL 直下 */ }
+      startJudge(judgeUrls);
     });
-    function startJudge() {
+    function startJudge(judgeUrls) {
     import('./pron-judge.mjs?v=2026122302').then(m => m.createPronJudge({
       targets,
-      modelUrl: PL.MODEL_URL, bundleUrl: PL.BUNDLE_URL,
+      modelUrl: judgeUrls.modelUrl, bundleUrl: judgeUrls.bundleUrl,
       onProgress: (p) => {
         if (p.total) PL.pillShow('正在下载评分模型（' + String(p.url).split('/').pop() + '）… ' + Math.min(100, Math.round(100 * p.loaded / p.total)) + '%');
       },
