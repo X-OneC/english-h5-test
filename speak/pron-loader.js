@@ -17,6 +17,18 @@
 
   function urls() { return [MODEL_URL, BUNDLE_URL]; }
 
+  // 缓存留不住的环境（配额/浏览器策略清缓存等）：写入后读回校验，写不进就打标，
+  // 24 小时内不再反复下载烧流量（2026-12-23 主窗口急件：l 反馈「一直在下」）。
+  var BROKEN_KEY = 'pron-cache-broken';
+  function cacheBroken() {
+    try { var t = Number(localStorage.getItem(BROKEN_KEY) || 0); return !!t && (Date.now() - t < 24 * 3600 * 1000); }
+    catch (e) { return false; }
+  }
+  function markCacheBroken() { try { localStorage.setItem(BROKEN_KEY, String(Date.now())); } catch (e) { /* 无痕模式等 */ } }
+  async function persistStorage() {
+    try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { /* 不支持则跳过 */ }
+  }
+
   async function cached() {
     try {
       var cache = await caches.open(CACHE_NAME);
@@ -27,9 +39,23 @@
     } catch (e) { return false; }
   }
 
+  // 写入后读回校验：put 不报错不等于落盘（配额回收/策略清理都会让 match 读不到）。
+  // 读回长度对不上就打标「本环境不保留缓存」，避免每页重复预下载（2026-12-23）。
+  async function verifyPut(cache, url, expectLen) {
+    try {
+      var hit = await cache.match(url);
+      if (!hit) return false;
+      var buf = await hit.arrayBuffer();
+      return buf.byteLength === expectLen;
+    } catch (e) { return false; }
+  }
+
   // 把一个文件下进缓存（已有则跳过）；onProgress(loaded,total) 按字节汇报（两文件合计由调用方聚合）
+  // 返回 false = 本环境缓存不可用（caches 缺失/写入读回失败），调用方应停止缓存路径。
   async function fetchToCache(url, onProgress) {
-    var cache = await caches.open(CACHE_NAME);
+    var cache;
+    try { cache = await caches.open(CACHE_NAME); }
+    catch (e) { markCacheBroken(); return false; }
     if (await cache.match(url)) {
       if (onProgress) onProgress(1, 1, url);
       return true;
@@ -39,7 +65,8 @@
     var total = Number(resp.headers.get('content-length')) || 0;
     if (!resp.body || !resp.body.getReader) {
       var buf = await resp.arrayBuffer();
-      await cache.put(url, new Response(buf));
+      try { await cache.put(url, new Response(buf)); } catch (e) { markCacheBroken(); return false; }
+      if (!(await verifyPut(cache, url, buf.byteLength))) { markCacheBroken(); return false; }
       if (onProgress) onProgress(buf.byteLength, total || buf.byteLength, url);
       return true;
     }
@@ -57,13 +84,17 @@
     // 解压后字节，got 恒大于 total——旧条件 got===total 永不成立、缓存永远写不进，
     // 导致每次打开都重下（2026-12-22 l 实测+复现后定位）。完整性只看 got>=total。
     if (!total || got >= total) {
-      try { await cache.put(url, new Response(out.slice())); } catch (e) { /* 配额不足：本次不用缓存 */ }
+      try { await cache.put(url, new Response(out.slice())); } catch (e) { markCacheBroken(); return false; }
+      if (!(await verifyPut(cache, url, got))) { markCacheBroken(); return false; }
     }
     return true;
   }
 
   // 两文件顺序下载并聚合进度：onProgress(frac 0..1)
+  // 缓存留不住的环境直接返回 false 不下网络（口语页改走引擎内存下载，只在真用时下一次）。
   async function ensureCached(onProgress) {
+    if (cacheBroken()) return false;
+    await persistStorage();
     var done = 0;
     var per = {};
     function agg(url, loaded, total) {
@@ -73,7 +104,8 @@
       if (onProgress) onProgress(n ? (done + sum) / urls().length : 0);
     }
     for (var i = 0; i < urls().length; i++) {
-      await fetchToCache(urls()[i], function (l, t, u) { agg(u, l, t); });
+      var ok = await fetchToCache(urls()[i], function (l, t, u) { agg(u, l, t); });
+      if (!ok) return false;
       done++;
     }
     if (onProgress) onProgress(1);
@@ -97,16 +129,31 @@
     } catch (e) { return false; }
   }
 
+  // 跨页面下载锁：多个跟读页同时开着时只让一个下，其余跳过（日志实证：同机
+  // 6 分钟内两整份 52MB 并行重下）。锁 10 分钟过期，防一页关掉后锁死。
+  var LOCK_KEY = 'pron-dl-lock';
+  function takeLock() {
+    try {
+      var t = Number(localStorage.getItem(LOCK_KEY) || 0);
+      if (t && Date.now() - t < 10 * 60 * 1000) return false;
+      localStorage.setItem(LOCK_KEY, String(Date.now()));
+      return true;
+    } catch (e) { return true; }
+  }
+  function dropLock() { try { localStorage.removeItem(LOCK_KEY); } catch (e) { /* 忽略 */ } }
+
   // 预加载（跟读页用）：无口语入口直接不下；低优先级、静默失败；省流模式/2G 跳过
   function preload() {
     try {
+      if (cacheBroken()) return;
       if (!hasSpeakEntry()) return;
       var conn = navigator.connection || {};
       if (conn.saveData) return;
       if (/2g/.test(conn.effectiveType || '')) return;
       cached().then(function (has) {
         if (has) return;
-        var run = function () { ensureCached(null).catch(function () { /* 静默 */ }); };
+        if (!takeLock()) return;
+        var run = function () { ensureCached(null).then(dropLock, dropLock); };
         if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 8000 });
         else setTimeout(run, 3000);
       });
@@ -142,7 +189,7 @@
 
   window.PronLoader = {
     MODEL_URL: MODEL_URL, BUNDLE_URL: BUNDLE_URL, CACHE_NAME: CACHE_NAME,
-    cached: cached, ensureCached: ensureCached, preload: preload, hasSpeakEntry: hasSpeakEntry,
+    cached: cached, ensureCached: ensureCached, preload: preload, hasSpeakEntry: hasSpeakEntry, cacheBroken: cacheBroken,
     pillShow: pillShow, pillHide: pillHide, pillError: pillError,
   };
 })();
