@@ -533,6 +533,55 @@
     // 不走 markDone 的自动切句（出分后停在原句看结果是既有口径）。
     st[i].done = true;
     maybeSummary();
+    maybeUploadBtn(i, r);
+  }
+  /* ===== 测试环境录音上传（2026-12-25 l 拍板：只做测试环境，生产不加） =====
+     门禁是部署路径：仅当页面位于 /test-v3/ 下才出现按钮，生产 /speak/ 永不渲染。
+     必须用户显式点击才上传、绝不自动：上传本句录音原声（lastSamples → 16k WAV）
+     + 元数据 JSON（课/句序/引擎/页面分数/逐词），供 Muse 拉回本地双引擎离线对账。 */
+  const TEST_UPLOAD = location.pathname.indexOf('/test-v3/') !== -1;
+  function maybeUploadBtn(i, r) {
+    if (!TEST_UPLOAD || !st[i].lastSamples) return;
+    const fb = els[i].fb;
+    if (!fb || fb.querySelector('.spk-uploadbtn')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'spk-fbtns';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ghostb spk-uploadbtn';
+    btn.textContent = '上传这段录音验证';
+    wrap.appendChild(btn);
+    fb.appendChild(wrap);
+    btn.addEventListener('click', () => uploadRecording(i, r, btn));
+  }
+  function uploadRecording(i, r, btn) {
+    const smp = st[i].lastSamples;
+    if (!smp) return;
+    btn.disabled = true;
+    btn.textContent = '上传中…';
+    const meta = {
+      lesson: lessonId,
+      sentenceIndex: i,
+      sentenceEn: L.sentences[i].en,
+      engine: ENGINE,
+      verdict: r.verdict || null,
+      score: r.score,
+      accuracyScore: r.accuracyScore,
+      completeness: r.completeness,
+      fluencyScore: (r.fluencyScore != null ? r.fluencyScore : null),
+      words: (r.words || []).map(w => ({ word: w.word, pct: w.pct, weak: !!w.weak, covered: !!w.covered })),
+      ts: new Date().toISOString(),
+    };
+    const fd = new FormData();
+    fd.append('audio', new Blob([PCM.encodeWav16(smp)], { type: 'audio/wav' }), 'recording.wav');
+    fd.append('meta', new Blob([JSON.stringify(meta)], { type: 'application/json' }), 'meta.json');
+    fetch('/test-v3/api/upload-recording', { method: 'POST', body: fd })
+      .then(res => res.json().then(j => ({ ok: res.ok && !!(j && j.ok) })))
+      .then(({ ok }) => {
+        if (ok) { btn.textContent = '已上传 ✓ 等验证'; }
+        else { btn.disabled = false; btn.textContent = '上传失败，再试一次'; }
+      })
+      .catch(() => { btn.disabled = false; btn.textContent = '上传失败，再试一次'; });
   }
   function renderShort(i) {
     setChip(i, '再练一次', 'retry');
