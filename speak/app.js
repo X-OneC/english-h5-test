@@ -576,13 +576,125 @@
     fd.append('audio', new Blob([PCM.encodeWav16(smp)], { type: 'audio/wav' }), 'recording.wav');
     fd.append('meta', new Blob([JSON.stringify(meta)], { type: 'application/json' }), 'meta.json');
     fetch('/test-v3/api/upload-recording', { method: 'POST', body: fd })
-      .then(res => res.json().then(j => ({ ok: res.ok && !!(j && j.ok) })))
-      .then(({ ok }) => {
-        if (ok) { btn.textContent = '已上传 ✓ 等验证'; }
+      .then(res => res.json().then(j => ({ ok: res.ok && !!(j && j.ok), name: j && j.name })))
+      .then(({ ok, name }) => {
+        if (ok) {
+          btn.textContent = '已上传 ✓ 等验证';
+          if (name) rememberUpload({ name, lesson: lessonId, sentenceIndex: i, engine: ENGINE, score: r.score, ts: Date.now() });
+        }
         else { btn.disabled = false; btn.textContent = '上传失败，再试一次'; }
       })
       .catch(() => { btn.disabled = false; btn.textContent = '上传失败，再试一次'; });
   }
+  /* ===== 验证结果回传（2026-12-25 续：补闭环另一半） =====
+     Muse 离线双引擎（Pronunciada × V3）跑完后把结果放回服务器，页面经
+     GET /test-v3/api/uploads 查状态、GET /test-v3/api/uploads/<name>/result 取全文。
+     入口是页角固定小字链「验证结果」，仅 /test-v3/ 渲染；只读展示，不碰判定与录音。 */
+  const LS_UPLOADS = 'spkTestUploads';
+  function myUploadNames() {
+    try { return (JSON.parse(localStorage.getItem(LS_UPLOADS) || '[]') || []).map(x => x.name); }
+    catch (e) { return []; }
+  }
+  function rememberUpload(rec) {
+    try {
+      const arr = (JSON.parse(localStorage.getItem(LS_UPLOADS) || '[]') || []).filter(x => x.name !== rec.name);
+      arr.unshift(rec);
+      localStorage.setItem(LS_UPLOADS, JSON.stringify(arr.slice(0, 20)));
+    } catch (e) { /* localStorage 不可用时静默：列表仍可看，只是没有「本机」标记 */ }
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function fmtTs(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    if (isNaN(d)) return '';
+    const p = n => String(n).padStart(2, '0');
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function engineLabel(e) { return e === 'v3' ? 'V3' : (e === 'pron' ? 'Pron' : (e || '')); }
+  function scoreRow(label, a, b) {
+    return '<tr><td>' + label + '</td><td>' + (a == null ? '—' : a) + '</td><td>' + (b == null ? '—' : b) + '</td></tr>';
+  }
+  function resultDetailHtml(result) {
+    const p = result.pron || {}, v = result.v3 || {};
+    let h = '';
+    if (result.verdict_note) h += '<div class="spk-vnote">' + esc(result.verdict_note) + '</div>';
+    h += '<table class="spk-vtable"><tr><th></th><th>Pronunciada</th><th>V3</th></tr>' +
+      scoreRow('总分', p.total, v.total) + scoreRow('准确', p.accuracy, v.accuracy) +
+      scoreRow('完整度', p.completeness, v.completeness) + '</table>';
+    const pw = {}; (p.words || []).forEach(w => { pw[w.word] = w.pct; });
+    const vw = {}; (v.words || []).forEach(w => { vw[w.word] = w.pct; });
+    const words = []; const seen = {};
+    (p.words || []).concat(v.words || []).forEach(w => { if (!seen[w.word]) { seen[w.word] = 1; words.push(w.word); } });
+    if (words.length) {
+      h += '<table class="spk-vtable"><tr><th>词</th><th>Pron</th><th>V3</th></tr>' +
+        words.map(w => '<tr><td>' + esc(w) + '</td><td>' + (pw[w] == null ? '—' : pw[w]) + '</td><td>' + (vw[w] == null ? '—' : vw[w]) + '</td></tr>').join('') + '</table>';
+    }
+    if (result.verified_at) h += '<div class="spk-vtime">验证于 ' + esc(fmtTs(result.verified_at)) + '</div>';
+    return h;
+  }
+  function initVerifyPanel() {
+    if (!TEST_UPLOAD || document.getElementById('spkVerifyLink')) return;
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.id = 'spkVerifyLink';
+    link.className = 'spk-verifylink';
+    link.textContent = '验证结果';
+    document.body.appendChild(link);
+    const mask = document.createElement('div');
+    mask.className = 'spk-verifymask';
+    mask.hidden = true;
+    mask.innerHTML = '<div class="spk-verifypanel"><div class="spk-vhead"><span>验证结果（测试）</span>' +
+      '<button type="button" class="spk-vclose" aria-label="关闭">✕</button></div>' +
+      '<div class="spk-vbody">点开加载中…</div></div>';
+    document.body.appendChild(mask);
+    const body = mask.querySelector('.spk-vbody');
+    mask.querySelector('.spk-vclose').addEventListener('click', () => { mask.hidden = true; });
+    mask.addEventListener('click', e => { if (e.target === mask) mask.hidden = true; });
+    link.addEventListener('click', () => { mask.hidden = false; loadVerifyList(body); });
+  }
+  function loadVerifyList(body) {
+    body.innerHTML = '加载中…';
+    fetch('/test-v3/api/uploads?limit=20')
+      .then(res => res.json())
+      .then(j => {
+        const items = (j && j.items) || [];
+        if (!items.length) { body.innerHTML = '<div class="spk-vempty">还没有上传记录。</div>'; return; }
+        const mine = myUploadNames();
+        body.innerHTML = items.map((it, k) => {
+          const pg = it.page || {};
+          const head = '<div class="spk-vrow1"><b>' + esc(it.lesson || '') + ' · 第 ' + (Number(it.sentenceIndex) + 1) + ' 句</b>' +
+            (mine.indexOf(it.name) !== -1 ? ' <span class="spk-vmine">本机</span>' : '') +
+            ' <span class="spk-vchip ' + (it.has_result ? 'ok' : 'wait') + '">' + (it.has_result ? '已验证' : '待验证') + '</span></div>';
+          const meta = '<div class="spk-vrow2">页面引擎 ' + esc(engineLabel(it.engine)) +
+            (pg.score != null ? ' · 页面分 ' + pg.score : '') +
+            (it.ts ? ' · ' + esc(fmtTs(it.ts)) : '') + '</div>';
+          const sent = it.sentenceEn ? '<div class="spk-vrow2">' + esc(it.sentenceEn) + '</div>' : '';
+          const toggle = it.has_result ? '<button type="button" class="spk-vtoggle" data-name="' + esc(it.name) + '">看双引擎对照</button><div class="spk-vdetail" hidden></div>' : '';
+          return '<div class="spk-vitem" data-k="' + k + '">' + head + meta + sent + toggle + '</div>';
+        }).join('');
+        body.querySelectorAll('.spk-vtoggle').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const box = btn.nextElementSibling;
+            if (!box.hidden) { box.hidden = true; btn.textContent = '看双引擎对照'; return; }
+            box.hidden = false;
+            btn.textContent = '收起对照';
+            if (box.dataset.loaded) return;
+            box.innerHTML = '加载中…';
+            fetch('/test-v3/api/uploads/' + encodeURIComponent(btn.dataset.name) + '/result')
+              .then(res => res.json().then(j => ({ status: res.status, j })))
+              .then(({ status, j }) => {
+                if (status === 200 && j && j.result) { box.dataset.loaded = '1'; box.innerHTML = resultDetailHtml(j.result); }
+                else { box.innerHTML = '<div class="spk-vnote">结果还没回来（待验证）。</div>'; }
+              })
+              .catch(() => { box.innerHTML = '<div class="spk-vnote">加载失败，关掉重开试试。</div>'; });
+          });
+        });
+      })
+      .catch(() => { body.innerHTML = '<div class="spk-vempty">列表加载失败，关掉重开试试。</div>'; });
+  }
+  if (TEST_UPLOAD) initVerifyPanel();
   function renderShort(i) {
     setChip(i, '再练一次', 'retry');
     showFb(i, 'warn',
