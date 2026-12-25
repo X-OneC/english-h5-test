@@ -18,7 +18,7 @@
   const L = SPK_LESSONS[lessonId];
   // 引擎开关（2026-12-25 V3 重设计）：默认 Pronunciada（线上行为不变）；
   // ?engine=v3 切自研 V3 引擎（纯代码、无模型下载）做真机测试/过线后替换。
-  const ENGINE = qs.get('engine') === 'v3' ? 'v3' : 'pron';
+  const ENGINE = qs.get('engine') === 'v3' ? 'v3' : (qs.get('engine') === 'b' ? 'b' : 'pron');
   const SEG = L.sentences.map(s => s.seg);
 
   const cardsEl = document.getElementById('spkCards');
@@ -180,7 +180,69 @@
     tag.setAttribute('style', 'position:fixed;left:10px;bottom:86px;z-index:99;background:#7c5c2e;color:#fff;font-size:11px;line-height:1;padding:5px 8px;border-radius:8px;opacity:.92;pointer-events:none;');
     document.body.appendChild(tag);
   }
-  if (ENGINE === 'v3') initV3(); else initPron();
+  /* ===== B 路线引擎（2026-12-25 工程移植，路线B·音素后验内容验证）：ZIPA 模型
+     与 Pronunciada 共用同一文件（models/model.onnx，log_probs 逐值一致已验），
+     字节走 PronLoader 规范缓存（命中零下载）；未命中先走 loader 缓存流程、
+     再领签直下。运行时 onnxruntime-web 1.23.2（jsdelivr 懒加载，adult-test
+     已验同版本同模型可在浏览器跑）。判定全在本地、不上传录音。
+     默认不启用（?engine=b 才走），Pronunciada 仍是线上默认判定。 ===== */
+  const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/';
+  function loadOrt() {
+    return new Promise((res, rej) => {
+      if (window.ort) return res(window.ort);
+      const s = document.createElement('script');
+      s.src = ORT_CDN + 'ort.wasm.min.js';
+      s.onload = () => res(window.ort);
+      s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+  function initB() {
+    const PL = window.PronLoader;
+    const targets = window['PRON_TARGETS_' + String(lessonId).toUpperCase()];
+    if (!PL || !targets || !window.BJudge || !window.B_CALIB) { pronState = 'failed'; return; }
+    pronState = 'loading';
+    (async () => {
+      let buf = null;
+      try {
+        if (!(await PL.cached())) {
+          PL.pillShow('正在下载评分模型… 0%');
+          try { await PL.ensureCached(f => { if (pronState === 'loading') PL.pillShow('正在下载评分模型… ' + Math.round(100 * f) + '%'); }); } catch (e) { /* 失败走直下 */ }
+        }
+        const cache = await caches.open(PL.CACHE_NAME);
+        const hit = await cache.match(PL.MODEL_URL);
+        if (hit) buf = await hit.arrayBuffer();
+      } catch (e) { /* 缓存读不到走直下 */ }
+      if (!buf) {
+        let url = PL.MODEL_URL;
+        try { const s = PL.getSign ? await PL.getSign(false) : null; if (s && s.model && s.model.url) url = s.model.url; } catch (e) { /* 领签失败保持规范 URL */ }
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('model fetch ' + resp.status);
+        buf = await resp.arrayBuffer();
+      }
+      const ort = await loadOrt();
+      ort.env.wasm.wasmPaths = ORT_CDN;
+      ort.env.wasm.numThreads = 1;
+      const session = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] });
+      pronJudge = window.BJudge.createBJudge({ targets, session, ort, calib: window.B_CALIB });
+      pronState = 'ready';
+      PL.pillHide();
+      const w = pronWaiters; pronWaiters = [];
+      w.forEach(([i, s]) => judge(i, s));
+      // 可见标识：测试形态一眼可辨（l 真机自测口径，同 V3）
+      const tag = document.createElement('div');
+      tag.id = 'bEngineTag';
+      tag.textContent = '新引擎 B 测试版';
+      tag.setAttribute('style', 'position:fixed;left:10px;bottom:86px;z-index:99;background:#7c5c2e;color:#fff;font-size:11px;line-height:1;padding:5px 8px;border-radius:8px;opacity:.92;pointer-events:none;');
+      document.body.appendChild(tag);
+    })().catch(() => {
+      pronState = 'failed';
+      PL.pillError(() => { pronState = 'idle'; initB(); });
+      const w = pronWaiters; pronWaiters = [];
+      w.forEach(([i, s]) => judge(i, s));
+    });
+  }
+  if (ENGINE === 'v3') initV3(); else if (ENGINE === 'b') initB(); else initPron();
 
   /* ===== 滑动轨道（Swiper 11，vendored；参数全用其成熟默认值，见 vendor/LICENSE） =====
      跟手 followFinger+touchRatio 1（1:1）、threshold 5px、touchAngle 45°（纵向让给页面滚动）、
@@ -612,7 +674,7 @@
     const p = n => String(n).padStart(2, '0');
     return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
-  function engineLabel(e) { return e === 'v3' ? 'V3' : (e === 'pron' ? 'Pron' : (e || '')); }
+  function engineLabel(e) { return e === 'v3' ? 'V3' : (e === 'b' ? 'B' : (e === 'pron' ? 'Pron' : (e || ''))); }
   function scoreRow(label, a, b) {
     return '<tr><td>' + label + '</td><td>' + (a == null ? '—' : a) + '</td><td>' + (b == null ? '—' : b) + '</td></tr>';
   }
@@ -729,6 +791,7 @@
       too_noisy: ['周围有点吵', '换个安静点的地方再读。', '可以先把电视/音乐关掉，或者到房间里读。'],
       too_quiet: ['没听清', '声音大一点再读一次。', '离手机近一点，像平时说话那样大声读。'],
       mostly_silence: ['好像没录到声音', '按住话筒再读一次。', '确认手指一直按着圆形话筒键，听到提示后再开口。'],
+      unclear: ['没听清', '再清楚地读一次。', '一个词一个词慢慢读，读完再松开话筒键。'],
     };
     const issue = (r.issues || []).find(x => COPY[x]) || 'mostly_silence';
     const prev = st[i].qStreak;
@@ -779,19 +842,19 @@
     setChip(i, '老师正在听…', 'sys');
     showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 老师正在听…</span>');
     setTimeout(() => {
-      let r;
-      try {
-        r = pronJudge.score(samples, i);
-      } catch (e) {
-        renderNotReady(i);
-        return;
-      }
-      // V3 质量门硬拦截：命中硬项不出分、进分原因重录提示态（设计稿 2.3）
-      if (r && r.verdict === 'quality') { renderQualityV3(i, r); return; }
-      st[i].lastResult = r;
-      // l 2026-12-21 定：重新读就重新识别判断，最新一次为准（覆盖旧成绩，汇总同步按最新一次）
-      st[i].best = r;
-      renderResult(i, r);
+      // B 引擎 score 为异步（ONNX 会话），Pron/V3 为同步：统一走 Promise 链，
+      // 同步抛错与异步拒绝都落未就绪态（口径与原 try/catch 一致）。
+      Promise.resolve()
+        .then(() => pronJudge.score(samples, i))
+        .then(r => {
+          // 质量门/灰区硬拦截：命中不出分、进分原因重录提示态（设计稿 2.3；B 的灰区走 issues:['unclear']）
+          if (r && r.verdict === 'quality') { renderQualityV3(i, r); return; }
+          st[i].lastResult = r;
+          // l 2026-12-21 定：重新读就重新识别判断，最新一次为准（覆盖旧成绩，汇总同步按最新一次）
+          st[i].best = r;
+          renderResult(i, r);
+        })
+        .catch(() => renderNotReady(i));
     }, 30);
   }
   /* ===== 录音链（与 speak-test-zh 同款已真机验证链；触发层 2026-12-21 改长按） ===== */
