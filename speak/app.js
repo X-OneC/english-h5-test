@@ -16,6 +16,9 @@
   const qs = new URLSearchParams(location.search);
   const lessonId = SPK_LESSONS[qs.get('lesson')] ? qs.get('lesson') : 'p001';
   const L = SPK_LESSONS[lessonId];
+  // 引擎开关（2026-12-25 V3 重设计）：默认 Pronunciada（线上行为不变）；
+  // ?engine=v3 切自研 V3 引擎（纯代码、无模型下载）做真机测试/过线后替换。
+  const ENGINE = qs.get('engine') === 'v3' ? 'v3' : 'pron';
   const SEG = L.sentences.map(s => s.seg);
 
   const cardsEl = document.getElementById('spkCards');
@@ -158,7 +161,26 @@
     });
     }
   }
-  initPron();
+  /* ===== V3 自研引擎（2026-12-25 重设计）：纯代码随页面到达，无模型下载、无领签、
+     无缓存等待——页面能打开就是能判。设计稿第 2.5 节写死：本路径不存在
+     「未就绪先存后判」状态，录音只有两个去向：当场出分，或当场进重录提示。
+     默认不启用（?engine=v3 才走），Pronunciada 仍是线上默认判定。 ===== */
+  function initV3() {
+    const refData = window['V3_REFDATA_' + String(lessonId).toUpperCase()];
+    const calib = window.V3_CALIB && window.V3_CALIB[lessonId];
+    if (!window.V3Judge || !refData || !calib) { pronState = 'failed'; return; }
+    try {
+      pronJudge = window.V3Judge.createV3Judge({ refData, calib });
+      pronState = 'ready';
+    } catch (e) { pronState = 'failed'; return; }
+    // 可见标识：测试形态一眼可辨（l 真机自测口径）
+    const tag = document.createElement('div');
+    tag.id = 'v3EngineTag';
+    tag.textContent = '新引擎 V3 测试版';
+    tag.setAttribute('style', 'position:fixed;left:10px;bottom:86px;z-index:99;background:#7c5c2e;color:#fff;font-size:11px;line-height:1;padding:5px 8px;border-radius:8px;opacity:.92;pointer-events:none;');
+    document.body.appendChild(tag);
+  }
+  if (ENGINE === 'v3') initV3(); else initPron();
 
   /* ===== 滑动轨道（Swiper 11，vendored；参数全用其成熟默认值，见 vendor/LICENSE） =====
      跟手 followFinger+touchRatio 1（1:1）、threshold 5px、touchAngle 45°（纵向让给页面滚动）、
@@ -475,6 +497,7 @@
     en.style.display = '';
   }
   function renderResult(i, r) {
+    st[i].qStreak = null; // 出分即清零质量门连续命中计数
     renderEn(i, r);
     const weakHtml = weakChipsHtml(r), flu = fluHtml(r);
     if (r.verdict === 'pass') {
@@ -535,6 +558,30 @@
     syncBottomBar();
     maybeSummary(); // 结果出口全覆盖：没听清（未判定）一出，小结计数即时刷新（不点跳过切走也算未判定）
   }
+  // V3 重录提示态（设计稿 2.3）：质量门命中硬项 → 不显示任何分数、不计尝试次数，
+  // 按原因码分开说人话；同一句同一原因连续命中第 3 次起追加操作指引，防死循环。
+  // 重读走底部条（录音入口全局唯一，与既有口径一致），反馈区只留「先跳过」。
+  function renderQualityV3(i, r) {
+    st[i].tried = true; // 已尝试（解锁听带读的口径与既有定版一致），但不算读过
+    const COPY = {
+      clipped: ['声音爆掉了', '离话筒稍远一点再读一次。', '把手机放到嘴边约一拳远的地方，正常音量读就行。'],
+      too_noisy: ['周围有点吵', '换个安静点的地方再读。', '可以先把电视/音乐关掉，或者到房间里读。'],
+      too_quiet: ['没听清', '声音大一点再读一次。', '离手机近一点，像平时说话那样大声读。'],
+      mostly_silence: ['好像没录到声音', '按住话筒再读一次。', '确认手指一直按着圆形话筒键，听到提示后再开口。'],
+    };
+    const issue = (r.issues || []).find(x => COPY[x]) || 'mostly_silence';
+    const prev = st[i].qStreak;
+    st[i].qStreak = prev && prev.issue === issue ? { issue, n: prev.n + 1 } : { issue, n: 1 };
+    const [title, line, guide] = COPY[issue];
+    setChip(i, '没听清', 'sys');
+    showFb(i, 'sys',
+      '<span class="spk-ftitle sys-t">👂 ' + title + '</span><br>' + line +
+      (st[i].qStreak.n >= 3 ? '<br>' + guide : '') +
+      btnsHtml([{ act: 'skip', txt: '先跳过', cls: 'ghostb' }]));
+    wireBtns(i, { skip: () => markDone(i, 'unjudged') });
+    syncBottomBar();
+    maybeSummary();
+  }
   // 判定未就绪态（l 18:42 定版）：Pronunciada 没就绪时只出这个状态——
   // 明确提示 + 重试入口，不出任何分数、不切任何其他引擎。
   function renderNotReady(i) {
@@ -578,6 +625,8 @@
         renderNotReady(i);
         return;
       }
+      // V3 质量门硬拦截：命中硬项不出分、进分原因重录提示态（设计稿 2.3）
+      if (r && r.verdict === 'quality') { renderQualityV3(i, r); return; }
       st[i].lastResult = r;
       // l 2026-12-21 定：重新读就重新识别判断，最新一次为准（覆盖旧成绩，汇总同步按最新一次）
       st[i].best = r;
