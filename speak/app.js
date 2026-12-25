@@ -109,56 +109,42 @@
     illusWrap.hidden = false;
   }
 
-  /* ===== Pronunciada 主判（2026-12-21 l 拍板，18:58 定版收尾）：页面打开即初始化——
-     缓存有模型则直接就绪，没有则立刻下载（进度走 PronLoader 悬浮条，不等录音才下）。
-     它是唯一判定引擎：自研引擎已移除（只存归档分支 archive/selfjudge-v241，
-     主线零存在）；下载中录音先存、就绪后自动判；失败/抛错只进未就绪态、不出分。 ===== */
-  let pronJudge = null, pronState = 'idle', pronWaiters = [];
-  function initPron() {
-    const PL = window.PronLoader;
-    const targets = window['PRON_TARGETS_' + String(lessonId).toUpperCase()];
-    // 缺 target 的课直接落未就绪（failed → renderNotReady），绝不用别的方式出分（l 18:56 定）
-    if (!PL || !targets) { pronState = 'failed'; return; }
-    pronState = 'loading';
-    PL.cached().then(async has => {
-      if (!has && pronState === 'loading') {
-        // 先经 PronLoader 把模型写进缓存再初始化引擎：引擎自带下载在 gzip 托管下
-        // 写不进缓存（见 pron-loader 注释），由 loader 兜底保证只下一次。
-        PL.pillShow('正在下载评分模型… 0%');
-        try { await PL.ensureCached(f => { if (pronState === 'loading') PL.pillShow('正在下载评分模型… ' + Math.round(100 * f) + '%'); }); } catch (e) { /* 失败走引擎下载/未就绪态 */ }
+  /* ===== 服务端判定（2026-12-25 l 拍板上线，取代端侧 Pronunciada）：
+     录音 → POST /api/judge/v1/judge → 服务端 Pronunciada 出分（与原端侧同
+     口径：官方 scores + 内容门 + 完整度闸门，原型已验 kid 五句逐项差 0）。
+     端侧模型下载链整体下线：页面不再加载 pron-loader/评分模型，不再有
+     「未就绪/先存后判」状态。失败口径守红线：网络/服务异常 → 明确报错 +
+     可重试（renderServerError），宁可不出分、不许假分、绝不切任何本地引擎。 ===== */
+  const JUDGE_API = '/api/judge/v1/judge';
+  const JUDGE_TIMEOUT_MS = 20000; // 规格客户端超时：服务端排队截止 8s，留足网络余量
+  function newRequestId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'h5-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+  async function judgeRemote(i, samples) {
+    const fd = new FormData();
+    fd.append('audio', new Blob([PCM.encodeWav16(samples)], { type: 'audio/wav' }), 'rec.wav');
+    fd.append('lesson_id', lessonId);
+    fd.append('sentence_index', String(i));
+    fd.append('text', L.sentences[i].en);
+    fd.append('request_id', newRequestId());
+    fd.append('client', 'h5');
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), JUDGE_TIMEOUT_MS);
+    try {
+      const resp = await fetch(JUDGE_API, { method: 'POST', body: fd, signal: ctl.signal });
+      const data = await resp.json().catch(() => null);
+      if (!resp.ok || !data || typeof data.score !== 'number') {
+        const code = data && data.error && data.error.code ? data.error.code : ('HTTP ' + resp.status);
+        throw new Error('judge failed: ' + code);
       }
-      // 缓存仍未命中（iOS 微信等环境 loader 写不进缓存，2026-12-24 日志实锤：
-      // 引擎按规范 URL 从 ECS 直下 62MB 要 3 分钟以上）：引擎改走 OSS 签名地址
-      // 直下，先保证本次能用；规范缓存由 loader 后续访问再补齐。
-      let judgeUrls = { modelUrl: PL.MODEL_URL, bundleUrl: PL.BUNDLE_URL };
-      try {
-        if (!(await PL.cached())) {
-          const s = PL.getSign ? await PL.getSign(false) : null;
-          if (s && s.model && s.model.url && s.bundle && s.bundle.url) judgeUrls = { modelUrl: s.model.url, bundleUrl: s.bundle.url };
-        }
-      } catch (e) { /* 领签失败保持规范 URL 直下 */ }
-      startJudge(judgeUrls);
-    });
-    function startJudge(judgeUrls) {
-    import('./pron-judge.mjs?v=2026122302').then(m => m.createPronJudge({
-      targets,
-      modelUrl: judgeUrls.modelUrl, bundleUrl: judgeUrls.bundleUrl,
-      onProgress: (p) => {
-        if (p.total) PL.pillShow('正在下载评分模型（' + String(p.url).split('/').pop() + '）… ' + Math.min(100, Math.round(100 * p.loaded / p.total)) + '%');
-      },
-    })).then(j => {
-      pronJudge = j; pronState = 'ready'; PL.pillHide();
-      const w = pronWaiters; pronWaiters = [];
-      w.forEach(([i, s]) => judge(i, s));
-    }).catch(() => {
-      pronState = 'failed';
-      PL.pillError(() => { pronState = 'idle'; initPron(); });
-      const w = pronWaiters; pronWaiters = [];
-      w.forEach(([i, s]) => judge(i, s));
-    });
+      if (!Array.isArray(data.fluencyEvents)) data.fluencyEvents = [];
+      if (!Array.isArray(data.words)) data.words = [];
+      return data;
+    } finally {
+      clearTimeout(timer);
     }
   }
-  initPron();
 
   /* ===== 滑动轨道（Swiper 11，vendored；参数全用其成熟默认值，见 vendor/LICENSE） =====
      跟手 followFinger+touchRatio 1（1:1）、threshold 5px、touchAngle 45°（纵向让给页面滚动）、
@@ -535,54 +521,40 @@
     syncBottomBar();
     maybeSummary(); // 结果出口全覆盖：没听清（未判定）一出，小结计数即时刷新（不点跳过切走也算未判定）
   }
-  // 判定未就绪态（l 18:42 定版）：Pronunciada 没就绪时只出这个状态——
-  // 明确提示 + 重试入口，不出任何分数、不切任何其他引擎。
-  function renderNotReady(i) {
-    setChip(i, '未就绪', 'sys');
+  // 判定服务异常态（2026-12-25 服务端判定上线，取代原「未就绪」态）：
+  // 网络/服务异常时只出这个状态——明确报错 + 重试入口，不出任何分数、
+  // 不切任何其他引擎。录音还在本句 lastSamples 里，重判不用重录。
+  function renderServerError(i) {
+    setChip(i, '未判定', 'sys');
     showFb(i, 'sys',
-      '<span class="spk-ftitle sys-t">☁️ 评分还没准备好</span><br>评分模型没有加载完成，现在不能判定。你的录音还在，准备好后可以再判一次。' +
-      btnsHtml([{ act: 'retry', txt: '重新加载评分模型', cls: 'sysb' }, { act: 'rejudge', txt: '用刚才的录音再判一次', cls: 'sysb' }, { act: 'skip', txt: '先跳过', cls: 'ghostb' }]));
+      '<span class="spk-ftitle sys-t">☁️ 评分服务连不上</span><br>网络或服务出了点问题，这次没有出分。你的录音还在，可以再判一次。' +
+      btnsHtml([{ act: 'rejudge', txt: '用刚才的录音再判一次', cls: 'sysb' }, { act: 'skip', txt: '先跳过', cls: 'ghostb' }]));
     wireBtns(i, {
-      retry: () => { pronState = 'idle'; initPron(); hideFb(i); if (!st[i].best) setChip(i, '未读', ''); },
       rejudge: () => { if (st[i].lastSamples) judge(i, st[i].lastSamples); },
       skip: () => markDone(i, 'unjudged'),
     });
-    syncBottomBar(); // 未就绪也算一次尝试：辅助键随 tried 立即解锁（此前漏了这处同步，要切句才刷新）
-    maybeSummary(); // 结果出口全覆盖：未就绪（未判定）一出，小结计数即时刷新
+    syncBottomBar(); // 异常也算一次尝试：辅助键随 tried 立即解锁
+    maybeSummary(); // 结果出口全覆盖：未判定一出，小结计数即时刷新
   }
 
-  /* ===== 判定（Pronunciada 唯一引擎；本地同步计算，先让等待态画出来再算） ===== */
+  /* ===== 判定（服务端 Pronunciada：录音上传 → 服务端出分 → 同形渲染） ===== */
   function judge(i, samples) {
     st[i].lastSamples = samples;
-    st[i].tried = true; // 走到判定这一步即算「尝试过」：此后任何出口（出分/没听清/未就绪/等模型）都解锁辅助键
-    if (pronState === 'loading') {
-      // 模型还在下载（页面打开时已开始）：录音先存下，就绪后自动判定，不让孩子干等重录
-      setChip(i, '老师正在准备…', 'sys');
-      showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 评分模型马上就好，好了会自动判定这句，不用重录。</span>');
-      pronWaiters.push([i, samples]);
-      syncBottomBar();
-      maybeSummary(); // 结果出口全覆盖：等模型期间该句先按未判定计，出分后由 renderResult 覆盖
-      return;
-    }
-    if (pronState !== 'ready' || !pronJudge) { renderNotReady(i); return; }
+    st[i].tried = true; // 走到判定这一步即算「尝试过」：此后任何出口（出分/没听清/服务异常）都解锁辅助键
     let peak = 0;
     for (let k = 0; k < samples.length; k++) { const a = Math.abs(samples[k]); if (a > peak) peak = a; }
     if (samples.length < 4000 || peak < 0.001) { renderQuality(i, { verdict: 'silent' }); return; }
     setChip(i, '老师正在听…', 'sys');
     showFb(i, 'sys', '<span class="spk-ftitle sys-t">👂 老师正在听…</span>');
-    setTimeout(() => {
-      let r;
-      try {
-        r = pronJudge.score(samples, i);
-      } catch (e) {
-        renderNotReady(i);
-        return;
-      }
+    syncBottomBar();
+    judgeRemote(i, samples).then(r => {
       st[i].lastResult = r;
       // l 2026-12-21 定：重新读就重新识别判断，最新一次为准（覆盖旧成绩，汇总同步按最新一次）
       st[i].best = r;
       renderResult(i, r);
-    }, 30);
+    }).catch(() => {
+      renderServerError(i); // 红线：异常只报错可重试，绝不假出分
+    });
   }
   /* ===== 录音链（与 speak-test-zh 同款已真机验证链；触发层 2026-12-21 改长按） ===== */
   let micStream = null, capture = null, collecting = false, chunks = null;
@@ -809,7 +781,7 @@
      含没点跳过就切走的）；还没读 = 从未尝试。一句都没尝试 → 占位；全部 done → 全量版式；
      其余 → 部分版式（🏁 本课小结 + 按实情拼的计数行，为 0 的段不显示）。
      调用点覆盖全部结果出口：renderResult/renderShort 置 done 后、renderQuality/
-     renderNotReady、judge 等模型分支、flashTooShort、markDone（跳过）。 */
+     renderServerError、flashTooShort、markDone（跳过）。 */
   function maybeSummary() {
     const nScored = st.filter(s => s.best).length;
     const nUnjudged = st.filter(s => !s.best && (s.tried || s.unjudged || s.noScoreTouch)).length;
@@ -884,8 +856,8 @@
       judge(i, s16);
     },
     getState() { return st; },
-    refsReady() { return pronState === 'ready'; }, // 冒烟钩子旧名，语义已换成 Pronunciada 就绪
-    pronState() { return pronState; },
+    refsReady() { return true; }, // 冒烟钩子旧名：服务端判定无端侧就绪态，恒 true
+    pronState() { return 'server'; }, // 冒烟钩子旧名：判定已转服务端
     swiperIndex() { return swiper ? swiper.activeIndex : -1; },
   };
 

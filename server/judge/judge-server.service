@@ -1,0 +1,21 @@
+[Unit]
+Description=Lumeny pronunciation judge service (Pronunciada server-side scoring)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/judge-server
+ExecStart=/opt/judge-server/venv/bin/python /opt/judge-server/judge_server.py --port 8793 --courses /opt/judge-server/courses.json
+Environment=PRONUNCIADA_CACHE=/opt/judge-server/pron-cache
+Environment=JUDGE_REQUIRE_REFERER=1
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+# 内存护栏：单进程多线程形态峰值实测 468MB(并发8短爆发)，给足余量又防泄漏拖垮整机
+MemoryMax=1100M
+
+[Install]
+WantedBy=multi-user.target

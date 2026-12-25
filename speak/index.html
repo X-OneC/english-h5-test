@@ -177,20 +177,20 @@
 <script>window.SPK_V="2026122203";</script>
 <script src="vendor/swiper-bundle.min.js?v=2026122203"></script>
 <script src="../shared/pcm.js?v=2026122203"></script>
-<script src="pron-loader.js?v=2026122308"></script>
 <script>
-// 只加载当前课的数据+判定目标（2026-12-23 改）：旧版把 72 课共 144 个数据文件
+// 只加载当前课的数据（2026-12-23 改）：旧版把 72 课共 144 个数据文件
 // 全量同步加载（约 1.6MB JS），跟读页跳进口语页要等它们全下完解析完才出画面，
 // 真机白屏约 2 秒。document.write 在解析期同步插入、顺序与旧版一致，app.js 不用改。
+// 2026-12-25 服务端判定上线：pron-targets 与 pron-loader 一并下线——判定改走
+// 服务端 /api/judge（服务端按课/句序查权威文本），页面不再下载任何评分模型。
 (function () {
   var lid = new URLSearchParams(location.search).get('lesson') || 'p001';
   var m = /^p(\d{3})$/.exec(lid);
   if (!m || +m[1] < 1 || +m[1] > 72) lid = 'p001';
   document.write('<script src="lesson-' + lid + '.js?v=2026122204"><\/script>');
-  document.write('<script src="pron-targets-' + lid + '.js?v=2026122204"><\/script>');
 })();
 </script>
 <script src="../shared/seg-player.js?v=2026122203"></script>
-<script src="app.js?v=2026122401"></script>
+<script src="app.js?v=2026122501"></script>
 </body>
 </html>
