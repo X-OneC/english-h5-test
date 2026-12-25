@@ -31,7 +31,10 @@
 
   // ===== OSS 签名取址（2026-12-23）：向 ECS 上的签名服务领短时地址 =====
   // 签名服务由 nginx 反代在站点根 /api/model-sign（RAM 角色签发、按 IP 限频）。
-  var SIGN_API = SCRIPT_BASE.replace(/speak\/?$/, '') + 'api/model-sign';
+  // 必须用根绝对路径：旧版按脚本目录剥 speak/ 推导，在子目录部署（如
+  // /test-v3/speak/）下会拼成 /test-v3/api/model-sign → 404、领签全废回退
+  // ECS 慢速直下（2026-12-25 l 真机实锤：下载卡 5%）。
+  var SIGN_API = '/api/model-sign';
   var SIGN_MARGIN = 5 * 60 * 1000;               // 过期前 5 分钟视为不可用
   var signCache = null;                          // {model:{url,size}, bundle:{url,size}, expiresAt(ms)}
   var signPromise = null;
@@ -69,7 +72,7 @@
   // ===== 下载埋点（2026-12-23 l 令「自己想办法测试、或者埋点」）：下载结果以
   // 信标回传站点 /api/model-stat（nginx 单独记日志），Muse 读日志对账真实
   // 时长与来源，不再让用户开控制台配合测试。埋点失败绝不影响下载本身。
-  var STAT_API = SCRIPT_BASE.replace(/speak\/?$/, '') + 'api/model-stat';
+  var STAT_API = '/api/model-stat';   // 同 SIGN_API：根绝对路径，勿按脚本目录推导
   var statSrc = 'ecs';                       // 本页任一文件走过签名地址即记 oss
   var statSent = {};
   function stat(q) {
