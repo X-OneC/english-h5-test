@@ -63,27 +63,65 @@
   // 录音键交互（2026-12-21 l 定，微信语音式）：按住录音、松手停止并送判，没有任何取消路径
   // （上滑取消已砍、「不读了」已删；录坏了就重读一次）。原点按 click 触发路径摘除干净。
   // Pointer Events + setPointerCapture 保底：手指滑出按钮再松手，pointerup 仍回到按钮上收尾。
+  // 2026-12-25 华为浏览器点不中修复：监听同时绑 wrap 与圆键（命中目标可能是键内 svg 或
+  // ::after 扩出的命中圈，一律以 currentTarget 捕获指针校正）；底栏三键 pointerdown
+  // 一律 preventDefault、话筒键再加 touchstart preventDefault、底栏整体禁 contextmenu，
+  // 掐掉长按选字/系统菜单抢手势（华为浏览器不认 user-select 的 JS 兜底，与 shared/nocopy.js
+  // 的 document 级 selectstart 拦截双保险）。另加点按录音兜底（见 releaseHold），长按主路径不动。
+  const micWrap = document.getElementById('spkMicWrap');
+  function endTapRec() {
+    if (!tapRec) return;
+    tapRec = false; tapArm = false; holdActive = false;
+    if (recIdx !== -1) stopRec(); // 与长按同口径收尾：时长达标送判、太短闪提示
+  }
   if (micBtn) {
-    micBtn.addEventListener('pointerdown', (ev) => {
+    // 同一次物理按下会沿 micBtn → micWrap 冒泡触发两次 onMicDown（结束点按态的那次尤其致命：
+    // 第一遍 endTapRec 清空守卫标志后，第二遍会把新录音又启起来），按 pointerId+timeStamp 去重
+    let lastDownKey = '', lastUpKey = '';
+    const onMicDown = (ev) => {
+      const key = ev.pointerId + '@' + ev.timeStamp;
+      if (key === lastDownKey) return;
+      lastDownKey = key;
       if (!els || curIdx >= els.length) return;
-      if (recIdx !== -1 || holdActive) return;
       ev.preventDefault();
-      try { micBtn.setPointerCapture(ev.pointerId); } catch (e) { /* 不支持捕获时靠按钮自身事件兜底 */ }
+      if (tapRec) { endTapRec(); return; } // 点按态录音中：这次点按 = 结束送判，不启新录音
+      if (recIdx !== -1 || holdActive) return;
+      try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) { /* 不支持捕获时靠两个元素自身的事件兜底 */ }
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* iOS 不支持震动，静默跳过 */ }
       pressAt = Date.now();
       holdActive = true; holdReady = false;
       startRec(curIdx);
-    });
-    const releaseHold = () => {
+    };
+    const releaseHold = (ev) => {
+      if (ev && ev.pointerId !== undefined) { // 与 onMicDown 同口径去重，防冒泡两遍把点按武装状态翻倍处理
+        const key = ev.pointerId + '@' + ev.timeStamp;
+        if (key === lastUpKey) return;
+        lastUpKey = key;
+      }
+      if (tapRec) return; // 点按态：松手不收尾，等下一次点按结束
       if (!holdActive) return;
       holdActive = false;
-      if (holdReady && recIdx !== -1) stopRec();
-      // 未就绪就松手：startRec 在每个等待点检查 holdActive，自行走中止/太短路径
+      if (holdReady && recIdx !== -1) { stopRec(); return; }
+      // 备录阶段就松手（还没真正开录）：一次完整短点按（<300ms）转点按录音兜底——
+      // 重新置 holdActive 让 startRec 的等待点放行，真开录时转入点按态（startRec 内处理）；
+      // 非短点按维持原路径：startRec 在等待点检查 holdActive，自行走中止/太短路径
+      if (Date.now() - pressAt < 300) { tapArm = true; holdActive = true; }
     };
-    micBtn.addEventListener('pointerup', releaseHold);
-    micBtn.addEventListener('pointercancel', releaseHold);
-    micBtn.addEventListener('contextmenu', (ev) => ev.preventDefault()); // 长按不许弹系统菜单
+    [micBtn, micWrap].forEach((el) => {
+      if (!el) return;
+      el.addEventListener('pointerdown', onMicDown);
+      el.addEventListener('pointerup', releaseHold);
+      el.addEventListener('pointercancel', releaseHold);
+      el.addEventListener('contextmenu', (ev) => ev.preventDefault()); // 长按不许弹系统菜单
+      // 话筒只走 Pointer Events、不用 click：touchstart 一并 preventDefault 掐掉触摸默认手势；
+      // 两侧键靠 click 触发，只做 pointerdown 层（click 不受其影响），不碰 touchstart 防误伤
+      el.addEventListener('touchstart', (ev) => { if (ev.cancelable) ev.preventDefault(); }, { passive: false });
+    });
   }
+  // 底栏其余两键 pointerdown preventDefault（不影响各自 click 逻辑），底栏整体禁系统菜单
+  [listenBtn, mineBtn].forEach((b) => { if (b) b.addEventListener('pointerdown', (ev) => ev.preventDefault()); });
+  const bottomBar = document.getElementById('spkBottomBar');
+  if (bottomBar) bottomBar.addEventListener('contextmenu', (ev) => ev.preventDefault());
   // 处理函数内再设一道同口径的锁：disabled 已能挡真实点击与 .click()，这里防合成事件直调
   // 底栏两键 toggle（2026-12-21 l 真机补）：自己正在播时再点一次 = 停（不是重头播），停下立即恢复常态。
   // toggle 只认 barPlay 归属、不看 player.paused（连点收敛口径）：play() 是异步的，狂点时 paused
@@ -561,6 +599,8 @@
   let recIdx = -1, waiters = [], lastLevelAt = 0, recStartAt = 0;
   // 长按状态机：holdActive=手指还按着；holdReady=已真正开录（滴声已响）；pressAt=按下时刻（备录阶段中止按它判太短）
   let holdActive = false, holdReady = false, pressAt = 0, recUiTimer = null, capFlashTimer = null;
+  // 点按录音兜底（2026-12-25）：tapArm=短点按已武装、备录放行中；tapRec=点按态录音中（再点一下话筒结束送判）
+  let tapArm = false, tapRec = false;
   // 反馈区顶部实时行（录音中）的三个动态件：声波条/计时/状态文案，只在录音期间存在于当前句 fb 里
   let liveWaveEl = null, liveTimeEl = null, liveStatusEl = null;
   const REC_MAX_SEC = 60; // 录音上限：到点自动停止并送判；最后 10 秒实时行倒计时提示
@@ -724,7 +764,7 @@
       if (!holdActive) { abortPrep(i); return; }
       const got = await waitFirstFrame(2500);
       if (!holdActive) { abortPrep(i); return; }
-      if (!got) { resetHoldUI(i); renderQuality(i, { verdict: 'silent' }); return; }
+      if (!got) { tapArm = false; resetHoldUI(i); renderQuality(i, { verdict: 'silent' }); return; }
       await new Promise(r => setTimeout(r, 350)); // 等采集链稳定，滴声前的一小段不计入（与旧链同口径）
       if (!holdActive) { abortPrep(i); return; }
       stopAllPlayback(); // 采集开始前的最后一道闸：备录期间万一有播放被起起来，这里再停干净
@@ -738,18 +778,22 @@
       els.forEach((x, k) => { if (k !== i) x.card.classList.add('dim'); });
       e.mic.classList.add('recording'); // 录音态只变粉底，麦克风字形不变
       showLiveRow(i); // 声波+计时+状态文案进反馈区顶部实时行；卡内旧波形/提示行从此不亮（反馈只此一处）
+      if (tapArm) { // 短点按转点按态：手指已经离开，状态文案明示如何结束（区别于长按的「松开结束」）
+        tapArm = false; tapRec = true;
+        if (liveStatusEl) liveStatusEl.textContent = '点按录音中 · 再点一下话筒结束';
+      }
       syncBottomBar(); // 录音开始：辅助键进入锁定态（recIdx 已置位）
       recStartAt = Date.now();
       recUiTimer = setInterval(() => {
         if (recIdx < 0) return;
         const sec = Math.floor((Date.now() - recStartAt) / 1000);
         if (liveTimeEl) liveTimeEl.textContent = fmtRecTime(sec);
-        if (sec >= REC_MAX_SEC) { stopRec(); return; } // 到点自动停止并送判（手指还按着也收）
+        if (sec >= REC_MAX_SEC) { tapRec = false; tapArm = false; stopRec(); return; } // 到点自动停止并送判（手指还按着也收）
         const remain = REC_MAX_SEC - sec;
-        if (remain <= 10 && liveStatusEl) liveStatusEl.textContent = '还剩 ' + remain + ' 秒，松手结束';
+        if (remain <= 10 && liveStatusEl) liveStatusEl.textContent = tapRec ? '还剩 ' + remain + ' 秒，再点一下话筒结束' : '还剩 ' + remain + ' 秒，松手结束';
       }, 200);
     } catch (err) {
-      holdActive = false; holdReady = false;
+      holdActive = false; holdReady = false; tapArm = false; tapRec = false;
       resetHoldUI(i);
       st[i].tried = true; // 按了录音但没启动也算一次尝试（与「没听清」同口径），别把孩子锁死在这一句
       showFb(i, 'sys', '<span class="spk-ftitle sys-t">🎤 录音没启动</span><br>' +
